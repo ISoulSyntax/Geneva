@@ -1,0 +1,39 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:nether_quartz_ore",
+    "minecraft:nether_brick",
+    "minecraft:nether_brick_slab",
+    "minecraft:red_nether_brick_slab",
+    "minecraft:nether_bricks",
+    "minecraft:crimson_fungus",
+    "minecraft:red_nether_brick_wall",
+    "minecraft:chiseled_nether_bricks",
+    "minecraft:red_nether_bricks",
+    "minecraft:nether_wart",
+    "minecraft:nether_gold_ore",
+    "minecraft:nether_brick_fence",
+    "minecraft:cracked_nether_bricks",
+    "minecraft:nether_brick_wall",
+    "minecraft:netherrack",
+    "minecraft:nether_brick_stairs",
+    "minecraft:red_nether_brick_stairs",
+    "minecraft:nether_wart_block",
+    {
+      "id": "scguns:sulfur_chunk",
+      "required": false
+    },
+    {
+      "id": "scguns:sulfur_ore",
+      "required": false
+    },
+    {
+      "id": "scguns:deepslate_sulfur_ore",
+      "required": false
+    },
+    {
+      "id": "scguns:nether_sulfur_ore",
+      "required": false
+    }
+  ]
+}

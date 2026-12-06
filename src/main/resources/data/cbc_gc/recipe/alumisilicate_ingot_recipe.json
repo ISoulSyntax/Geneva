@@ -1,0 +1,16 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "category": "misc",
+    "ingredients": [
+                        {
+                            "tag": "c:ingots/aluminum"
+                        },
+                        {
+                            "item": "cbc_gc:silicon_crystal"
+                        }
+                    ],
+    "result": {
+                   "id": "cbc_gc:alumisilicate_ingot",
+                   "count": 2
+               }
+}

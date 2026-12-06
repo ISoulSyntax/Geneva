@@ -1,0 +1,124 @@
+### Gradle ###
+.gradle
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/**/build/
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/**/out/
+
+.run/
+
+### Eclipse ###
+.apt_generated
+.classpath
+.eclipse/
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/**/bin/
+
+### VS Code ###
+.vscode/
+
+### Mac OS ###
+.DS_Store
+
+### Minecraft Modding ###
+run/
+!**/src/**/run/
+**/src/generated/**/.cache/
+repo/
+!**/src/**/repo/
+
+### Gradle / NeoForge local caches and outputs ###
+.gradle/
+.gradle-user-home/
+.gradle-cache/
+.kotlin/
+**/.cache/
+/run-data/
+/runs/
+/local.properties
+
+### Minecraft runtime data (not mod resources or default configs) ###
+/logs/
+/crash-reports/
+/saves/
+/world/
+/world_nether/
+/world_the_end/
+/screenshots/
+/server.properties
+/eula.txt
+/usercache.json
+/usernamecache.json
+/ops.json
+/whitelist.json
+/banned-players.json
+/banned-ips.json
+*.log
+*.log.gz
+hs_err_pid*
+replay_pid*
+*.hprof
+*.jfr
+
+### Local archives: retained on disk, not published without auditing ###
+/backups/*.zip
+/backups/*.7z
+/backups/*.tar*
+
+### Credentials, signing keys and local environment ###
+.env
+.env.*
+!.env.example
+!.env.sample
+.envrc
+.secrets/
+secrets/
+credentials/
+credentials.json
+credentials.properties
+secrets.properties
+gradle-local.properties
+gradle-secrets.properties
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+
+### Editor / OS temporary files ###
+Thumbs.db
+Desktop.ini
+*~
+*.swp
+*.swo
+*.tmp
+
+### Asset-generation tools: Python caches / virtual environments ###
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+### Local package-manager credentials ###
+.npmrc
+.netrc
+_netrc
+.pypirc

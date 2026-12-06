@@ -1,0 +1,29 @@
+{
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "heat_requirement": "heated",
+    "ingredients": [
+                        {
+                            "type": "neoforge:single",
+                            "amount": 1000,
+                            "fluid": "cbc_gc:salt_water"
+                        },
+                        {
+                            "item": "cbc_gc:alumisilicate_ingot"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:chlorine",
+                        "amount": 100
+                    },
+                    {
+                        "id": "cbc_gc:sodium_hydroxide",
+                        "amount": 250
+                    },
+                    {
+                        "id": "cbc_gc:hydrogen",
+                        "amount": 500
+                    }
+                ]
+}

@@ -1,0 +1,7 @@
+﻿{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "cbc_gc:item/pathogen_sample"
+  }
+}
+

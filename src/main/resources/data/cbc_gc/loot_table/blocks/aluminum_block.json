@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cbc_gc:aluminum_block"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "cbc_gc:blocks/aluminum_block"
+}

@@ -1,0 +1,17 @@
+{
+    "type": "create:emptying",
+    "ingredients": [
+                        {
+                            "item": "cbc_gc:chlorine_cyanide_bucket"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "minecraft:bucket"
+                    },
+                    {
+                        "id": "cbc_gc:chlorine_cyanide",
+                        "amount": 1000
+                    }
+                ]
+}

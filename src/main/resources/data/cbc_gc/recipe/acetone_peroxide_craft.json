@@ -1,0 +1,28 @@
+{
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "heat_requirement": "none",
+    "ingredients": [
+                        {
+                            "type": "neoforge:single",
+                            "amount": 500,
+                            "fluid": "cbc_gc:hydrogen_peroxide"
+                        },
+                        {
+                            "type": "neoforge:single",
+                            "amount": 500,
+                            "fluid": "cbc_gc:acetone"
+                        },
+                        {
+                            "type": "neoforge:single",
+                            "amount": 50,
+                            "fluid": "cbc_gc:hydrochloric_acid"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:acetone_peroxide",
+                        "amount": 500
+                    }
+                ]
+}

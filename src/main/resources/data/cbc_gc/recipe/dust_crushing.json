@@ -1,0 +1,14 @@
+{
+    "type": "create:milling",
+    "processing_time": 200,
+    "ingredients": [
+                        {
+                            "item": "minecraft:sand"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:dust"
+                    }
+                ]
+}

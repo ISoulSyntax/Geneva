@@ -1,0 +1,224 @@
+{
+  "textures": {
+    "casing": "cbc_gc:block/bio_lab_casing",
+    "brass": "cbc_gc:block/bio_lab_brass",
+    "copper": "cbc_gc:block/bio_lab_copper",
+    "steel": "cbc_gc:block/bio_lab_steel",
+    "rubber": "cbc_gc:block/bio_lab_rubber",
+    "ceramic": "cbc_gc:block/bio_lab_ceramic",
+    "glass": "cbc_gc:block/bio_lab_glass",
+    "white": "cbc_gc:block/bio_lab_white",
+    "biohazard": "cbc_gc:block/bio_lab_biohazard",
+    "particle": "cbc_gc:block/bio_lab_casing",
+    "socket": "cbc_gc:block/bio_lab_socket",
+    "axis": "create:block/axis",
+    "axis_top": "create:block/axis_top"
+  },
+  "elements": [
+    {
+      "from": [
+        -0.6,
+        0,
+        -0.6
+      ],
+      "to": [
+        0.6,
+        16,
+        0.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#casing",
+          "uv": [
+            0,
+            0,
+            1.2,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#casing",
+          "uv": [
+            0,
+            0,
+            1.2,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#casing",
+          "uv": [
+            0,
+            0,
+            1.2,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#casing",
+          "uv": [
+            0,
+            0,
+            1.2,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#casing",
+          "uv": [
+            0,
+            0,
+            1.2,
+            1.2
+          ]
+        },
+        "down": {
+          "texture": "#casing",
+          "uv": [
+            0,
+            0,
+            1.2,
+            1.2
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -0.75,
+        0,
+        -0.75
+      ],
+      "to": [
+        0.75,
+        2,
+        0.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            1.5,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            1.5,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            1.5,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            1.5,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            1.5,
+            1.5
+          ]
+        },
+        "down": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            1.5,
+            1.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -0.75,
+        14,
+        -0.75
+      ],
+      "to": [
+        0.75,
+        16,
+        0.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            1.5,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            1.5,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            1.5,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            1.5,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            1.5,
+            1.5
+          ]
+        },
+        "down": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            1.5,
+            1.5
+          ]
+        }
+      }
+    }
+  ],
+  "ambientocclusion": false
+}

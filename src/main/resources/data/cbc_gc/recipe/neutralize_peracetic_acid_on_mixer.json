@@ -1,0 +1,23 @@
+{
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "heat_requirement": "heated",
+    "ingredients": [
+                        {
+                            "type": "neoforge:single",
+                            "amount": 1000,
+                            "fluid": "minecraft:water"
+                        },
+                        {
+                            "type": "neoforge:single",
+                            "amount": 500,
+                            "fluid": "cbc_gc:peracetic_acid"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:neutralized_acid",
+                        "amount": 500
+                    }
+                ]
+}

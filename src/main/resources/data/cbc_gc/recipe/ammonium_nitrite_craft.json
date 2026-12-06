@@ -1,0 +1,20 @@
+{
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "ingredients": [
+                        {
+                            "item": "cbc_gc:ammonium_chloride"
+                        },
+                        {
+                            "item": "cbc_gc:nitrite_dust"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:ammonium_nitrite_dust"
+                    },
+                    {
+                        "id": "cbc_gc:salt"
+                    }
+                ]
+}

@@ -1,0 +1,7 @@
+{
+  "type":"minecraft:crafting_shaped",
+  "category":"equipment",
+  "pattern":["I I","S S"," IS"],
+  "key":{"I":{"item":"minecraft:iron_ingot"},"S":{"item":"minecraft:string"}},
+  "result":{"id":"cbc_gc:stethoscope","count":1}
+}

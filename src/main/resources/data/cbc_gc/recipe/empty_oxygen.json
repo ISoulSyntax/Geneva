@@ -1,0 +1,17 @@
+{
+    "type": "create:emptying",
+    "ingredients": [
+        {
+            "item": "cbc_gc:oxygen_bucket"
+        }
+    ],
+    "results": [
+        {
+            "id": "minecraft:bucket"
+        },
+        {
+            "id": "cbc_gc:oxygen",
+            "amount": 1000
+        }
+    ]
+}

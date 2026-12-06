@@ -1,0 +1,26 @@
+{
+    "neoforge:conditions": [
+        {
+            "type": "neoforge:mod_loaded",
+            "modid": "createbb"
+        }
+    ],
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "ingredients": [
+        {
+            "type": "neoforge:single",
+            "amount": 1000,
+            "fluid": "cbc_gc:hydrogen"
+        },
+        {
+            "item": "createbb:cyanide"
+        }
+    ],
+    "results": [
+        {
+            "id": "cbc_gc:hydrogen_cyanide",
+            "amount": 500
+        }
+    ]
+}

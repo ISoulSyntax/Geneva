@@ -1,0 +1,27 @@
+{
+    "neoforge:conditions": [
+        {
+            "type": "neoforge:mod_loaded",
+            "modid": "tfmg"
+        }
+    ],
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "ingredients": [
+        {
+            "type": "neoforge:single",
+            "amount": 500,
+            "fluid": "tfmg:carbon_dioxide"
+        }
+    ],
+    "results": [
+        {
+                    "id": "cbc_gc:oxygen",
+            "amount": 250
+        },
+        {
+            "id": "cbc_gc:carbon_monoxide",
+            "amount": 250
+        }
+    ]
+}

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "cbc_gc:aluminum_ingot",
+    "cbc_gc:alumisilicate_ingot",
+    "cbc_gc:alumisulfate_ingot"
+  ]
+}

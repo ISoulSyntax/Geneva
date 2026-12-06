@@ -1,0 +1,24 @@
+{
+  "type": "cbc_gc:aluminum_mixing",
+  "processing_time": 400,
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "item": "cbc_gc:seva_semi_product"
+    },
+    {
+      "item": "cbc_gc:aluminum_ingot"
+    },
+    {
+      "item": "cbc_gc:aluminum_ingot"
+    },
+    {
+      "item": "cbc_gc:silicon_crystal"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:seva_framework"
+    }
+  ]
+}

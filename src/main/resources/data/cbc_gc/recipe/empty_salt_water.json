@@ -1,0 +1,17 @@
+{
+    "type": "create:emptying",
+    "ingredients": [
+                        {
+                            "item": "cbc_gc:salt_water_bucket"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "minecraft:bucket"
+                    },
+                    {
+                        "id": "cbc_gc:salt_water",
+                        "amount": 1000
+                    }
+                ]
+}

@@ -1,0 +1,19 @@
+{
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "ingredients": [
+                        {
+                            "item": "cbc_gc:quicklime_dust"
+                        },
+                        {
+                            "type": "neoforge:single",
+                            "amount": 250,
+                            "fluid": "cbc_gc:vinegar"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:calcium_acetate"
+                    }
+                ]
+}

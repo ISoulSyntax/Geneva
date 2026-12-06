@@ -1,0 +1,32 @@
+{
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "heat_requirement": "heated",
+    "ingredients": [
+                        {
+                            "type": "neoforge:single",
+                            "amount": 500,
+                            "fluid": "minecraft:water"
+                        },
+                        {
+                            "type": "neoforge:single",
+                            "amount": 250,
+                            "fluid": "cbc_gc:sodium_hydroxide"
+                        },
+                        {
+                            "type": "neoforge:single",
+                            "amount": 250,
+                            "fluid": "cbc_gc:oleic_acid"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:glycerol",
+                        "amount": 100
+                    },
+                    {
+                        "id": "cbc_gc:soap",
+                        "amount": 250
+                    }
+                ]
+}

@@ -1,0 +1,14 @@
+{
+    "type": "create:cutting",
+    "processing_time": 50,
+    "ingredients": [
+                        {
+                            "tag": "c:ingots/aluminum"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:aluminum_hose"
+                    }
+                ]
+}

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"cbc_gc:block/blood_analyzer"},"facing=east":{"model":"cbc_gc:block/blood_analyzer","y":90},"facing=south":{"model":"cbc_gc:block/blood_analyzer","y":180},"facing=west":{"model":"cbc_gc:block/blood_analyzer","y":270}}}

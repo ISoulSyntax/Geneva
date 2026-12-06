@@ -1,0 +1,16 @@
+{
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "heat_requirement": "heated",
+    "ingredients": [
+                        {
+                            "item": "minecraft:cocoa_beans"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:oleic_acid",
+                        "amount": 500
+                    }
+                ]
+}

@@ -1,0 +1,17 @@
+{
+    "type": "create:emptying",
+    "ingredients": [
+                        {
+                            "item": "cbc_gc:ammonium_nitrate_bucket"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "minecraft:bucket"
+                    },
+                    {
+                        "id": "cbc_gc:ammonium_nitrate",
+                        "amount": 1000
+                    }
+                ]
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LAL",
+    "LCL"
+  ],
+  "key": {
+    "L": { "item": "minecraft:leather" },
+    "A": { "item": "cbc_gc:aluminum_ingot" },
+    "C": { "item": "cbc_gc:quicklime_dust" }
+  },
+  "result": { "id": "cbc_gc:hazmat_boots", "count": 1 }
+}

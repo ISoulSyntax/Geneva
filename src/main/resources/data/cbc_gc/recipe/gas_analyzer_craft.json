@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BGB",
+    "BMB",
+    "BTB"
+  ],
+  "key": {
+    "B": { "item": "create:brass_sheet" },
+    "G": { "item": "minecraft:glass_pane" },
+    "M": { "item": "create:precision_mechanism" },
+    "T": { "item": "create:electron_tube" }
+  },
+  "result": { "id": "cbc_gc:gas_analyzer", "count": 1 }
+}

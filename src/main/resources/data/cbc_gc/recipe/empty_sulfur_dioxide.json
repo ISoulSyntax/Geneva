@@ -1,0 +1,17 @@
+{
+    "type": "create:emptying",
+    "ingredients": [
+                        {
+                            "item": "cbc_gc:sulfur_dioxide_bucket"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "minecraft:bucket"
+                    },
+                    {
+                        "id": "cbc_gc:sulfur_dioxide",
+                        "amount": 1000
+                    }
+                ]
+}

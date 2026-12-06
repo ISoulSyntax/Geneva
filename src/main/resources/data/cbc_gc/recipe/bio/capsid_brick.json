@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "cbc_gc:basic_amino_acid_kit"
+    },
+    {
+      "item": "cbc_gc:basic_amino_acid_kit"
+    },
+    {
+      "item": "cbc_gc:aluminum_block"
+    }
+  ],
+  "result": {
+    "id": "cbc_gc:capsid_brick",
+    "count": 1
+  }
+}

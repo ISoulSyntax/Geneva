@@ -1,0 +1,1 @@
+{"parent":"minecraft:recipes/root","criteria":{"material":{"trigger":"minecraft:inventory_changed","conditions":{"items":[{"items":["cbc_gc:basic_amino_acid_kit"]}]}},"known":{"trigger":"minecraft:recipe_unlocked","conditions":{"recipe":"cbc_gc:bio/capsid_helical"}}},"requirements":[["material","known"]],"rewards":{"recipes":["cbc_gc:bio/capsid_helical"]}}

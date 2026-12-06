@@ -1,0 +1,17 @@
+{
+    "type": "create:emptying",
+    "ingredients": [
+                        {
+                            "item": "cbc_gc:urine_bucket"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "minecraft:bucket"
+                    },
+                    {
+                        "id": "cbc_gc:urine",
+                        "amount": 1000
+                    }
+                ]
+}

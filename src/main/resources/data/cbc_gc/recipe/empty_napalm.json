@@ -1,0 +1,17 @@
+{
+    "type": "create:emptying",
+    "ingredients": [
+        {
+            "item": "cbc_gc:napalm_bucket"
+        }
+    ],
+    "results": [
+        {
+            "id": "minecraft:bucket"
+        },
+        {
+            "id": "cbc_gc:napalm",
+            "amount": 1000
+        }
+    ]
+}

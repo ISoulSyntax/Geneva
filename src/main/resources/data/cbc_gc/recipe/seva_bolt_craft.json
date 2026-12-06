@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "P",
+    "N"
+  ],
+  "key": {
+    "P": {
+      "item": "create:iron_sheet"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    }
+  },
+  "result": {
+    "id": "cbc_gc:seva_bolt",
+    "count": 1
+  }
+}

@@ -1,0 +1,296 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "cbc_gc:item/pathogen_module"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 1
+      },
+      "model": "cbc_gc:item/module_air_transmission"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 2
+      },
+      "model": "cbc_gc:item/module_contact_transmission"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 3
+      },
+      "model": "cbc_gc:item/module_object_transmission"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 4
+      },
+      "model": "cbc_gc:item/module_uv_resistance"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 5
+      },
+      "model": "cbc_gc:item/module_antiseptic_resistance"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 6
+      },
+      "model": "cbc_gc:item/module_drying_resistance"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 7
+      },
+      "model": "cbc_gc:item/module_immune_masking"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 8
+      },
+      "model": "cbc_gc:item/module_glycan_shield"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 9
+      },
+      "model": "cbc_gc:item/module_rapid_onset"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 10
+      },
+      "model": "cbc_gc:item/module_persistence"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 11
+      },
+      "model": "cbc_gc:item/module_cough"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 12
+      },
+      "model": "cbc_gc:item/module_fever"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 13
+      },
+      "model": "cbc_gc:item/module_fatigue"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 14
+      },
+      "model": "cbc_gc:item/module_nausea"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 15
+      },
+      "model": "cbc_gc:item/module_bleeding"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 16
+      },
+      "model": "cbc_gc:item/module_blindness"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 17
+      },
+      "model": "cbc_gc:item/module_blood_transmission"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 18
+      },
+      "model": "cbc_gc:item/module_water_transmission"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 19
+      },
+      "model": "cbc_gc:item/module_dizziness"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 20
+      },
+      "model": "cbc_gc:item/module_headache"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 21
+      },
+      "model": "cbc_gc:item/module_chills"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 22
+      },
+      "model": "cbc_gc:item/module_tinnitus"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 23
+      },
+      "model": "cbc_gc:item/module_appetite_loss"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 24
+      },
+      "model": "cbc_gc:item/module_vomiting"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 25
+      },
+      "model": "cbc_gc:item/module_muscle_weakness"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 26
+      },
+      "model": "cbc_gc:item/module_convulsions"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 27
+      },
+      "model": "cbc_gc:item/module_coordination_loss"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 28
+      },
+      "model": "cbc_gc:item/module_photophobia"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 29
+      },
+      "model": "cbc_gc:item/module_confusion"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 30
+      },
+      "model": "cbc_gc:item/module_paralysis"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 31
+      },
+      "model": "cbc_gc:item/module_unconsciousness"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 32
+      },
+      "model": "cbc_gc:item/module_respiratory_distress"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 33
+      },
+      "model": "cbc_gc:item/module_organ_failure"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 34
+      },
+      "model": "cbc_gc:item/module_neurological_syndrome"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 35
+      },
+      "model": "cbc_gc:item/module_critical_exhaustion"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 36
+      },
+      "model": "cbc_gc:item/module_climate_adaptation"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 37
+      },
+      "model": "cbc_gc:item/module_water_resistance"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 38
+      },
+      "model": "cbc_gc:item/module_fire_resistance"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 39
+      },
+      "model": "cbc_gc:item/module_filtration_resistance"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 40
+      },
+      "model": "cbc_gc:item/module_symptom_masking"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 41
+      },
+      "model": "cbc_gc:item/module_latency"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 42
+      },
+      "model": "cbc_gc:item/module_false_signature"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 43
+      },
+      "model": "cbc_gc:item/module_slow_progression"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 44
+      },
+      "model": "cbc_gc:item/module_dormancy"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 45
+      },
+      "model": "cbc_gc:item/module_cyclic_activity"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 46
+      },
+      "model": "cbc_gc:item/module_instability"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 47
+      },
+      "model": "cbc_gc:item/module_genome_stability"
+    },
+    {
+      "predicate": {
+        "cbc_gc:module_icon": 48
+      },
+      "model": "cbc_gc:item/module_livestock_transmission"
+    }
+  ]
+}

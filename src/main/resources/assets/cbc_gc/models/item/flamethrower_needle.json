@@ -1,0 +1,154 @@
+{
+  "textures": {
+    "steel": "create:block/industrial_iron_block",
+    "edge": "cbc_gc:item/flamethrower_edge",
+    "copper": "cbc_gc:item/flamethrower_copper",
+    "paint": "cbc_gc:item/flamethrower_paint",
+    "rubber": "cbc_gc:item/flamethrower_rubber",
+    "red": "cbc_gc:item/flamethrower_red",
+    "hot": "cbc_gc:item/flamethrower_hot",
+    "barrel": "cbc_gc:item/flamethrower_barrel",
+    "needle": "cbc_gc:item/flamethrower_needle",
+    "gauge": "cbc_gc:item/flamethrower_gauge",
+    "particle": "create:block/industrial_iron_block"
+  },
+  "elements": [
+    {
+      "from": [
+        -0.055,
+        -0.12,
+        -0.015
+      ],
+      "to": [
+        0.055,
+        1.12,
+        0.015
+      ],
+      "faces": {
+        "north": {
+          "texture": "#needle",
+          "uv": [
+            2,
+            2,
+            2.11,
+            3.24
+          ]
+        },
+        "south": {
+          "texture": "#needle",
+          "uv": [
+            2,
+            2,
+            2.11,
+            3.24
+          ]
+        },
+        "west": {
+          "texture": "#needle",
+          "uv": [
+            2,
+            2,
+            2.03,
+            3.24
+          ]
+        },
+        "east": {
+          "texture": "#needle",
+          "uv": [
+            2,
+            2,
+            2.03,
+            3.24
+          ]
+        },
+        "up": {
+          "texture": "#needle",
+          "uv": [
+            2,
+            2,
+            2.11,
+            2.03
+          ]
+        },
+        "down": {
+          "texture": "#needle",
+          "uv": [
+            2,
+            2,
+            2.11,
+            2.03
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -0.1,
+        -0.1,
+        -0.025
+      ],
+      "to": [
+        0.1,
+        0.1,
+        0.025
+      ],
+      "faces": {
+        "north": {
+          "texture": "#needle",
+          "uv": [
+            2,
+            2,
+            2.2,
+            2.2
+          ]
+        },
+        "south": {
+          "texture": "#needle",
+          "uv": [
+            2,
+            2,
+            2.2,
+            2.2
+          ]
+        },
+        "west": {
+          "texture": "#needle",
+          "uv": [
+            2,
+            2,
+            2.05,
+            2.2
+          ]
+        },
+        "east": {
+          "texture": "#needle",
+          "uv": [
+            2,
+            2,
+            2.05,
+            2.2
+          ]
+        },
+        "up": {
+          "texture": "#needle",
+          "uv": [
+            2,
+            2,
+            2.2,
+            2.05
+          ]
+        },
+        "down": {
+          "texture": "#needle",
+          "uv": [
+            2,
+            2,
+            2.2,
+            2.05
+          ]
+        }
+      }
+    }
+  ],
+  "ambientocclusion": false
+}

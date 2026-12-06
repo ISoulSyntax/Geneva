@@ -1,0 +1,26 @@
+{
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "heat_requirement": "superheated",
+    "ingredients": [
+                        {
+                            "type": "neoforge:single",
+                            "amount": 500,
+                            "fluid": "cbc_gc:sodium_acetate"
+                        },
+                        {
+                            "type": "neoforge:single",
+                            "amount": 500,
+                            "fluid": "cbc_gc:sodium_hydroxide"
+                        },
+                        {
+                            "item": "cbc_gc:quicklime_dust"
+                        }
+                    ],
+    "results": [
+                    {
+                                "id": "cbc_gc:methane",
+                        "amount": 500
+                    }
+                ]
+}

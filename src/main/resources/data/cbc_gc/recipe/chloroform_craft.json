@@ -1,0 +1,26 @@
+{
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "ingredients": [
+                        {
+                            "type": "neoforge:single",
+                            "amount": 500,
+                            "fluid": "cbc_gc:bleach"
+                        },
+                        {
+                            "type": "neoforge:single",
+                            "amount": 500,
+                            "fluid": "cbc_gc:acetone"
+                        }
+                    ],
+    "results": [
+                    {
+                                "id": "cbc_gc:chloroform",
+                        "amount": 250
+                    },
+                    {
+                        "id": "cbc_gc:sodium_acetate",
+                        "amount": 500
+                    }
+                ]
+}

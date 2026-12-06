@@ -1,0 +1,20 @@
+{
+    "type": "create:milling",
+    "processing_time": 200,
+    "ingredients": [
+                        {
+                            "item": "cbc_gc:deepslate_bauxite_ore"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:bauxite_dust"
+                    },
+                    {
+                        "id": "cbc_gc:bauxite_dust"
+                    },
+                    {
+                        "id": "minecraft:cobbled_deepslate"
+                    }
+                ]
+}

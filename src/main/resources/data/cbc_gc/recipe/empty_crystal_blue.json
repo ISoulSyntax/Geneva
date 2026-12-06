@@ -1,0 +1,17 @@
+{
+    "type": "create:emptying",
+    "ingredients": [
+        {
+            "item": "cbc_gc:crystal_blue_bucket"
+        }
+    ],
+    "results": [
+        {
+            "id": "minecraft:bucket"
+        },
+        {
+            "id": "cbc_gc:crystal_blue",
+            "amount": 1000
+        }
+    ]
+}

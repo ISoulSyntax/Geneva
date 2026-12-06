@@ -1,0 +1,13 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "down": "cbc_gc:block/aluminum_block",
+    "up": "cbc_gc:block/aluminum_block",
+    "north": "cbc_gc:block/aluminum_block",
+    "east": "cbc_gc:block/aluminum_block",
+    "south": "cbc_gc:block/aluminum_block",
+    "west": "cbc_gc:block/aluminum_block",
+    "particle": "cbc_gc:block/aluminum_block"
+  },
+  "render_type": "solid"
+}

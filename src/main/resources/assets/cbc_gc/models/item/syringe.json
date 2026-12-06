@@ -1,0 +1,15 @@
+{
+  "loader": "neoforge:item_layers",
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "cbc_gc:item/syringe"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "cbc_gc:blood": 1
+      },
+      "model": "cbc_gc:item/syringe_filled"
+    }
+  ]
+}

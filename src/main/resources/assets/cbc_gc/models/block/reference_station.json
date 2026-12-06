@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "cbc_gc:block/reference_station_side",
+    "top": "cbc_gc:block/reference_station_top",
+    "front": "cbc_gc:block/reference_station_front",
+    "back": "cbc_gc:block/reference_station_back",
+    "side": "cbc_gc:block/reference_station_side"
+  },
+  "elements": [{
+    "from": [0, 0, 0],
+    "to": [16, 16, 16],
+    "faces": {
+      "north": {"texture":"#front","cullface":"north"},
+      "south": {"texture":"#back","cullface":"south"},
+      "east": {"texture":"#side","cullface":"east"},
+      "west": {"texture":"#side","cullface":"west"},
+      "up": {"texture":"#top","cullface":"up"},
+      "down": {"texture":"#side","cullface":"down"}
+    }
+  }]
+}

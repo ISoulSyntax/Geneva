@@ -1,0 +1,22 @@
+{
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "ingredients": [
+        {
+            "type": "neoforge:single",
+            "amount": 500,
+            "fluid": "cbc_gc:combustion_gel"
+        },
+        {
+            "type": "neoforge:single",
+            "amount": 250,
+            "fluid": "cbc_gc:carbon_monoxide"
+        }
+    ],
+    "results": [
+        {
+                    "id": "cbc_gc:napalm",
+            "amount": 500
+        }
+    ]
+}

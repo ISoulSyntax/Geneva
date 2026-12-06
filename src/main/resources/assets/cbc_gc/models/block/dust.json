@@ -1,0 +1,13 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "down": "cbc_gc:block/dust",
+    "up": "cbc_gc:block/dust",
+    "north": "cbc_gc:block/dust",
+    "east": "cbc_gc:block/dust",
+    "south": "cbc_gc:block/dust",
+    "west": "cbc_gc:block/dust",
+    "particle": "cbc_gc:block/dust"
+  },
+  "render_type": "solid"
+}

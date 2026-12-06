@@ -1,0 +1,5 @@
+{
+  "type":"cbc_gc:aluminum_mixing","processing_time":800,"heat_requirement":"none",
+  "ingredients":[{"item":"cbc_gc:basic_nucleotide_kit"},{"item":"cbc_gc:silicon_crystal"},{"item":"cbc_gc:aluminum_dust"}],
+  "results":[{"id":"cbc_gc:purified_nucleotide_kit","count":1}]
+}

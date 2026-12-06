@@ -1,0 +1,5 @@
+{
+  "type":"cbc_gc:aluminum_mixing","processing_time":1200,"heat_requirement":"none",
+  "ingredients":[{"item":"cbc_gc:purified_amino_acid_kit"},{"item":"create:precision_mechanism"}],
+  "results":[{"id":"cbc_gc:precision_amino_acid_kit","count":1}]
+}

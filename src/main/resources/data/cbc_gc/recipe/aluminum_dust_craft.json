@@ -1,0 +1,20 @@
+{
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "heat_requirement": "heated",
+    "ingredients": [
+                        {
+                            "item": "cbc_gc:bauxite_dust"
+                        },
+                        {
+                            "type": "neoforge:single",
+                            "amount": 100,
+                            "fluid": "cbc_gc:neutralized_acid"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:aluminum_dust"
+                    }
+                ]
+}

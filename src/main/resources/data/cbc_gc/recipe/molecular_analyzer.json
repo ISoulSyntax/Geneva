@@ -1,0 +1,13 @@
+{
+  "type":"minecraft:crafting_shaped",
+  "pattern":["AGA","NCM","ASA"],
+  "key":{
+    "A":{"item":"cbc_gc:aluminum_ingot"},
+    "G":{"item":"minecraft:glass"},
+    "N":{"item":"cbc_gc:precision_nucleotide_kit"},
+    "C":{"item":"create:andesite_casing"},
+    "M":{"item":"create:precision_mechanism"},
+    "S":{"item":"create:shaft"}
+  },
+  "result":{"id":"cbc_gc:molecular_analyzer","count":1}
+}

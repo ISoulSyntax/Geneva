@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "cbc_gc:basic_nucleotide_kit"
+    },
+    {
+      "item": "cbc_gc:basic_nucleotide_kit"
+    },
+    {
+      "item": "create:precision_mechanism"
+    }
+  ],
+  "result": {
+    "id": "cbc_gc:genome_ssrna_rt",
+    "count": 1
+  }
+}

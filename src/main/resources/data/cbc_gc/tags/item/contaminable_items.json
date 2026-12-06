@@ -1,0 +1,21 @@
+{
+    "replace": false,
+    "values": [
+        "#minecraft:axes",
+        "#minecraft:pickaxes",
+        "#minecraft:shovels",
+        "#minecraft:hoes",
+        "#minecraft:swords",
+        "#minecraft:wool",
+        "minecraft:paper",
+        "minecraft:leather",
+        {
+            "id": "#c:tools",
+            "required": false
+        },
+        {
+            "id": "#c:weapons",
+            "required": false
+        }
+    ]
+}

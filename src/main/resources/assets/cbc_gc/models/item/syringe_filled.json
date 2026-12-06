@@ -1,0 +1,8 @@
+{
+  "loader": "neoforge:item_layers",
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "cbc_gc:item/syringe",
+    "layer1": "cbc_gc:item/syringe_blood"
+  }
+}

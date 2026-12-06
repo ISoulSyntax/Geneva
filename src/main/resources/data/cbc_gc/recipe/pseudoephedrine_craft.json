@@ -1,0 +1,24 @@
+{
+    "neoforge:conditions": [
+                       {
+                           "type": "neoforge:mod_loaded",
+                           "modid": "createdieselgenerators"
+                       }
+                   ],
+    "type": "createdieselgenerators:basin_fermenting",
+    "heat_requirement": "heated",
+    "processing_time": 400,
+    "ingredients": [
+                        {
+                            "type": "neoforge:single",
+                            "amount": 1000,
+                            "fluid": "cbc_gc:methylamine"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:pseudoephedrine",
+                        "amount": 250
+                    }
+                ]
+}

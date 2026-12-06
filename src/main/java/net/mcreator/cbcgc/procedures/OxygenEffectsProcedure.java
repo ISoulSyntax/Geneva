@@ -1,0 +1,38 @@
+package net.mcreator.cbcgc.procedures;
+
+import net.mcreator.cbcgc.init.CbcGcModMobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.bus.api.Event;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+
+import javax.annotation.Nullable;
+
+@net.neoforged.fml.common.EventBusSubscriber
+public class OxygenEffectsProcedure {
+
+    @SubscribeEvent
+    public static void onEntityTick(EntityTickEvent.Post event) {
+        // Тик сущности, а не игрока: газы должны бить и мобов, не только владельца
+        // противогаза. Клиент событие тоже получает, но урон и эффекты считает сервер.
+        if (!(event.getEntity() instanceof LivingEntity)
+                || event.getEntity().level().isClientSide()) {
+            return;
+        }
+        execute(event, event.getEntity());
+    }
+
+    public static void execute(Entity entity) {
+        execute(null, entity);
+    }
+
+    private static void execute(@Nullable Event event, Entity entity) {
+        if (entity == null)
+            return;
+
+        if (entity instanceof LivingEntity _entity && _entity.hasEffect(CbcGcModMobEffects.OXYGEN)) {
+            entity.setAirSupply(300);
+        }
+    }
+}

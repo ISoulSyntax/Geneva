@@ -1,0 +1,22 @@
+{
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "ingredients": [
+                        {
+                            "type": "neoforge:single",
+                            "amount": 500,
+                            "fluid": "cbc_gc:hydrogen"
+                        },
+                        {
+                            "type": "neoforge:single",
+                            "amount": 500,
+                            "fluid": "cbc_gc:chlorine"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:hydrochloric_acid",
+                        "amount": 250
+                    }
+                ]
+}

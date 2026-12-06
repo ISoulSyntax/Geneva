@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "cbc_gc:basic_amino_acid_kit"
+    },
+    {
+      "item": "cbc_gc:basic_amino_acid_kit"
+    },
+    {
+      "item": "cbc_gc:silicon_crystal"
+    },
+    {
+      "item": "cbc_gc:aluminum_dust"
+    }
+  ],
+  "result": {
+    "id": "cbc_gc:capsid_conical",
+    "count": 1
+  }
+}

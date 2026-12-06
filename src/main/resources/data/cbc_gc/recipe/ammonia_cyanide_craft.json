@@ -1,0 +1,21 @@
+{
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "heat_requirement": "heated",
+    "ingredients": [
+                        {
+                            "item": "cbc_gc:cyanide_dust"
+                        },
+                        {
+                            "type": "neoforge:single",
+                            "amount": 1000,
+                            "fluid": "minecraft:water"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:ammonia",
+                        "amount": 500
+                    }
+                ]
+}

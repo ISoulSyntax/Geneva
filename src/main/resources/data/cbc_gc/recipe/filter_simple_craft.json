@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " P ",
+    "PCP",
+    " W "
+  ],
+  "key": {
+    "P": { "item": "minecraft:paper" },
+    "C": { "item": "cbc_gc:aluminum_dust" },
+    "W": { "tag": "minecraft:wool" }
+  },
+  "result": { "id": "cbc_gc:filter_simple", "count": 1 }
+}

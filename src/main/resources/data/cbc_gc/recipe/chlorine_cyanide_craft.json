@@ -1,0 +1,21 @@
+{
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "heat_requirement": "heated",
+    "ingredients": [
+                        {
+                            "type": "neoforge:single",
+                            "amount": 250,
+                            "fluid": "cbc_gc:chlorine"
+                        },
+                        {
+                            "item": "cbc_gc:cyanide_dust"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:chlorine_cyanide",
+                        "amount": 250
+                    }
+                ]
+}

@@ -1,0 +1,5 @@
+{
+  "type":"cbc_gc:aluminum_mixing","processing_time":400,"heat_requirement":"none",
+  "ingredients":[{"item":"minecraft:rotten_flesh"},{"item":"minecraft:wheat"},{"item":"cbc_gc:salt"}],
+  "results":[{"id":"cbc_gc:organic_concentrate","count":2}]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "cbc_gc:chlorine_quenching",
+  "ingredients": [
+    {
+      "item": "cbc_gc:seva_preform"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:seva_quenched_base"
+    }
+  ]
+}

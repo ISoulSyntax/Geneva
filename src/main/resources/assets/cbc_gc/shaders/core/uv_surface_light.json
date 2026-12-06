@@ -1,0 +1,9 @@
+{
+  "vertex": "cbc_gc:uv_surface_light",
+  "fragment": "cbc_gc:uv_surface_light",
+  "samplers": [{"name": "Sampler0"}],
+  "uniforms": [
+    {"name": "UvViewMat", "type": "matrix4x4", "count": 16, "values": [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]},
+    {"name": "UvProjectionMat", "type": "matrix4x4", "count": 16, "values": [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]}
+  ]
+}

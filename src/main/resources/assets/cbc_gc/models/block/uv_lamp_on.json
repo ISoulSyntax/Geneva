@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "cbc_gc:block/uv_lamp_metal"
+  },
+  "children": {
+    "housing": {
+      "parent": "cbc_gc:block/uv_lamp_housing"
+    }
+  }
+}

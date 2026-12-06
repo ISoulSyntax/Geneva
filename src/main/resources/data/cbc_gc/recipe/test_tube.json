@@ -1,0 +1,7 @@
+{
+  "type": "cbc_gc:test_tubes",
+  "category": "misc",
+  "pattern": ["G G", "G G", " G "],
+  "key": {"G": {"item": "minecraft:glass"}},
+  "result": {"id": "cbc_gc:test_tube", "count": 2}
+}

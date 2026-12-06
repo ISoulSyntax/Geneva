@@ -1,0 +1,16 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "pattern": [
+                    "0"
+                ],
+    "key": {
+                "0": {
+                          "item": "cbc_gc:aluminum_block"
+                      }
+            },
+    "result": {
+                   "id": "cbc_gc:aluminum_ingot",
+                   "count": 9
+               }
+}

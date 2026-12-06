@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/cube","textures":{"particle":"cbc_gc:block/bio_lab_casing","north":"cbc_gc:block/blood_analyzer_front","south":"cbc_gc:block/blood_analyzer_back","east":"cbc_gc:block/bio_lab_casing","west":"cbc_gc:block/bio_lab_casing","up":"cbc_gc:block/bio_lab_casing","down":"cbc_gc:block/bio_lab_casing"}}

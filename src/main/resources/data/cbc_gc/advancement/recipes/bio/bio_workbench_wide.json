@@ -1,0 +1,1 @@
+{"parent":"minecraft:recipes/root","criteria":{"material":{"trigger":"minecraft:inventory_changed","conditions":{"items":[{"items":["cbc_gc:bio_workbench"]}]}},"known":{"trigger":"minecraft:recipe_unlocked","conditions":{"recipe":"cbc_gc:bio/bio_workbench_wide"}}},"requirements":[["material","known"]],"rewards":{"recipes":["cbc_gc:bio/bio_workbench_wide"]}}

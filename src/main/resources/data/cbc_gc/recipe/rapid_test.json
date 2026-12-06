@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:paper" },
+    { "item": "minecraft:glass_pane" },
+    { "item": "minecraft:white_wool" }
+  ],
+  "result": { "id": "cbc_gc:rapid_test", "count": 1 }
+}

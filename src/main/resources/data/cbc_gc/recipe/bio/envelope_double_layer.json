@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "cbc_gc:basic_amino_acid_kit"
+    },
+    {
+      "item": "cbc_gc:basic_amino_acid_kit"
+    },
+    {
+      "item": "cbc_gc:organic_concentrate"
+    },
+    {
+      "item": "cbc_gc:salt"
+    }
+  ],
+  "result": {
+    "id": "cbc_gc:envelope_double_layer",
+    "count": 1
+  }
+}

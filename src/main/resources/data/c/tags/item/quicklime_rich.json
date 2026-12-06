@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:calcite",
+    "minecraft:sniffer_egg",
+    "minecraft:bone",
+    "minecraft:bone_block",
+    "minecraft:turtle_egg",
+    "minecraft:bone_meal",
+    "cbc_gc:calcium_acetate",
+    "minecraft:egg"
+  ]
+}

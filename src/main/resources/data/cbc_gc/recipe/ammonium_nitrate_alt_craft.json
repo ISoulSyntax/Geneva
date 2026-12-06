@@ -1,0 +1,26 @@
+{
+    "neoforge:conditions": [
+                       {
+                           "type": "neoforge:mod_loaded",
+                           "modid": "tfmg"
+                       }
+                   ],
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "ingredients": [
+                        {
+                            "type": "neoforge:single",
+                            "amount": 500,
+                            "fluid": "cbc_gc:ammonia"
+                        },
+                        {
+                            "item": "tfmg:nitrate_dust"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:ammonium_nitrate",
+                        "amount": 250
+                    }
+                ]
+}

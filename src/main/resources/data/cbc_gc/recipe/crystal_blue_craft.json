@@ -1,0 +1,26 @@
+{
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "heat_requirement": "heated",
+    "ingredients": [
+                        {
+                            "type": "neoforge:single",
+                            "amount": 1000,
+                            "fluid": "cbc_gc:pseudoephedrine"
+                        },
+                        {
+                            "type": "neoforge:single",
+                            "amount": 1000,
+                            "fluid": "cbc_gc:hydrochloric_acid"
+                        },
+                        {
+                            "tag": "c:dusts/phosphorus"
+                        }
+                    ],
+    "results": [
+                    {
+                                "id": "cbc_gc:crystal_blue",
+                        "amount": 500
+                    }
+                ]
+}

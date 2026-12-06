@@ -1,0 +1,27 @@
+{
+    "neoforge:conditions": [
+                       {
+                           "type": "neoforge:mod_loaded",
+                           "modid": "scguns"
+                       }
+                   ],
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "heat_requirement": "heated",
+    "ingredients": [
+                        {
+                            "item": "scguns:bat_guano"
+                        },
+                        {
+                            "type": "neoforge:single",
+                            "amount": 1000,
+                            "fluid": "minecraft:water"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:ammonia",
+                        "amount": 250
+                    }
+                ]
+}

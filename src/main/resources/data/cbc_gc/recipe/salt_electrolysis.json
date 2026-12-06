@@ -1,0 +1,23 @@
+{
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "heat_requirement": "superheated",
+    "ingredients": [
+                        {
+                            "item": "cbc_gc:salt"
+                        },
+                        {
+                            "item": "cbc_gc:alumisilicate_ingot"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:chlorine",
+                        "amount": 100
+                    },
+                    {
+                        "id": "cbc_gc:sodium",
+                        "amount": 100
+                    }
+                ]
+}

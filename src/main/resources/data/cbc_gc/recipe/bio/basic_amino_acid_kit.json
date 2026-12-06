@@ -1,0 +1,5 @@
+{
+  "type":"cbc_gc:aluminum_mixing","processing_time":600,"heat_requirement":"none",
+  "ingredients":[{"item":"cbc_gc:organic_concentrate"},{"item":"cbc_gc:ammonium_chloride"},{"item":"minecraft:glass_bottle"}],
+  "results":[{"id":"cbc_gc:basic_amino_acid_kit","count":1}]
+}

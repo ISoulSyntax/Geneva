@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cbc_gc:block/bio_workbench"
+    },
+    "facing=south": {
+      "model": "cbc_gc:block/bio_workbench"
+    },
+    "facing=east": {
+      "model": "cbc_gc:block/bio_workbench"
+    },
+    "facing=west": {
+      "model": "cbc_gc:block/bio_workbench"
+    }
+  }
+}

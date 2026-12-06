@@ -1,0 +1,17 @@
+{
+    "type": "create:emptying",
+    "ingredients": [
+        {
+            "item": "cbc_gc:sulfuric_acid_bucket"
+        }
+    ],
+    "results": [
+        {
+            "id": "minecraft:bucket"
+        },
+        {
+            "id": "cbc_gc:sulfuric_acid",
+            "amount": 1000
+        }
+    ]
+}

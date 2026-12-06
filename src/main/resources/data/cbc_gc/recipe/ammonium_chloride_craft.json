@@ -1,0 +1,23 @@
+{
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "heat_requirement": "heated",
+    "ingredients": [
+                        {
+                            "type": "neoforge:single",
+                            "amount": 250,
+                            "fluid": "cbc_gc:ammonia"
+                        },
+                        {
+                            "type": "neoforge:single",
+                            "amount": 250,
+                            "fluid": "cbc_gc:hydrochloric_acid"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:ammonium_chloride",
+                        "count": 2
+                    }
+                ]
+}

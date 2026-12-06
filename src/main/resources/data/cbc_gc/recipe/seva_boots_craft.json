@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A A",
+    "A A"
+  ],
+  "key": {
+    "A": { "item": "cbc_gc:seva_alloy" }
+  },
+  "result": { "id": "cbc_gc:seva_boots", "count": 1 }
+}

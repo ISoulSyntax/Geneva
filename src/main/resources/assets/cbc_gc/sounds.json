@@ -1,0 +1,105 @@
+{
+  "diagnostic_breath_0": {"subtitle":"subtitles.cbc_gc.diagnostic_breath","sounds":["cbc_gc:diagnostic_breath_0"]},
+  "diagnostic_breath_1": {"subtitle":"subtitles.cbc_gc.diagnostic_breath","sounds":["cbc_gc:diagnostic_breath_1"]},
+  "diagnostic_breath_2": {"subtitle":"subtitles.cbc_gc.diagnostic_breath","sounds":["cbc_gc:diagnostic_breath_2"]},
+  "diagnostic_breath_3": {"subtitle":"subtitles.cbc_gc.diagnostic_breath","sounds":["cbc_gc:diagnostic_breath_3"]},
+  "diagnostic_breath_4": {"subtitle":"subtitles.cbc_gc.diagnostic_breath","sounds":["cbc_gc:diagnostic_breath_4"]},
+  "diagnostic_breath_5": {"subtitle":"subtitles.cbc_gc.diagnostic_breath","sounds":["cbc_gc:diagnostic_breath_5"]},
+  "diagnostic_breath_6": {"subtitle":"subtitles.cbc_gc.diagnostic_breath","sounds":["cbc_gc:diagnostic_breath_6"]},
+  "diagnostic_breath_7": {"subtitle":"subtitles.cbc_gc.diagnostic_breath","sounds":["cbc_gc:diagnostic_breath_7"]},
+  "uv_lamp_hum": {"subtitle":"subtitles.cbc_gc.uv_lamp_hum","sounds":[{"name":"cbc_gc:uv_lamp_hum","attenuation_distance":10}]},
+  "symptom_vomiting": {"subtitle":"subtitles.cbc_gc.symptom_vomiting","sounds":["cbc_gc:symptom_vomiting"]},
+  "symptom_breathing": {"subtitle":"subtitles.cbc_gc.symptom_breathing","sounds":["cbc_gc:symptom_breathing"]},
+  "symptom_tinnitus": {"subtitle":"subtitles.cbc_gc.symptom_tinnitus","sounds":["cbc_gc:symptom_tinnitus"]},
+  "symptom_cough": {"subtitle":"subtitles.cbc_gc.symptom_cough","sounds":["cbc_gc:symptom_cough"]},
+  "symptom_headache": {"subtitle":"subtitles.cbc_gc.symptom_headache","sounds":["cbc_gc:symptom_headache"]},
+  "symptom_chills": {"subtitle":"subtitles.cbc_gc.symptom_chills","sounds":["cbc_gc:symptom_chills"]},
+  "bioworkbench_crafting": {
+    "sounds": [
+      {
+        "name": "cbc_gc:bioworkbench_mechanism"
+      }
+    ]
+  },
+  "bioworkbench_complete": {
+    "sounds": [
+      {
+        "name": "cbc_gc:bioworkbench_bell"
+      }
+    ]
+  },
+  "flamethrower_valve": {
+    "sounds": [
+      {
+        "name": "cbc_gc:flamethrower_valve_0"
+      },
+      {
+        "name": "cbc_gc:flamethrower_valve_1"
+      }
+    ]
+  },
+  "flamethrower_ignite": {
+    "sounds": [
+      {
+        "name": "cbc_gc:flamethrower_ignite_0"
+      },
+      {
+        "name": "cbc_gc:flamethrower_ignite_1"
+      },
+      {
+        "name": "cbc_gc:flamethrower_ignite_2"
+      }
+    ]
+  },
+  "flamethrower_roar": {
+    "sounds": [
+      {
+        "name": "cbc_gc:flamethrower_roar_0"
+      }
+    ]
+  },
+  "flamethrower_stop": {
+    "sounds": [
+      {
+        "name": "cbc_gc:flamethrower_stop_0"
+      }
+    ]
+  },
+  "flamethrower_empty": {
+    "sounds": [
+      {
+        "name": "cbc_gc:flamethrower_empty_0"
+      }
+    ]
+  },
+  "flamethrower_overheat": {
+    "sounds": [
+      {
+        "name": "cbc_gc:flamethrower_overheat_0"
+      }
+    ]
+  },
+  "flamethrower_reload": {
+    "sounds": [
+      {
+        "name": "cbc_gc:flamethrower_reload_0"
+      },
+      {
+        "name": "cbc_gc:flamethrower_reload_1"
+      }
+    ]
+  },
+  "flamethrower_impact": {
+    "sounds": [
+      {
+        "name": "cbc_gc:flamethrower_impact_0"
+      },
+      {
+        "name": "cbc_gc:flamethrower_impact_1"
+      },
+      {
+        "name": "cbc_gc:flamethrower_impact_2"
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "heat_requirement": "heated",
+    "ingredients": [
+        {
+                    "type": "neoforge:single",
+            "amount": 250,
+            "fluid": "cbc_gc:methane"
+        },
+        {
+                    "type": "neoforge:single",
+            "amount": 250,
+            "fluid": "cbc_gc:oxygen"
+        },
+        {
+            "type": "neoforge:single",
+            "amount": 250,
+            "fluid": "cbc_gc:ammonia"
+        },
+        {
+            "item": "cbc_gc:alumisulfate_ingot"
+        }
+    ],
+    "results": [
+        {
+            "id": "cbc_gc:hydrogen_cyanide",
+            "amount": 500
+        },
+        {
+            "id": "minecraft:water",
+            "amount": 250
+        }
+    ]
+}

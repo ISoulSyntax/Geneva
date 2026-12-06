@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:glow_berries",
+    "minecraft:glow_ink_sac",
+    "minecraft:glowstone_dust",
+    "minecraft:glowstone",
+    {
+      "id": "scguns:rich_phosphorite",
+      "required": false
+    },
+    {
+      "id": "scguns:phosphorite",
+      "required": false
+    },
+    {
+      "id": "scguns:raw_phosphor",
+      "required": false
+    },
+    {
+      "id": "scguns:bat_guano",
+      "required": false
+    }
+  ]
+}

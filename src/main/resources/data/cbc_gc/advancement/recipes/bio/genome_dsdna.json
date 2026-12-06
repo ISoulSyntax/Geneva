@@ -1,0 +1,1 @@
+{"parent":"minecraft:recipes/root","criteria":{"material":{"trigger":"minecraft:inventory_changed","conditions":{"items":[{"items":["cbc_gc:basic_nucleotide_kit"]}]}},"known":{"trigger":"minecraft:recipe_unlocked","conditions":{"recipe":"cbc_gc:bio/genome_dsdna"}}},"requirements":[["material","known"]],"rewards":{"recipes":["cbc_gc:bio/genome_dsdna"]}}

@@ -1,0 +1,46 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "cbc_gc:seva_quenched_base"
+  },
+  "loops": 4,
+  "results": [
+    {
+      "id": "cbc_gc:seva_composite_plate"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "cbc_gc:seva_incomplete_plate"
+        }
+      ],
+      "results": [
+        {
+          "id": "cbc_gc:seva_incomplete_plate"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "cbc_gc:seva_incomplete_plate"
+        },
+        {
+          "item": "cbc_gc:seva_bolt"
+        }
+      ],
+      "results": [
+        {
+          "id": "cbc_gc:seva_incomplete_plate"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "cbc_gc:seva_incomplete_plate"
+  }
+}

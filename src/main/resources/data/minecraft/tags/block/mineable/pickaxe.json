@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "cbc_gc:molecular_analyzer",
+    "cbc_gc:reference_station",
+    "cbc_gc:blood_analyzer",
+    "cbc_gc:medical_analyzer",
+    "cbc_gc:flame_stand",
+    "cbc_gc:bauxite_ore",
+    "cbc_gc:deepslate_bauxite_ore",
+    "cbc_gc:aluminum_block",
+    "cbc_gc:aluminum_basin",
+    "cbc_gc:aluminum_mixer",
+    "cbc_gc:seva_tank",
+    "cbc_gc:bio_workbench",
+    "cbc_gc:bio_workbench_wide",
+    "cbc_gc:bio_workbench_part",
+    "cbc_gc:uv_lamp"
+  ]
+}

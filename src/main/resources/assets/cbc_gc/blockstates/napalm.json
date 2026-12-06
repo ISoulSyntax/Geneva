@@ -1,0 +1,20 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "burning": "false"
+      },
+      "apply": {
+        "model": "cbc_gc:block/napalm"
+      }
+    },
+    {
+      "when": {
+        "burning": "true"
+      },
+      "apply": {
+        "model": "cbc_gc:block/napalm_burning"
+      }
+    }
+  ]
+}

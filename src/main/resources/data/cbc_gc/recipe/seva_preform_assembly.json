@@ -1,0 +1,67 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "cbc_gc:seva_framework"
+  },
+  "loops": 1,
+  "results": [
+    {
+      "id": "cbc_gc:seva_preform"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "cbc_gc:seva_incomplete_preform"
+        },
+        {
+          "item": "cbc_gc:aluminum_hose"
+        }
+      ],
+      "results": [
+        {
+          "id": "cbc_gc:seva_incomplete_preform"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "cbc_gc:seva_incomplete_preform"
+        },
+        {
+          "item": "cbc_gc:aluminum_hose"
+        }
+      ],
+      "results": [
+        {
+          "id": "cbc_gc:seva_incomplete_preform"
+        }
+      ]
+    },
+    {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "cbc_gc:seva_incomplete_preform"
+        },
+        {
+          "type": "neoforge:single",
+          "amount": 500,
+          "fluid": "cbc_gc:glycerol"
+        }
+      ],
+      "results": [
+        {
+          "id": "cbc_gc:seva_incomplete_preform"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "cbc_gc:seva_incomplete_preform"
+  }
+}

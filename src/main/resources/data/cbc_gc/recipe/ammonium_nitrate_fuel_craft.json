@@ -1,0 +1,23 @@
+{
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "heat_requirement": "heated",
+    "ingredients": [
+                        {
+                            "type": "neoforge:single",
+                            "amount": 500,
+                            "fluid": "cbc_gc:ammonium_nitrate"
+                        },
+                        {
+                            "type": "neoforge:single",
+                            "amount": 500,
+                            "fluid": "cbc_gc:combustion_gel"
+                        }
+                    ],
+    "results": [
+                    {
+                                "id": "cbc_gc:ammonium_nitrate",
+                        "amount": 500
+                    }
+                ]
+}

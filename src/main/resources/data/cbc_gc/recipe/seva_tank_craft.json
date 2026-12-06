@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "S S",
+    " C ",
+    "S S"
+  ],
+  "key": {
+    "S": { "item": "create:sturdy_sheet" },
+    "C": { "item": "create:copper_backtank" }
+  },
+  "result": { "id": "cbc_gc:seva_tank", "count": 1 }
+}

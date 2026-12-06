@@ -1,0 +1,23 @@
+{
+    "type": "create:filling",
+    "ingredients": [
+        {
+            "item": "minecraft:glass_bottle"
+        },
+        {
+            "type": "neoforge:single",
+            "amount": 250,
+            "fluid": "cbc_gc:phosgene"
+        }
+    ],
+    "results": [
+        {
+            "id": "minecraft:potion",
+            "count": 1,
+            "components": {
+                "minecraft:potion_contents": "cbc_gc:phosgene_item",
+                "create:potion_fluid_bottle_type": "regular"
+            }
+        }
+    ]
+}

@@ -1,0 +1,32 @@
+{
+    "neoforge:conditions": [
+                       {
+                           "type": "neoforge:mod_loaded",
+                           "modid": "createbb"
+                       }
+                   ],
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "ingredients": [
+                        {
+                            "type": "neoforge:single",
+                            "amount": 500,
+                            "fluid": "createbb:ammonia"
+                        },
+                        {
+                            "type": "neoforge:single",
+                            "amount": 100,
+                            "fluid": "cbc_gc:neutralized_acid"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:ammonia",
+                        "amount": 500
+                    },
+                    {
+                        "id": "cbc_gc:neutralized_acid",
+                        "amount": 100
+                    }
+                ]
+}

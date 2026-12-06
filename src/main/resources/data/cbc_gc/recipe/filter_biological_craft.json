@@ -1,0 +1,22 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "APA",
+        "PCP"
+    ],
+    "key": {
+        "A": {
+            "item": "cbc_gc:aluminum_ingot"
+        },
+        "P": {
+            "item": "minecraft:paper"
+        },
+        "C": {
+            "item": "minecraft:charcoal"
+        }
+    },
+    "result": {
+        "id": "cbc_gc:filter_biological",
+        "count": 1
+    }
+}

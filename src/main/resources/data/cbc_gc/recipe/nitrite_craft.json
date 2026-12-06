@@ -1,0 +1,29 @@
+{
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "heat_requirement": "superheated",
+    "ingredients": [
+                        {
+                            "tag": "c:dusts/saltpeter"
+                        },
+                        {
+                            "type": "neoforge:single",
+                            "amount": 250,
+                            "fluid": "cbc_gc:sodium"
+                        },
+                        {
+                            "type": "neoforge:single",
+                            "amount": 250,
+                            "fluid": "minecraft:water"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:nitrite_dust"
+                    },
+                    {
+                        "id": "cbc_gc:sodium_hydroxide",
+                        "amount": 500
+                    }
+                ]
+}

@@ -1,0 +1,42 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "pattern": [
+                    "012",
+                    "345",
+                    "678"
+                ],
+    "key": {
+                "0": {
+                          "tag": "c:ingots/aluminum"
+                      },
+                "1": {
+                          "tag": "c:ingots/aluminum"
+                      },
+                "2": {
+                          "tag": "c:ingots/aluminum"
+                      },
+                "3": {
+                          "tag": "c:ingots/aluminum"
+                      },
+                "4": {
+                          "item": "cbc_gc:aluminum_ingot"
+                      },
+                "5": {
+                          "tag": "c:ingots/aluminum"
+                      },
+                "6": {
+                          "tag": "c:ingots/aluminum"
+                      },
+                "7": {
+                          "tag": "c:ingots/aluminum"
+                      },
+                "8": {
+                          "tag": "c:ingots/aluminum"
+                      }
+            },
+    "result": {
+                   "id": "cbc_gc:aluminum_block",
+                   "count": 1
+               }
+}

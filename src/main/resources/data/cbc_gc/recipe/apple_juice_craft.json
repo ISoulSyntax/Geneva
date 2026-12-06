@@ -1,0 +1,14 @@
+{
+    "type": "create:compacting",
+    "ingredients": [
+                        {
+                            "item": "minecraft:apple"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:apple_juice",
+                        "amount": 250
+                    }
+                ]
+}

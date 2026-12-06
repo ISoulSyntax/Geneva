@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "cbc_gc:quicklime_dust" },
+    { "item": "minecraft:iron_ingot" },
+    { "item": "minecraft:charcoal" },
+    { "item": "cbc_gc:aluminum_dust" },
+    { "item": "minecraft:paper" },
+    { "tag": "minecraft:wool" }
+  ],
+  "result": { "id": "cbc_gc:filter_universal", "count": 1 }
+}

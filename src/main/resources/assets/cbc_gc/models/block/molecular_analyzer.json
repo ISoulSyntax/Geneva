@@ -1,0 +1,6 @@
+{
+  "parent":"cbc_gc:block/reference_station",
+  "textures":{
+    "front":"cbc_gc:block/molecular_analyzer_front"
+  }
+}

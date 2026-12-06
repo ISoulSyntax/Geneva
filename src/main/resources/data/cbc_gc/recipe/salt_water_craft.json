@@ -1,0 +1,20 @@
+{
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "ingredients": [
+                        {
+                            "type": "neoforge:single",
+                            "amount": 1000,
+                            "fluid": "minecraft:water"
+                        },
+                        {
+                            "item": "cbc_gc:salt"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:salt_water",
+                        "amount": 500
+                    }
+                ]
+}

@@ -1,0 +1,17 @@
+{
+    "type": "create:milling",
+    "processing_time": 200,
+    "ingredients": [
+                        {
+                            "item": "cbc_gc:sulfur_crystal"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:sulfur_dust"
+                    },
+                    {
+                        "id": "cbc_gc:sulfur_dust"
+                    }
+                ]
+}

@@ -1,0 +1,21 @@
+{
+    "type": "create:compacting",
+    "heat_requirement": "heated",
+    "ingredients": [
+                        {
+                            "type": "neoforge:single",
+                            "amount": 1000,
+                            "fluid": "minecraft:milk"
+                        },
+                        {
+                            "type": "neoforge:single",
+                            "amount": 250,
+                            "fluid": "cbc_gc:vinegar"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:calcium_acetate"
+                    }
+                ]
+}

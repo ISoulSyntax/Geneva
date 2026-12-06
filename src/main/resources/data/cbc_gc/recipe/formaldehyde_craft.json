@@ -1,0 +1,30 @@
+{
+    "type": "cbc_gc:aluminum_mixing",
+    "processing_time": 600,
+    "heat_requirement": "superheated",
+    "ingredients": [
+                        {
+                            "type": "neoforge:single",
+                            "amount": 500,
+                            "fluid": "cbc_gc:methanol"
+                        },
+                        {
+                                    "type": "neoforge:single",
+                            "amount": 500,
+                            "fluid": "cbc_gc:oxygen"
+                        },
+                        {
+                            "item": "cbc_gc:alumisulfate_ingot"
+                        }
+                    ],
+    "results": [
+                    {
+                        "id": "cbc_gc:formaldehyde",
+                        "amount": 500
+                    },
+                    {
+                        "id": "minecraft:water",
+                        "amount": 500
+                    }
+                ]
+}

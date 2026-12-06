@@ -1,0 +1,88 @@
+{
+  "textures": {
+    "casing": "cbc_gc:block/bio_lab_casing",
+    "brass": "cbc_gc:block/bio_lab_brass",
+    "copper": "cbc_gc:block/bio_lab_copper",
+    "steel": "cbc_gc:block/bio_lab_steel",
+    "rubber": "cbc_gc:block/bio_lab_rubber",
+    "ceramic": "cbc_gc:block/bio_lab_ceramic",
+    "glass": "cbc_gc:block/bio_lab_glass",
+    "white": "cbc_gc:block/bio_lab_white",
+    "biohazard": "cbc_gc:block/bio_lab_biohazard",
+    "particle": "cbc_gc:block/bio_lab_casing",
+    "socket": "cbc_gc:block/bio_lab_socket",
+    "axis": "create:block/axis",
+    "axis_top": "create:block/axis_top"
+  },
+  "elements": [
+    {
+      "from": [
+        -0.5,
+        -0.5,
+        -0.5
+      ],
+      "to": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#white",
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ]
+        },
+        "south": {
+          "texture": "#white",
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ]
+        },
+        "east": {
+          "texture": "#white",
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ]
+        },
+        "west": {
+          "texture": "#white",
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ]
+        },
+        "up": {
+          "texture": "#white",
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ]
+        },
+        "down": {
+          "texture": "#white",
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ]
+        }
+      }
+    }
+  ],
+  "ambientocclusion": false
+}

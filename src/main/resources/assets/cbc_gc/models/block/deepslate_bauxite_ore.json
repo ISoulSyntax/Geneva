@@ -1,0 +1,13 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "down": "cbc_gc:block/deepslate_bauxite_ore",
+    "up": "cbc_gc:block/deepslate_bauxite_ore",
+    "north": "cbc_gc:block/deepslate_bauxite_ore",
+    "east": "cbc_gc:block/deepslate_bauxite_ore",
+    "south": "cbc_gc:block/deepslate_bauxite_ore",
+    "west": "cbc_gc:block/deepslate_bauxite_ore",
+    "particle": "cbc_gc:block/deepslate_bauxite_ore"
+  },
+  "render_type": "solid"
+}
