@@ -114,8 +114,24 @@ provenance audit of every inherited asset.
 - CurseForge read-only game-version lookup returned 200 with the configured
   token. This **does not verify** ownership/upload rights on `1860982`.
 - The first run warned about deprecated Node 20 actions and setup-java v4.
-  Actions are being updated to current exact release versions and JUnit reports
-  archived as `release-checks`; a second dry run will validate this change.
+  Actions were updated to current exact release versions in `2a7b0f2`;
+  JUnit reports are archived as `release-checks`.
+- Second dry run [48065182543](https://github.com/ISoulSyntax/Geneva/actions/runs/48065182543)
+  succeeded at commit `2a7b0f208bc2b5686d4ce5e2e11ebf63987474ca`.
+  Downloaded XML reports: **246 tests, 0 failures, 0 errors, 0 skipped**,
+  across 55 suites. Release-tool tests: **30/30**. The workflow does not
+  run Minecraft GameTests; earlier local GameTests are not remote-CI results.
+- The second payload has the same JAR SHA-256 as the first (infrastructure-only
+  changes); version, compiled classes, license, attribution, absence of nested
+  JARs, manifest/changelog hashes and exact-source link were rechecked.
+  All three artifact sets (`release-payload`, `release-preview`, `release-checks`)
+  were downloaded successfully. The publish job was skipped.
+- Node/setup-java warnings are gone. A remaining advisory says Gradle 9.2.1
+  is out of date. Wrapper/plugin upgrades are deferred pending separate
+  NeoGradle compatibility testing; the current tested build succeeds.
+- Final safety check after the first preview confirmed `RELEASES_ENABLED=false`,
+  zero GitHub Releases and no remote tags. No publishing toggles, project-page
+  settings or real uploads were changed by this audit.
 
 ## Readiness
 
