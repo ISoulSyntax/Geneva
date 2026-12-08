@@ -1,0 +1,149 @@
+name: Publish mod
+
+on:
+  push:
+    tags:
+      - 'v[0-9]*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Existing vX.Y.Z[-alpha.N|-beta.N] tag; optional for a dry run'
+        required: false
+        type: string
+      dry_run:
+        description: 'Build, test and preview only (no uploads)'
+        default: true
+        required: true
+        type: boolean
+
+permissions:
+  contents: read
+
+# Includes tag runs, dispatches and reruns. Never cancel an upload midway.
+concurrency:
+  group: geneva-publication
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      tag: ${{ steps.prepare.outputs.tag }}
+      artifact: ${{ steps.prepare.outputs.artifact }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag || github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Check release tooling
+        run: python -m unittest discover -s tools/tests -p 'test_release*.py' -v
+      - name: Prepare locked compile dependencies
+        run: python tools/prepare_ci_mods.py
+      - name: Build, test and select the main JAR via Gradle
+        run: ./gradlew releaseMetadata --no-daemon
+      - name: Prepare release notes from the previous GitHub Release
+        id: prepare
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REQUESTED_TAG: ${{ inputs.release_tag }}
+        run: python tools/release.py prepare
+      - name: Preview all three publishers (no upload tokens)
+        env:
+          ARTIFACT: ${{ steps.prepare.outputs.artifact }}
+          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+        run: ./gradlew publishMods --no-daemon -PreleaseDryRun=true "-PreleaseArtifact=$ARTIFACT"
+      - name: Read-only project access audit (no uploads)
+        env:
+          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: python tools/check_publication_projects.py
+      - name: Archive the exact tested JAR and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-payload
+          path: |
+            ${{ steps.prepare.outputs.artifact }}
+            build/release/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Archive dry-run receipts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-preview
+          path: build/publishMods/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Explain safety lock
+        if: vars.RELEASES_ENABLED != 'true'
+        run: echo 'Preview only. Real releases are locked until RELEASES_ENABLED=true and project IDs/secrets are configured.' >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: build
+    if: >-
+      vars.RELEASES_ENABLED == 'true' &&
+      (github.event_name == 'push' || inputs.dry_run == false)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Configure required reviewers on this environment before enabling real releases.
+    environment: publishing
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build.outputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-payload
+          path: build
+      - name: Publish the already tested artifact (gate reserves version first)
+        env:
+          RELEASES_ENABLED: ${{ vars.RELEASES_ENABLED }}
+          RELEASE_CONFIRM: ${{ needs.build.outputs.tag }}
+          ARTIFACT: ${{ needs.build.outputs.artifact }}
+          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./gradlew publishMods --no-daemon -PreleaseDryRun=false "-PreleaseArtifact=$ARTIFACT"
+      - name: Verify published release and accepted upload receipts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+        run: python tools/release.py verify
+      - name: Preserve receipts even on a partial failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: publication-receipts
+          path: |
+            build/publishMods/*.json
+            build/release/
+          if-no-files-found: warn
+          retention-days: 90

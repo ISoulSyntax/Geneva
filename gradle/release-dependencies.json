@@ -1,0 +1,11 @@
+[
+  {"modId": "create", "type": "required", "modrinth": "LNytGWDc", "curseforge": "create"},
+  {"modId": "jei", "type": "optional", "modrinth": "u6dRKJwZ", "curseforge": "jei"},
+  {"modId": "createbigcannons", "type": "optional", "modrinth": "GWp4jCJj", "curseforge": "create-big-cannons"},
+  {"modId": "ritchiesprojectilelib", "type": "optional", "modrinth": "B3pb093D", "curseforge": "ritchies-projectile-library"},
+  {"modId": "createdieselgenerators", "type": "optional", "modrinth": "ZM3tt6p1", "curseforge": "create-diesel-generators"},
+  {"modId": "tfmg", "type": "optional", "modrinth": "USgVjXsk", "curseforge": "create-tfmg"},
+  {"modId": "curios", "type": "optional", "modrinth": "vvuO3ImH", "curseforge": "curios"},
+  {"modId": "scguns", "type": "optional", "modrinth": "GwtIopV4", "curseforge": "scorched-guns-neoforged"},
+  {"modId": "sable", "type": "optional", "modrinth": "T9PomCSv", "curseforge": "sable"}
+]

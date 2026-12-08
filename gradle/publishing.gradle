@@ -1,0 +1,133 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+
+// Applied scripts have their own classloader; load plugin types from its loader.
+def pluginLoader = project.plugins.getPlugin('me.modmuss50.mod-publish-plugin').class.classLoader
+def publishTaskType = pluginLoader.loadClass('me.modmuss50.mpp.PublishModTask')
+def releaseTypes = pluginLoader.loadClass('me.modmuss50.mpp.ReleaseType')
+
+// Safe by default, including direct invocations of publishModrinth/publishCurseforge.
+def dry = providers.gradleProperty('releaseDryRun').orElse('true').map {
+    if (!(it in ['true', 'false'])) throw new GradleException('releaseDryRun must be true or false')
+    it == 'true'
+}
+def inferredType = version.toString().contains('-alpha') ? 'alpha' :
+        version.toString().contains('-beta') ? 'beta' : 'release'
+def channel = providers.gradleProperty('releaseType').orElse(inferredType).map {
+    if (!(it in ['alpha', 'beta', 'release'])) throw new GradleException('releaseType must be alpha, beta or release')
+    if (it != inferredType) throw new GradleException('releaseType must match the alpha/beta suffix in mod_version')
+    it
+}
+def tag = "v${version}"
+def prebuilt = providers.gradleProperty('releaseArtifact')
+def mainJar = tasks.named('jar', Jar).flatMap { it.archiveFile }
+def artifact = prebuilt.isPresent() ? layout.projectDirectory.file(prebuilt.get()) : mainJar
+def notes = layout.buildDirectory.file('release/CHANGELOG.md')
+def deps = new JsonSlurper().parse(file('gradle/release-dependencies.json'))
+
+tasks.register('releaseMetadata') {
+    group = 'publishing'
+    description = 'Builds/tests the mod and records the exact primary artifact, version and commit.'
+    dependsOn tasks.named('build')
+    outputs.upToDateWhen { false }
+    doLast {
+        def jarFile = mainJar.get().asFile
+        def commit = providers.exec {
+            commandLine 'git', 'rev-parse', 'HEAD'
+        }.standardOutput.asText.get().trim()
+        def metadata = [
+                version: project.version.toString(), tag: tag, channel: channel.get(),
+                minecraft: minecraft_version, loader: 'neoforge', java: 21,
+                modId: mod_id, name: mod_name, commit: commit,
+                artifact: project.relativePath(jarFile).replace('\\', '/'),
+                sha256: MessageDigest.getInstance('SHA-256').digest(jarFile.bytes).encodeHex().toString()
+        ]
+        def target = layout.buildDirectory.file('release/metadata.json').get().asFile
+        target.parentFile.mkdirs()
+        target.text = JsonOutput.prettyPrint(JsonOutput.toJson(metadata)) + '\n'
+        logger.lifecycle("Release metadata: ${target}; primary JAR: ${jarFile.name}")
+    }
+}
+
+publishMods {
+    file = artifact
+    version = project.version.toString()
+    displayName = "${mod_name} ${project.version} (NeoForge ${minecraft_version})"
+    type = channel.map { releaseTypes.valueOf([alpha: 'ALPHA', beta: 'BETA', release: 'STABLE'][it]) }
+    modLoaders.add('neoforge')
+    dryRun = dry
+    // One HTTP attempt: do not retry an ambiguous upload after a network timeout.
+    maxRetries = 1
+    changelog = providers.fileContents(notes).asText
+
+    modrinth {
+        projectId = providers.environmentVariable('MODRINTH_PROJECT_ID').map { it.trim() ?: 'UNCONFIGURED' }.orElse('UNCONFIGURED')
+        accessToken = providers.environmentVariable('MODRINTH_TOKEN')
+        minecraftVersions.add(minecraft_version)
+        deps.each { dep ->
+            if (dep.type == 'required') requires { id = dep.modrinth }
+            else optional { id = dep.modrinth }
+        }
+    }
+    curseforge {
+        projectId = providers.environmentVariable('CURSEFORGE_PROJECT_ID').map { it.trim() ?: '0' }.orElse('0')
+        accessToken = providers.environmentVariable('CURSEFORGE_TOKEN')
+        minecraftVersions.add(minecraft_version)
+        javaVersions.add(JavaVersion.VERSION_21)
+        client = true
+        server = true
+        deps.each { dep ->
+            if (dep.type == 'required') requires(dep.curseforge)
+            else optional(dep.curseforge)
+        }
+    }
+    github {
+        repository = providers.environmentVariable('GITHUB_REPOSITORY').orElse('ISoulSyntax/Geneva')
+        accessToken = providers.environmentVariable('GITHUB_TOKEN')
+        tagName = tag
+        commitish = providers.environmentVariable('GITHUB_SHA').orElse('main')
+    }
+}
+
+// Every individual upload task shares the same fail-closed gate, not just publishMods.
+def gate = tasks.register('publicationGate') {
+    group = 'publishing'
+    if (!prebuilt.isPresent()) dependsOn tasks.named('build')
+    doLast {
+        def metadataFile = layout.buildDirectory.file('release/metadata.json').get().asFile
+        if (!metadataFile.isFile()) throw new GradleException('Missing build/release/metadata.json; run releaseMetadata first')
+        def metadata = new JsonSlurper().parse(metadataFile)
+        def selected = project.extensions.getByName('publishMods').file.get().asFile.canonicalFile
+        if (selected != project.file(metadata.artifact).canonicalFile) {
+            throw new GradleException('Selected upload file differs from the tested primary artifact')
+        }
+        if (!selected.isFile() ||
+                MessageDigest.getInstance('SHA-256').digest(selected.bytes).encodeHex().toString() != metadata.sha256) {
+            throw new GradleException('Primary JAR differs from the tested manifest; prepare the release again')
+        }
+        if (!notes.get().asFile.isFile()) {
+            throw new GradleException('Generate build/release/CHANGELOG.md with tools/release.py prepare first; see PUBLISHING.md')
+        }
+        if (!dry.get()) {
+            if (providers.environmentVariable('RELEASES_ENABLED').getOrElse('false') != 'true' ||
+                    providers.environmentVariable('RELEASE_CONFIRM').getOrElse('') != tag) {
+                throw new GradleException("Publishing locked: requires RELEASES_ENABLED=true and RELEASE_CONFIRM=${tag}")
+            }
+            // Atomically reserves a version before ANY upload. Existing reservation means stop.
+            def result = providers.exec {
+                commandLine providers.environmentVariable('PYTHON').getOrElse('python'),
+                        'tools/release.py', 'reserve',
+                        '--metadata', 'build/release/metadata.json'
+            }
+            result.standardOutput.asText.get().with { logger.lifecycle(it) }
+            result.result.get().assertNormalExitValue()
+        }
+    }
+}
+tasks.withType(publishTaskType).configureEach {
+    dependsOn gate
+}
+// Publish the GitHub release last. Partial failures retain the reservation and require inspection.
+tasks.named('publishCurseforge') { mustRunAfter tasks.named('publishModrinth') }
+tasks.named('publishGithub') { mustRunAfter tasks.named('publishModrinth'), tasks.named('publishCurseforge') }
