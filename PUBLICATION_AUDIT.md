@@ -88,7 +88,39 @@ provenance audit of every inherited asset.
 
 ## Results
 
-- Local release-tool unit tests: 30/30 passed before the final notes update.
+- Local release-tool unit tests: 30/30 passed.
 - All six pinned compile dependency files passed SHA-512 verification.
-- Remote build, changelog, payload, project access and final readiness:
-  pending the infrastructure push and remote dry run.
+- Infrastructure commit `73019b6949ad59273bd6256b5e406dbade25a9c2`
+  pushed to `main`. No gameplay files included.
+- Remote dry run [48063831527](https://github.com/ISoulSyntax/Geneva/actions/runs/48063831527)
+  succeeded. Build/tests, notes, all three previews and artifact uploads passed;
+  the real `publish` job was skipped.
+- Downloaded payload: `cbc_gc-1.0.0.jar`, 5,074,460 bytes, SHA-256
+  `8c505b248c2d4c0848c034b4472b424b18f7151fa2fba8624e61ed47a1b1ba3a`.
+  JAR and changelog hashes match the manifest; 952 compiled classes,
+  correct embedded version, full matching LICENSE and Ruby credits.
+  No embedded dependency JARs.
+- Changelog correctly includes the initial import and infrastructure commit,
+  no previous release, attribution and exact-source link. It cannot describe
+  local uncommitted gameplay changes.
+- Preview receipts are **simulated**. Their dummy file/version/release IDs
+  do not prove an upload happened or that a project accepts uploads.
+- Authenticated Modrinth GET returned 200: matching ID `n5MiKwwZ`, title
+  `CBC The Geneva Convention`, slug `cbc-the-geneva-convention`, status `draft`,
+  license `AFL-3.0`, Ruby attribution present. **`source_url` is missing**:
+  add `https://github.com/ISoulSyntax/Geneva` in project settings before release.
+  Empty game-version/loader lists on a project without releases do not validate
+  eventual file metadata; the preview sets Minecraft/NeoForge on the version.
+- CurseForge read-only game-version lookup returned 200 with the configured
+  token. This **does not verify** ownership/upload rights on `1860982`.
+- The first run warned about deprecated Node 20 actions and setup-java v4.
+  Actions are being updated to current exact release versions and JUnit reports
+  archived as `release-checks`; a second dry run will validate this change.
+
+## Readiness
+
+The pipeline preview works; **first publication is not approved/ready yet**.
+Resolve alpha version/channel, the missing Modrinth source link, publishing
+environment protection, CurseForge project/slug/ownership/license checks,
+and which committed gameplay snapshot is to be released. Then repeat preview
+for that exact version/content and obtain the owner's release authorization.

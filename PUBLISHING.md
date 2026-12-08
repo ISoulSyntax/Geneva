@@ -88,6 +88,7 @@ mod_version=1.1.0-alpha.1
 7. Формируется `build/release/CHANGELOG.md`; dry-run всех трёх платформ.
 8. Actions сохраняет `release-payload` (готовый JAR + manifest + changelog) и
    `release-preview`. Publish-job использует **тот же JAR без пересборки**.
+   `release-checks` дополнительно сохраняет XML/HTML-отчёты JUnit.
 
 Обычный `.github/workflows/build.yml` тоже скачивает compile dependencies,
 запускает тесты release-инструментов и `./gradlew build`. В fork/PR секреты не нужны.
