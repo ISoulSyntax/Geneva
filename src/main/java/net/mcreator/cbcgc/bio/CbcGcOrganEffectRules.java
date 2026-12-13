@@ -21,6 +21,12 @@ public final class CbcGcOrganEffectRules {
     public static double healthMultiplier(int tier){return switch(tier){case 1->.9;case 2->.7;case 3->.5;default->1;};}
     public static double regeneration(int tier){return switch(tier){case 1->.8;case 2->.5;case 3->.25;default->1;};}
     public static double nutrition(int tier){return switch(tier){case 1->.9;case 2->.75;case 3->.5;default->1;};}
+    public static double clearance(int tier){return switch(tier){case 1->.8;case 2->.5;case 3->.2;default->1;};}
+    public static int bleedExtraSeconds(int liver){return switch(liver){case 1->1;case 2->3;case 3->5;default->0;};}
+    public static double traumaBleedChance(int liver){return switch(liver){case 1->.1;case 2->.25;case 3->.45;default->0;};}
+    public static double miningSpeed(int liver){return switch(liver){case 1->.9;case 2->.75;case 3->.55;default->1;};}
+    public static double movementSpeed(int kidneys){return switch(kidneys){case 1->.95;case 2->.88;case 3->.78;default->1;};}
+    public static double kidneyRegeneration(int kidneys){return switch(kidneys){case 1->.75;case 2->.4;case 3->.1;default->1;};}
     public record Stamina(double value,boolean locked,int delayTicks) {
         public Stamina(double value,boolean locked){this(value,locked,0);}
     }

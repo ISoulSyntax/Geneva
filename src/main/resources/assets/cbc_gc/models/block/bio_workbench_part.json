@@ -1,6 +1,6 @@
 {
   "textures": {
-    "particle": "cbc_gc:block/bio_lab_casing"
+    "particle": "create:block/brass_casing"
   },
   "elements": []
 }

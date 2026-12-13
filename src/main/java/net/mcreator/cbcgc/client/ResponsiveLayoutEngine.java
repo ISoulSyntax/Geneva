@@ -14,7 +14,7 @@ public final class ResponsiveLayoutEngine {
     public static final PanelSpec HEADER=new PanelSpec(24,42,42,0,1,6,Anchor.TOP_LEFT);
     public static final PanelSpec PREVIEW=new PanelSpec(64,102,Integer.MAX_VALUE,1,1,8,Anchor.FILL);
     // Four inventory rows, hotbar gap, title and outer padding; never scaled.
-    public static final PanelSpec INVENTORY=new PanelSpec(6+4*18+4+12,26+4*22+4+18,
+    public static final PanelSpec INVENTORY=new PanelSpec(28+4*18+4+6,26+4*22+4+18,
             26+4*22+4+18,0,0,8,Anchor.BOTTOM);
 
     /** Values measured with the active Font, including the active language. */
@@ -71,6 +71,12 @@ public final class ResponsiveLayoutEngine {
             rightTabs=List.copyOf(rightTabs);
         }
         public Mode mode(){return panels.mode();}
+        /** Separate physical holders from the three required inputs. */
+        public Point armSlot(int index) {
+            if(index<0 || index>=3)throw new IllegalArgumentException("Invalid arm");
+            var first=playerSlots.getFirst();
+            return new Point(first.x()+100+index*22,first.y()-22);
+        }
         public double dockedAreaPercent() {
             long assigned=0;
             for(var r:List.of(panels.workspace(),panels.information(),inventoryItems,equipment,controls))
@@ -142,10 +148,11 @@ public final class ResponsiveLayoutEngine {
         int footerWidth=fullHeightSide?mainWidth:available;
         int controlMinimum=Math.max(64,Math.max(text.create(),text.clear())+2*p.buttonPadding()+2*slotPadding);
         boolean footerColumns=footerWidth>=inventoryWidth+equipmentMinimum+controlMinimum+2*gap;
-        int inventoryTitle=footerColumns?12:0;
+        int inventoryTitle=22;
         int inventoryHeight=74+2*slotPadding+inventoryTitle;
         int controlsHeight=(footerColumns?2:1)*p.buttonHeight()+gap+6+14+2*slotPadding;
-        int equipmentHeight=16+2*slotPadding;
+        // The narrow dock still has a caption, a 16px icon and a count under each port.
+        int equipmentHeight=48;
         int footerHeight=Math.max(inventoryHeight,footerColumns?controlsHeight:equipmentHeight+gap+controlsHeight);
         Rect header=new Rect(outer,outer,available,Math.max(24,p.headerHeight()));
         int top=header.bottom()+gap,footerY=height-outer-footerHeight;
@@ -182,15 +189,8 @@ public final class ResponsiveLayoutEngine {
         for(int i=0;i<36;i++)player.add(new Point(items.x()+slotPadding+(i%9)*18,
                 items.y()+slotPadding+inventoryTitle+(i/9)*18+(i>=27?4:0)));
         var operations=new ArrayList<Point>();
-        int operationY=equipment.y()+slotPadding+(footerColumns?Math.min(26,footerHeight-16-2*slotPadding):0);
-        int firstX=equipment.x()+slotPadding;
-        if(footerColumns) {
-            for(int i=0;i<4;i++)operations.add(new Point(firstX+i*18,operationY));
-            int kitX=Math.max(firstX+72,equipment.x()+equipment.width()/2);
-            kitX=Math.min(kitX,equipment.right()-slotPadding-52);
-            for(int i=0;i<2;i++)operations.add(new Point(kitX+i*18,operationY));
-            operations.add(new Point(equipment.right()-slotPadding-16,operationY));
-        } else for(int i=0;i<7;i++)operations.add(new Point(firstX+i*18,operationY));
+        int operationY=equipment.y()+(footerColumns?slotPadding+26:17);
+        for(int i=0;i<4;i++)operations.add(new Point(equipment.x()+(2*i+1)*equipment.width()/8-8,operationY));
         Rect create,clear;
         if(footerColumns) {
             create=new Rect(controls.x()+slotPadding,controls.y()+slotPadding,controls.width()-2*slotPadding,p.buttonHeight());
@@ -278,8 +278,9 @@ public final class ResponsiveLayoutEngine {
             }
         }
         Layout panels=new Layout(mode,header,structure,workspace,information,inventory);
-        Rect content=new Rect(workspace.x()+8,workspace.y()+20,
-                workspace.width()-16,Math.max(1,workspace.height()-36));
+        int contentTop=mode==Mode.WIDE?20:16;
+        Rect content=new Rect(workspace.x()+8,workspace.y()+contentTop,
+                workspace.width()-16,Math.max(1,workspace.height()-contentTop-(mode==Mode.WIDE?16:4)));
         if(density!=null)content=new Rect(workspace.x()+density.panelPadding(),workspace.y()+20,
                 workspace.width()-2*density.panelPadding(),Math.max(1,workspace.height()-24-density.panelPadding()));
         Rect type,preview;
@@ -304,11 +305,11 @@ public final class ResponsiveLayoutEngine {
         var operations=new ArrayList<Point>();
         int step=mode==Mode.WIDE && density==null?22:18;
         for(int i=0;i<36;i++)player.add(new Point(inventory.x()+12+(i%9)*step,
-                inventory.y()+(mode==Mode.WIDE?26:6)+(i/9)*step+(i>=27?4:0)));
+                inventory.y()+(mode==Mode.WIDE?26:28)+(i/9)*step+(i>=27?4:0)));
         int operationX=inventory.x()+(mode==Mode.WIDE?242:180);
         int operationStep=mode==Mode.WIDE?38:18;
         int operationY=inventory.y()+(mode==Mode.WIDE?48:6);
-        for(int i=0;i<7;i++)operations.add(new Point(operationX+i*operationStep,operationY));
+        for(int i=0;i<4;i++)operations.add(new Point(operationX+i*operationStep,operationY));
         int buttonX=mode==Mode.WIDE?Math.max(operationX+276,inventory.right()-244):operationX;
         int buttonY=inventory.y()+(mode==Mode.WIDE?48:30);
         int buttonWidth=mode==Mode.WIDE?112:58;
@@ -330,10 +331,7 @@ public final class ResponsiveLayoutEngine {
             equipment=new Rect(inventoryItems.right()+6,inventory.y()+6,
                     controls.x()-inventoryItems.right()-12,inventory.height()-12);
             operations.clear();
-            // Three independently anchored groups retain 18px step within each group.
-            for(int i=0;i<4;i++)operations.add(new Point(equipment.x()+6+i*18,equipment.y()+24));
-            for(int i=0;i<2;i++)operations.add(new Point(equipment.x()+Math.max(78,equipment.width()/2)+i*18,equipment.y()+24));
-            operations.add(new Point(equipment.right()-22,equipment.y()+24));
+            for(int i=0;i<4;i++)operations.add(new Point(equipment.x()+(2*i+1)*equipment.width()/8-8,equipment.y()+24));
             create=new Rect(controls.x()+4,controls.y()+4,controls.width()-8,22);
             clear=new Rect(controls.x()+4,controls.y()+30,controls.width()-8,22);
             progress=new Rect(controls.x()+4,controls.y()+58,controls.width()-8,6);

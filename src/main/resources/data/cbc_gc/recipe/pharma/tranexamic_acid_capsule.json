@@ -1,0 +1,18 @@
+{
+  "type": "cbc_gc:pharma_packing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:capsule_shell"
+    },
+    {
+      "item": "cbc_gc:tranexamic_acid_granules"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:tranexamic_acid_capsule",
+      "count": 1
+    }
+  ],
+  "processing_time": 80
+}

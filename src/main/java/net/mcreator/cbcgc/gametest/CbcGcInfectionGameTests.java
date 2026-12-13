@@ -123,7 +123,7 @@ public final class CbcGcInfectionGameTests {
     }
 
     @GameTest(template="empty",timeoutTicks=40)
-    public static void checksFireOncePerFiveOnlineMinutesAndCommitBeforeHandlers(GameTestHelper h) {
+    public static void checksFireOncePerThreeOnlineMinutesAndCommitBeforeHandlers(GameTestHelper h) {
         var host=host(h); long now=System.currentTimeMillis(); var infection=assigned(h,host,BASIC,now);
         long activeAt=now+infection.incubationMillis(); var count=new AtomicInteger();
         store(host,infection.debugElapse(infection.incubationMillis()));
@@ -131,47 +131,49 @@ public final class CbcGcInfectionGameTests {
             if(event.entity()!=host) return;
             count.incrementAndGet();
             h.assertValueEqual(event.infection().onlineTicksUntilCheck(),CbcGcInfection.CHECK_INTERVAL_TICKS,"next deadline already committed");
-            CbcGcInfections.tick(host,activeAt+5*MINUTE,0);
-            CbcGcInfections.clear(host,null,activeAt+5*MINUTE);
+            CbcGcInfections.tick(host,activeAt+3*MINUTE,0);
+            CbcGcInfections.clear(host,null,activeAt+3*MINUTE);
         };
         NeoForge.EVENT_BUS.addListener(listener);
         try {
-            h.assertValueEqual(CbcGcInfection.CHECK_INTERVAL_TICKS,6000,"approved five-minute interval at 20 TPS");
-            for(int i=0;i<299;i++) CbcGcInfections.tick(host,activeAt+i*1000,20);
+            h.assertValueEqual(CbcGcInfection.CHECK_INTERVAL_TICKS,3600,"three-minute interval at 20 TPS");
+            for(int i=0;i<179;i++) CbcGcInfections.tick(host,activeAt+i*1000,20);
             h.assertValueEqual(count.get(),0,"no early check");
-            CbcGcInfections.tick(host,activeAt+299000,20);
-            h.assertValueEqual(count.get(),1,"one check at6000active online ticks");
-            CbcGcInfections.tick(host,activeAt+5*MINUTE,20);
+            CbcGcInfections.tick(host,activeAt+179000,20);
+            h.assertValueEqual(count.get(),1,"one check at 3600 active online ticks");
+            CbcGcInfections.tick(host,activeAt+3*MINUTE,20);
             h.assertValueEqual(count.get(),1,"handler clearing state cannot be overwritten or replayed");
         } finally { NeoForge.EVENT_BUS.unregister(listener); }
         h.succeed();
     }
 
     @GameTest(template="empty",timeoutTicks=40)
-    public static void legacyTenMinuteCountersMigrateWithoutLosingInfectionsOrOfflineCatchUp(GameTestHelper h) {
+    public static void legacyCountersMigrateWithoutLosingInfectionsOrOfflineCatchUp(GameTestHelper h) {
         long now=System.currentTimeMillis();
         var blueprint=CbcGcPathogenBlueprint.parse(BASIC).orElseThrow();
         var original=CbcGcInfection.create(UUID.randomUUID(),blueprint,now);
-        for(int version:new int[]{1,2}) for(int remaining:new int[]{12000,9000,6000,3000,1}) {
+        for(int version=1;version<=5;version++) for(int remaining:new int[]{12000,9000,6000,5000,3000,2400,1}) {
+            int interval=version<=2?12000:6000;
+            if(remaining>interval)continue;
             var saved=original.save(); saved.putInt("Version",version);
             saved.putInt("OnlineTicksUntilCheck",remaining); saved.putInt("DeathsWhileInfected",3);
             var migrated=CbcGcInfection.load(saved).orElseThrow();
-            h.assertValueEqual(migrated.onlineTicksUntilCheck(),Math.max(1,remaining-6000),"legacy migration preserves elapsed online time");
+            h.assertValueEqual(migrated.onlineTicksUntilCheck(),Math.max(1,remaining-interval+3600),"legacy migration preserves elapsed online time");
             h.assertTrue(migrated.strainId().equals(original.strainId()) && migrated.firstInfectedAt()==now
                     && migrated.activeMillis()==original.activeMillis(),"infection identity, age and frozen course survive migration");
             h.assertValueEqual(migrated.deathsWhileInfected(),version==1?0:3,"death history remains version-aware");
-            h.assertTrue(CbcGcInfection.load(migrated.save()).orElseThrow().save().equals(migrated.save()),"version3 save is not migrated twice");
+            h.assertTrue(CbcGcInfection.load(migrated.save()).orElseThrow().save().equals(migrated.save()),"current save is not migrated twice");
             var activeAt=now+migrated.incubationMillis();
             migrated=migrated.debugElapse(migrated.incubationMillis());
             h.assertFalse(migrated.advance(activeAt,0).checkDue(),"loading/offline phase advancement never fires a symptom check");
-            if(remaining<=6000) h.assertTrue(migrated.advance(activeAt,20).checkDue(),"overdue check occurs once on next real online step");
+            if(remaining<=interval-3600) h.assertTrue(migrated.advance(activeAt,20).checkDue(),"overdue check occurs once on next real online step");
         }
         for(int invalid:new int[]{0,12001}) {
             var bad=original.save(); bad.putInt("Version",2); bad.putInt("OnlineTicksUntilCheck",invalid);
             h.assertTrue(CbcGcInfection.load(bad).isEmpty(),"malformed legacy timer is still rejected");
         }
-        var invalidCurrent=original.save(); invalidCurrent.putInt("OnlineTicksUntilCheck",6001);
-        h.assertTrue(CbcGcInfection.load(invalidCurrent).isEmpty(),"new saves retain strict five-minute timer validation");
+        var invalidCurrent=original.save(); invalidCurrent.putInt("OnlineTicksUntilCheck",3601);
+        h.assertTrue(CbcGcInfection.load(invalidCurrent).isEmpty(),"new saves retain strict three-minute timer validation");
         h.succeed();
     }
 
@@ -474,11 +476,21 @@ public final class CbcGcInfectionGameTests {
             h.assertTrue(CbcGcSymptomDebug.apply(target,"cough",level),"complete cough level "+level);
             h.assertValueEqual(target.getPersistentData().getInt(net.mcreator.cbcgc.bio.CbcGcSensorySymptoms.COUGH_TICKS),
                     (level+1)*20,"cough uses 2/3/4/5/6 seconds");
+            int audioEnd=10; // opening clip: 0.48 seconds
+            var previous=CbcGcSensorySymptoms.CoughCue.FIRST.sound.get();
             for(int tick=0;tick<(level+1)*20;tick++) {
                 target.setSprinting(true);
                 net.mcreator.cbcgc.bio.CbcGcSensorySymptoms.tick(new net.neoforged.neoforge.event.tick.EntityTickEvent.Post(target));
                 h.assertFalse(target.isSprinting(),"sprint blocked throughout cough");
+                var cue=CbcGcSensorySymptoms.coughFollowUp(target.getPersistentData().getInt(CbcGcSensorySymptoms.COUGH_TICKS));
+                if(cue!=null) {
+                    h.assertTrue(tick+1>audioEnd && cue.sound.get()!=previous,"cough clips alternate with breathing room");
+                    previous=cue.sound.get();
+                    int length=previous==CbcGcModSounds.SYMPTOM_COUGH.get()?20:10;
+                    audioEnd=tick+1+(int)Math.ceil(length/cue.pitch);
+                }
             }
+            h.assertTrue(audioEnd<=(level+1)*20 && audioEnd>=level*20,"last cough finishes in the final second");
             h.assertFalse(target.getPersistentData().contains(net.mcreator.cbcgc.bio.CbcGcSensorySymptoms.COUGH_TICKS),
                     "cough timer expires exactly");
             target.setSprinting(true);
@@ -674,8 +686,8 @@ public final class CbcGcInfectionGameTests {
                     }
                     if(text.getKey().equals("command.cbc_gc.bio.report.notes")) {
                         notes++;
-                        h.assertTrue(java.util.Arrays.equals(text.getArgs(),new Object[]{6000,5}),
-                                "report notes use the actual five-minute interval");
+                        h.assertTrue(java.util.Arrays.equals(text.getArgs(),new Object[]{3600,3}),
+                                "report notes use the actual three-minute interval");
                     }
                     if(text.getKey().equals("command.cbc_gc.bio.report.module")) modules++;
                 }

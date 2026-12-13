@@ -1,0 +1,17 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "cbc_gc:cellulose"
+    },
+    {
+      "item": "cbc_gc:glucose"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:dry_binder",
+      "count": 4
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "type": "cbc_gc:tablet_pressing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:tranexamic_acid_granules"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:tranexamic_acid_tablet",
+      "count": 1
+    }
+  ],
+  "processing_time": 80
+}

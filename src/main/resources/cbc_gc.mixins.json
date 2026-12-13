@@ -4,9 +4,9 @@
   "package": "net.mcreator.cbcgc.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "GasCloudEntityMixin", "SymptomServerInputMixin", "AnimatedSymptomPhysicsMixin", "ContaminatedStackMixin", "EquipmentCraftingMixin", "SableBioAssemblyMixin", "SableChemicalTravelMixin", "OrganFoodMixin", "OrganPlayerFoodMixin"
+    "GasCloudEntityMixin", "SymptomServerInputMixin", "AnimatedSymptomPhysicsMixin", "ContaminatedStackMixin", "EquipmentCraftingMixin", "SableBioAssemblyMixin", "SableChemicalTravelMixin", "OrganFoodMixin", "OrganPlayerFoodMixin", "CouchPassengerMixin"
   ],
-  "client": ["FlameLightEngineAccess", "FlameBlockLightMixin", "SymptomListenerMixin", "SymptomKeyboardMixin", "SymptomMouseMixin", "OrganMouseMixin", "AnimatedSymptomRendererMixin", "AnimatedSymptomModelMixin", "AnimatedSymptomCameraMixin", "UvSurfaceLightUpdatesMixin"],
+  "client": ["JeiStationOrderMixin", "FlameLightEngineAccess", "FlameBlockLightMixin", "ItemUseMovementMixin", "SymptomListenerMixin", "SymptomKeyboardMixin", "SymptomMouseMixin", "OrganMouseMixin", "AnimatedSymptomRendererMixin", "AnimatedSymptomModelMixin", "AnimatedSymptomCameraMixin", "UvSurfaceLightUpdatesMixin"],
   "injectors": {
     "defaultRequire": 1
   }

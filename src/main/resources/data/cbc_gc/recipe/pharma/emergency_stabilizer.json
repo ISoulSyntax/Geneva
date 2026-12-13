@@ -1,0 +1,9 @@
+{
+  "type":"cbc_gc:pharma_packing","processing_time":120,
+  "ingredients":[
+    {"item":"cbc_gc:sterile_dressing"},
+    {"item":"cbc_gc:sterile_vessel"},
+    {"item":"cbc_gc:linen_fabric"}
+  ],
+  "results":[{"id":"cbc_gc:emergency_stabilizer","count":1}]
+}

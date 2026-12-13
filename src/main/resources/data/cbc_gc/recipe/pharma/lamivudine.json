@@ -1,0 +1,39 @@
+{
+  "type": "cbc_gc:pharma_packing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:blister_stock"
+    },
+    {
+      "item": "cbc_gc:lamivudine_tablet"
+    },
+    {
+      "item": "cbc_gc:lamivudine_tablet"
+    },
+    {
+      "item": "cbc_gc:lamivudine_tablet"
+    },
+    {
+      "item": "cbc_gc:lamivudine_tablet"
+    },
+    {
+      "item": "cbc_gc:lamivudine_tablet"
+    },
+    {
+      "item": "cbc_gc:lamivudine_tablet"
+    },
+    {
+      "item": "cbc_gc:lamivudine_tablet"
+    },
+    {
+      "item": "cbc_gc:lamivudine_tablet"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:lamivudine",
+      "count": 1
+    }
+  ],
+  "processing_time": 60
+}

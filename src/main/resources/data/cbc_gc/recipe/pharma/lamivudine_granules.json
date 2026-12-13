@@ -1,0 +1,26 @@
+{
+  "type": "cbc_gc:aluminum_mixing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:lamivudine_substance"
+    },
+    {
+      "item": "cbc_gc:tablet_blend"
+    },
+    {
+      "item": "cbc_gc:coated_pellets"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "cbc_gc:starch_paste",
+      "amount": 125
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:lamivudine_granules",
+      "count": 4
+    }
+  ],
+  "processing_time": 160
+}

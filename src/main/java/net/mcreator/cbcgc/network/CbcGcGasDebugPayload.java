@@ -12,11 +12,11 @@ import java.util.List;
 /**
  * Сервер → клиент: ячейки газа для постоянной отрисовки.
  *
- * <p>Пакет уходит всем игрокам: газ виден всегда, отдельного режима отладки больше нет.
+ * <p>Пакет уходит только подписчикам кубического слоя.
  * Ячейка — это один полупрозрачный куб: координаты угла, размер, вещество и концентрация.
  * Цвет приходит с сервера, чтобы клиенту не нужно было лезть в реестр эффектов.
  */
-public record CbcGcGasDebugPayload(List<Cell> cells) implements CustomPacketPayload {
+public record CbcGcGasDebugPayload(int generation,List<Cell> cells) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<CbcGcGasDebugPayload> TYPE =
             new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(
@@ -29,6 +29,7 @@ public record CbcGcGasDebugPayload(List<Cell> cells) implements CustomPacketPayl
     public static final StreamCodec<RegistryFriendlyByteBuf, CbcGcGasDebugPayload> STREAM_CODEC =
             StreamCodec.of(
                     (buffer, payload) -> {
+                        buffer.writeInt(payload.generation());
                         buffer.writeVarInt(payload.cells().size());
                         for (Cell cell : payload.cells()) {
                             buffer.writeInt(cell.x());
@@ -41,7 +42,9 @@ public record CbcGcGasDebugPayload(List<Cell> cells) implements CustomPacketPayl
                         }
                     },
                     buffer -> {
+                        int generation=buffer.readInt();
                         int count = buffer.readVarInt();
+                        if(count<0 || count>4096)throw new IllegalArgumentException("Invalid overlay cell count");
                         List<Cell> cells = new ArrayList<>(count);
                         for (int i = 0; i < count; i++) {
                             cells.add(new Cell(
@@ -53,7 +56,7 @@ public record CbcGcGasDebugPayload(List<Cell> cells) implements CustomPacketPayl
                                     buffer.readFloat(),
                                     buffer.readInt()));
                         }
-                        return new CbcGcGasDebugPayload(cells);
+                        return new CbcGcGasDebugPayload(generation,cells);
                     });
 
     @Override

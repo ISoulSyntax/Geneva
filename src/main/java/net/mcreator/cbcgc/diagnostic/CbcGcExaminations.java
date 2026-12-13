@@ -3,15 +3,12 @@ package net.mcreator.cbcgc.diagnostic;
 import java.util.*;
 import net.mcreator.cbcgc.CbcGcMod;
 import net.mcreator.cbcgc.bio.CbcGcInfections;
-import net.mcreator.cbcgc.init.CbcGcModItems;
+import net.mcreator.cbcgc.bio.CbcGcTreatment;
 import net.mcreator.cbcgc.item.CbcGcDiagnosticItem;
 import net.mcreator.cbcgc.network.*;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.*;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.*;
 import net.minecraft.world.phys.Vec3;
@@ -30,12 +27,14 @@ public final class CbcGcExaminations {
         final UUID id=UUID.randomUUID(),doctor,patient,tool;
         final ServerPlayer doctorPlayer,patientPlayer;
         final int kind;final InteractionHand hand;
+        final long requestedAt;
         boolean active;int elapsed;long doctorSeen,patientSeen,lastTap=-100,lastPrint=-100;
         Vec3 doctorPos,patientPos;
         Session(ServerPlayer d,ServerPlayer p,InteractionHand hand,int kind,UUID tool) {
             doctor=d.getUUID();patient=p.getUUID();this.hand=hand;this.kind=kind;this.tool=tool;
             doctorPlayer=d;patientPlayer=p;
-            doctorPos=d.position();patientPos=p.position();doctorSeen=patientSeen=d.server.getTickCount();
+            requestedAt=d.server.getTickCount();
+            doctorPos=d.position();patientPos=p.position();doctorSeen=patientSeen=requestedAt;
         }
         public UUID id(){return id;}
         public boolean active(){return active;}
@@ -81,7 +80,6 @@ public final class CbcGcExaminations {
             finish(doctor.server,s,false);return;
         }
         if(s.kind==0) {
-            bodyTemperature(patient);
             CbcGcUnderarmThermometer.place(doctor,patient,s.hand);
             // Only the consent dialog is a session. Wearing never occupies a hand or locks either player's activities.
             finish(doctor.server,s,false);return;
@@ -94,17 +92,18 @@ public final class CbcGcExaminations {
         var s=sessions(player.server).get(p.session());
         if(s==null || (!s.doctor.equals(player.getUUID()) && !s.patient.equals(player.getUUID())))return;
         long now=player.server.getTickCount();
-        if(player.getUUID().equals(s.doctor))s.doctorSeen=now;
-        if(player.getUUID().equals(s.patient))s.patientSeen=now;
         var doctor=s.doctorPlayer;var patient=s.patientPlayer;
         if(p.action()==CbcGcExaminationActionPayload.CANCEL){finish(player.server,s,false);return;}
         if(!s.active) {
+            if(now-s.requestedAt>=600){finish(player.server,s,false);return;}
             if(p.action()==CbcGcExaminationActionPayload.ACCEPT && player.getUUID().equals(s.patient)) {
                 if(!nearby(doctor,patient))finish(player.server,s,false);
                 else start(s,doctor,patient);
             }
             return;
         }
+        if(player.getUUID().equals(s.doctor))s.doctorSeen=now;
+        if(player.getUUID().equals(s.patient))s.patientSeen=now;
         if(p.action()==5)return; // UI keepalive, not an observation or permission to create output.
         if(!player.getUUID().equals(s.doctor) || !validActive(s,doctor,patient))return;
         if(p.action()==CbcGcExaminationActionPayload.PRINT && s.kind!=0 && now-s.lastPrint>=10) {
@@ -112,7 +111,7 @@ public final class CbcGcExaminations {
             for(int i=0;i<doctor.getInventory().getContainerSize();i++) {
                 var paper=doctor.getInventory().getItem(i);
                 // Never consume an existing report or a paper carrying drawings.
-                if(paper.is(Items.PAPER) && paper.get(DataComponents.CUSTOM_DATA)==null) {
+                if(CbcGcDiagnosticReports.blankPaper(paper)) {
                     paper.shrink(1);
                     var report=CbcGcDiagnosticReports.get(doctor.serverLevel()).issue(patient,doctor,s.kind,0);
                     var result=CbcGcDiagnosticReports.paper(report);
@@ -150,11 +149,12 @@ public final class CbcGcExaminations {
     /** Observe the host-local developed symptom, not a concealed installed module or a lucky attack roll. */
     private static int module(ServerPlayer p,String id) {
         return CbcGcInfections.list(p,System.currentTimeMillis()).stream()
+                .filter(i->!net.mcreator.cbcgc.bio.CbcGcImmuneData.symptomsSuppressed(p,i.strainId()))
                 .mapToInt(i->i.symptomLevel(id,net.mcreator.cbcgc.bio.CbcGcImmuneData.protection(p,i.strainId()))).max().orElse(0);
     }
     private static int breathing(ServerPlayer p) {
         int respiratory=module(p,"respiratory_distress");
-        return (module(p,"cough")>0?1:0)|(respiratory>0?2:0)|(respiratory>=4?4:0);
+        return DiagnosticRules.breathingObservation(module(p,"cough"),respiratory);
     }
     private static int reflex(ServerPlayer p,int side) {
         int neuro=module(p,"neurological_syndrome");
@@ -169,39 +169,42 @@ public final class CbcGcExaminations {
         entity.getPersistentData().putInt(FEVER_UNTIL,ticks);
         entity.getPersistentData().putDouble(FEVER_TARGET,37.5+level*.35);
     }
-    public static double bodyTemperature(ServerPlayer p) {
+    private static void advanceTemperature(ServerPlayer p) {
         var tag=p.getPersistentData();
         int remaining=tag.getInt(FEVER_UNTIL);
-        double target=remaining>0?tag.getDouble(FEVER_TARGET):36.6;
+        double target=temperatureTarget(p,remaining>0?tag.getDouble(FEVER_TARGET):36.6);
         if(remaining>0)tag.putInt(FEVER_UNTIL,Math.max(0,remaining-20));
         double old=tag.contains(TEMPERATURE)?tag.getDouble(TEMPERATURE):36.6;
-        double next=DiagnosticRules.approachTemperature(old,target);tag.putDouble(TEMPERATURE,next);return next;
+        tag.putDouble(TEMPERATURE,DiagnosticRules.approachTemperature(old,target));
+    }
+    public static double temperatureTarget(ServerPlayer p,double target) {
+        if(CbcGcTreatment.active(p,CbcGcTreatment.Aid.PARACETAMOL))return Math.max(36.6,target-1.5);
+        if(CbcGcTreatment.active(p,CbcGcTreatment.Aid.ASPIRIN))
+            target=Math.max(36.6,target-1);
+        return target;
     }
     public static int temperatureReading(ServerPlayer p) {
         return (int)Math.round((p.getPersistentData().contains(TEMPERATURE)?p.getPersistentData().getDouble(TEMPERATURE):36.6)*10);
     }
+    public static void reduceCurrentFever(ServerPlayer p) {
+        var tag=p.getPersistentData();
+        double current=tag.getDouble(TEMPERATURE);
+        if(current>36.6)tag.putDouble(TEMPERATURE,Math.max(36.6,current-1.5));
+    }
     @SubscribeEvent public static void jump(net.neoforged.neoforge.event.entity.living.LivingEvent.LivingJumpEvent event) {
-        if(event.getEntity() instanceof ServerPlayer p)p.getPersistentData().putInt("cbc_gc_diagnostic_jump",p.tickCount);
+        if(event.getEntity() instanceof ServerPlayer p && !p.isPassenger() && CbcGcUnderarmThermometer.wearing(p))
+            CbcGcUnderarmThermometer.drop(p);
     }
     @SubscribeEvent public static void tick(ServerTickEvent.Post event) {
         tickServer(event.getServer());
     }
     public static void tickServer(MinecraftServer server) {
         long now=server.getTickCount();
-        for(var p:server.getPlayerList().getPlayers()) {
-            if(now%20==0)bodyTemperature(p);
-            // After a restart a measurement is cancelled safely; no offline completion or lost instrument.
-            for(int i=0;i<p.getInventory().getContainerSize();i++) {
-                var stack=p.getInventory().getItem(i);var tag=CbcGcDiagnosticItem.data(stack);
-                if(tag.getBoolean("Measuring") && (!tag.hasUUID("Session") || !sessions(server).containsKey(tag.getUUID("Session")))) {
-                    tag.remove("Measuring");tag.remove("Session");tag.remove("Elapsed");tag.remove("Current");CbcGcDiagnosticItem.write(stack,tag);
-                }
-            }
-        }
+        if(now%20==0)for(var p:server.getPlayerList().getPlayers())advanceTemperature(p);
         for(var s:new ArrayList<>(sessions(server).values())) {
             var d=s.doctorPlayer;var p=s.patientPlayer;
             if(!usable(d)||!usable(p)){finish(server,s,false);continue;}
-            if(!s.active) {if(now-s.doctorSeen>600 || !nearby(d,p)||held(s,d).isEmpty())finish(server,s,false);continue;}
+            if(!s.active) {if(now-s.requestedAt>=600 || !nearby(d,p)||held(s,d).isEmpty())finish(server,s,false);continue;}
             if(!validActive(s,d,p) || (s.kind!=0 && (now-s.doctorSeen>100 || now-s.patientSeen>100))) {finish(server,s,false);continue;}
             if(s.kind==1 && now%20==0)send(s,d,4,breathing(p),-1);
             s.doctorPos=d.position();s.patientPos=p.position();

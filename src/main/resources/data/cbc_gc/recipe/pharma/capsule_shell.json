@@ -1,0 +1,22 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "cbc_gc:cellulose"
+    },
+    {
+      "item": "cbc_gc:gel_base"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "cbc_gc:coating_solution",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:capsule_shell",
+      "count": 8
+    }
+  ]
+}

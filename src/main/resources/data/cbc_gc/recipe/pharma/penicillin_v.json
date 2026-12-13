@@ -1,0 +1,39 @@
+{
+  "type": "cbc_gc:pharma_packing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:blister_stock"
+    },
+    {
+      "item": "cbc_gc:penicillin_v_tablet"
+    },
+    {
+      "item": "cbc_gc:penicillin_v_tablet"
+    },
+    {
+      "item": "cbc_gc:penicillin_v_tablet"
+    },
+    {
+      "item": "cbc_gc:penicillin_v_tablet"
+    },
+    {
+      "item": "cbc_gc:penicillin_v_tablet"
+    },
+    {
+      "item": "cbc_gc:penicillin_v_tablet"
+    },
+    {
+      "item": "cbc_gc:penicillin_v_tablet"
+    },
+    {
+      "item": "cbc_gc:penicillin_v_tablet"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:penicillin_v",
+      "count": 1
+    }
+  ],
+  "processing_time": 60
+}

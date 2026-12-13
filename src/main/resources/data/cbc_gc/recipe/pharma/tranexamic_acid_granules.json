@@ -1,0 +1,23 @@
+{
+  "type": "cbc_gc:aluminum_mixing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:tranexamic_acid_substance"
+    },
+    {
+      "item": "cbc_gc:cellulose"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "cbc_gc:starch_paste",
+      "amount": 125
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:tranexamic_acid_granules",
+      "count": 4
+    }
+  ],
+  "processing_time": 160
+}

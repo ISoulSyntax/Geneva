@@ -1,0 +1,18 @@
+{
+  "type": "create:deploying",
+  "ingredients": [
+    {
+      "item": "cbc_gc:ceramic_paste"
+    },
+    {
+      "item": "cbc_gc:gypsum_mold"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:unfired_lab_vessel",
+      "count": 2
+    }
+  ],
+  "keep_held_item": true
+}

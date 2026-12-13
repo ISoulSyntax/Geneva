@@ -57,7 +57,14 @@ class UiSpaceUseTest {
             for(int j=0;j<i;j++)assertFalse(overlap(r,tracks.get(j)),()->"Dock overlap "+b);
         }
         for(var s:b.playerSlots())enclosed(b.inventoryItems(),new Rect(s.x(),s.y(),16,16));
-        for(var s:b.operationSlots())enclosed(b.equipment(),new Rect(s.x(),s.y(),16,16));
+        assertEquals(4,b.operationSlots().size());
+        int previous=b.equipment().x();
+        for(var s:b.operationSlots()) {
+            var column=new Rect(s.x()-7,s.y()-14,30,44);
+            enclosed(b.equipment(),column);
+            assertTrue(column.x()>=previous);
+            previous=column.right();
+        }
         enclosed(b.controls(),b.create());enclosed(b.controls(),b.clear());enclosed(b.controls(),b.progress());
         assertFalse(overlap(b.create(),b.progress()));assertFalse(overlap(b.clear(),b.progress()));
     }

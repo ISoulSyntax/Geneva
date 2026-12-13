@@ -1,0 +1,18 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:diatomite_powder"
+    },
+    {
+      "item": "minecraft:charcoal"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:filter_medium",
+      "count": 2
+    }
+  ],
+  "processing_time": 200
+}

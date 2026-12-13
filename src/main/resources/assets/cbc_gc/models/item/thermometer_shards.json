@@ -1,1 +1,6 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"cbc_gc:item/thermometer_shards"}}
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "cbc_gc:item/thermometer_shards"
+  }
+}

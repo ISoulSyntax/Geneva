@@ -1,10 +1,10 @@
 package net.mcreator.cbcgc.block.entity;
 
-import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import net.mcreator.cbcgc.bio.CbcGcImmuneData;
 import net.mcreator.cbcgc.bio.CbcGcMedicalReport;
 import net.mcreator.cbcgc.config.CbcGcBioConfig;
 import net.mcreator.cbcgc.create.CbcGcBlockEntities;
+import net.mcreator.cbcgc.create.CbcGcLabDrive;
 import net.mcreator.cbcgc.init.CbcGcModItems;
 import net.mcreator.cbcgc.item.CbcGcBioKitItem;
 import net.mcreator.cbcgc.item.CbcGcSyringeItem;
@@ -28,8 +28,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import java.util.UUID;
 
-/** Two slots, paid work and a frozen result; the blood tube is not consumed. */
-public final class CbcGcMedicalAnalyzerBlockEntity extends KineticBlockEntity implements Container, MenuProvider {
+/** Paid work and a frozen result; the blood tube is not consumed. */
+public final class CbcGcMedicalAnalyzerBlockEntity extends CbcGcLabBlockEntity {
     public static final int SAMPLE=0, KIT=1, PAPER=2, OUTPUT=3, SIZE=4;
     private final NonNullList<ItemStack> items=NonNullList.withSize(SIZE,ItemStack.EMPTY);
     private UUID paidSnapshot;
@@ -37,11 +37,11 @@ public final class CbcGcMedicalAnalyzerBlockEntity extends KineticBlockEntity im
     private boolean printed;
     private int progress,total;
     public final ContainerData data=new ContainerData() {
-        public int get(int i) { return switch(i) { case 0->progress; case 1->total; case 2->working()?1:0; case 3->CbcGcBioConfig.analysisCost(); case 4->ready() && !printed?1:0; case 5->ready() && printed?1:0; default->0; }; }
+        public int get(int i) { return switch(i) { case 0->progress; case 1->working()?total:CbcGcBioConfig.analysisTicks(); case 2->working()?1:0; case 3->CbcGcBioConfig.analysisCost(); case 4->ready() && !printed?1:0; case 5->ready() && printed?1:0; case 6->driveSignal(); default->0; }; }
         public void set(int i,int value) { if(i==0)progress=value; else if(i==1)total=value; }
-        public int getCount(){return 6;}
+        public int getCount(){return 7;}
     };
-    public CbcGcMedicalAnalyzerBlockEntity(BlockPos pos,BlockState state) { super(CbcGcBlockEntities.MEDICAL_ANALYZER.get(),pos,state); }
+    public CbcGcMedicalAnalyzerBlockEntity(BlockPos pos,BlockState state) { super(CbcGcBlockEntities.MEDICAL_ANALYZER.get(),pos,state,SIZE,CbcGcLabDrive.MEDICAL); }
     public boolean working(){return paidSnapshot!=null && progress<total;}
     public boolean ready(){return paidSnapshot!=null && total>0 && progress>=total;}
 
@@ -67,37 +67,35 @@ public final class CbcGcMedicalAnalyzerBlockEntity extends KineticBlockEntity im
         if(CbcGcBioKitItem.kit(kit,CbcGcBioKitItem.Kind.NUCLEOTIDE)==null || kit.getCount()<cost) return reject(player,"kit");
         if(!blankPaper(items.get(PAPER)))return reject(player,"paper");
         if(!items.get(OUTPUT).isEmpty())return reject(player,"output");
-        paidSnapshot=sample.snapshotId().get();progress=0;total=CbcGcBioConfig.analysisTicks();
+        paidSnapshot=sample.snapshotId().get();progress=0;beginWork();total=CbcGcBioConfig.analysisTicks();
         pending=CbcGcMedicalReport.create(sample,analysis.get());printed=false;
         kit.shrink(cost);items.get(PAPER).shrink(1);setChanged();return true;
     }
-    private static boolean blankPaper(ItemStack stack) {
-        return stack.is(Items.PAPER) && !CbcGcMedicalReport.get(stack).contains("Snapshot");
+    public static boolean blankPaper(ItemStack stack) {
+        return net.mcreator.cbcgc.diagnostic.CbcGcDiagnosticReports.blankPaper(stack);
     }
     private boolean reject(Player player,String reason) {
         player.displayClientMessage(Component.translatable("message.cbc_gc.medical_analyzer."+reason),true);return false;
     }
-    @Override public void tick() {
-        super.tick();
-        serverTick();
-    }
-    public void serverTick() {
-        if(level==null || level.isClientSide || !working() || getSpeed()==0)return;
-        progress=Math.min(total,progress+1);
+    @Override public void serverTick() {
+        if(level==null || level.isClientSide || !working() || !powered())return;
+        progress=advance(progress,total);
         if(progress>=total && !pending.isEmpty() && items.get(OUTPUT).isEmpty()) {
             items.set(OUTPUT,pending);pending=ItemStack.EMPTY;printed=true;
         }
         setChanged();
     }
     @Override protected void write(CompoundTag tag,HolderLookup.Provider registries,boolean packet) {
-        super.write(tag,registries,packet);ContainerHelper.saveAllItems(tag,items,registries);
+        super.write(tag,registries,packet);if(packet)return;
+        ContainerHelper.saveAllItems(tag,items,registries);
         if(paidSnapshot!=null)tag.putUUID("PaidSnapshot",paidSnapshot);
         if(!pending.isEmpty())tag.put("MedicalPendingReport",pending.save(registries));
         tag.putBoolean("MedicalPrinted",printed);
         tag.putInt("MedicalProgress",progress);tag.putInt("MedicalTotal",total);
     }
     @Override protected void read(CompoundTag tag,HolderLookup.Provider registries,boolean packet) {
-        super.read(tag,registries,packet);items.clear();ContainerHelper.loadAllItems(tag,items,registries);
+        super.read(tag,registries,packet);if(packet)return;
+        items.clear();ContainerHelper.loadAllItems(tag,items,registries);
         paidSnapshot=tag.hasUUID("PaidSnapshot")?tag.getUUID("PaidSnapshot"):null;
         pending=ItemStack.parseOptional(registries,tag.getCompound("MedicalPendingReport"));
         if(!pending.isEmpty() && !pending.is(Items.PAPER))pending=ItemStack.EMPTY;

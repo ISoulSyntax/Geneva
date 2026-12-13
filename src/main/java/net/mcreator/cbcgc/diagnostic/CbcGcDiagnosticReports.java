@@ -16,6 +16,9 @@ import net.mcreator.cbcgc.bio.CbcGcMedicalReport;
 
 /** World-signed public observations. Blank forms contain no concealed sound/reflex result. */
 public final class CbcGcDiagnosticReports extends SavedData {
+    public static boolean blankPaper(ItemStack stack) {
+        return stack.is(Items.PAPER) && !stack.has(DataComponents.CUSTOM_DATA);
+    }
     private final byte[] secret;
     public CbcGcDiagnosticReports(){secret=new byte[32];new java.security.SecureRandom().nextBytes(secret);}
     private CbcGcDiagnosticReports(byte[] secret){this.secret=secret.clone();}

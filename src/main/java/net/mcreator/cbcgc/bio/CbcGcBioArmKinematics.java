@@ -11,10 +11,11 @@ public final class CbcGcBioArmKinematics {
     public record Arm(Vector3f base, Vector3f shoulder, Vector3f elbow,
                       Vector3f wrist, Vector3f center, Vector3f mouth, float tilt, boolean pouring) { }
 
-    public static Arm pose(boolean wide, int index, float progress, boolean crafting) {
-        float cz = wide ? -8 : 8;
-        float spread = wide ? 17 : 5.7F;
-        float side = index == 0 ? -1 : index == 1 ? 1 : 0;
+    public static Arm pose(int index, float progress, boolean crafting) {
+        float cz = 8;
+        float spread = 5.7F;
+        // From the front, +X is on the left. Keep each side arm on its own side of the stream.
+        float side = index == 0 ? 1 : index == 1 ? -1 : 0;
         float stage = Math.min(2.9999F,progress*3);
         float t = stage-index;
         boolean active = crafting && t >= 0 && t < 1;
@@ -29,10 +30,11 @@ public final class CbcGcBioArmKinematics {
         float length = index<2 ? 6 : 9;
         Vector3f shoulder = new Vector3f(base).add(side*Mth.sin(lean)*length,
                 Mth.cos(lean)*length,index==2 ? Mth.sin(lean)*length : .45F*Mth.sin(phase+.7F)*energy);
-        Vector3f rest = new Vector3f(8+side*(wide ? 12.5F : 4.6F),index<2 ? 25.5F : 29,
+        Vector3f rest = new Vector3f(8+side*4.6F,index<2 ? 25.5F : 29,
                 cz+(index<2 ? -1.8F : 2));
         // Остальные руки поднимаются и взбалтывают реагенты по разным орбитам.
-        rest.add(.85F*Mth.sin(phase)*waiting,(2+.65F*Mth.sin(phase*2))*waiting,
+        float clearance=smooth((stage-2)/.25F);
+        rest.add((side*(1+2*clearance)+.65F*Mth.sin(phase))*waiting,(2+.65F*Mth.sin(phase*2))*waiting,
                 .8F*Mth.cos(phase)*waiting);
         float tilt = (index==1 ? -1 : 1)*125*pour + 9*Mth.sin(phase)*waiting;
         float radians = tilt*Mth.DEG_TO_RAD;
@@ -42,7 +44,7 @@ public final class CbcGcBioArmKinematics {
         // Последний сегмент подходит сзади, а не сверху/к горлышку.
         Vector3f wrist = new Vector3f(center).add(0,0,1.25F);
         Vector3f elbow = new Vector3f(shoulder).lerp(wrist,.5F).add(
-                side*(wide ? 2 : 1)+.55F*Mth.sin(phase+.8F)*energy,
+                side+.55F*Mth.sin(phase+.8F)*energy,
                 1.8F+.65F*Mth.cos(phase*2)*energy,1.6F);
         Vector3f mouth = new Vector3f(center).add(-Mth.sin(radians)*TUBE_MOUTH,
                 Mth.cos(radians)*TUBE_MOUTH,0);

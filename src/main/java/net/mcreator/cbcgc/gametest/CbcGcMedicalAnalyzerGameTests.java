@@ -26,6 +26,43 @@ import java.util.UUID;
 @GameTestHolder(CbcGcMod.MODID)
 @PrefixGameTestTemplate(false)
 public final class CbcGcMedicalAnalyzerGameTests {
+    @GameTest(template="empty",timeoutTicks=80)
+    public static void labCounterIsPublicButPatientRecordsStayPrivate(GameTestHelper h) {
+        var pos=new BlockPos(4,1,4);
+        h.setBlock(pos,CbcGcModBlocks.MEDICAL_ANALYZER.get().defaultBlockState());
+        var be=(CbcGcMedicalAnalyzerBlockEntity)h.getLevel().getBlockEntity(h.absolutePos(pos));
+        var p=FakePlayerFactory.get(h.getLevel(),new GameProfile(UUID.randomUUID(),"lab-window"));
+        p.setPos(be.getBlockPos().getX()+.5,be.getBlockPos().getY()+1,be.getBlockPos().getZ()+.5);
+        var snapshot=CbcGcImmuneData.get(h.getLevel()).capture(p.getUUID(),List.of());
+        var tube=new ItemStack(CbcGcModItems.TEST_TUBE.get());
+        tube.set(CbcGcModDataComponents.BLOOD_SAMPLE,new CbcGcBloodSample(ResourceLocation.withDefaultNamespace("player"),
+                p.getUUID(),"PrivateDonor",0xAB1030,1,Optional.of(snapshot)));
+        be.setItem(0,tube);
+        be.setItem(1,new ItemStack(CbcGcModItems.PRECISION_NUCLEOTIDE_KIT.get(),CbcGcBioConfig.analysisCost()));
+        be.setItem(2,new ItemStack(net.minecraft.world.item.Items.PAPER));
+        var registries=h.getLevel().registryAccess();
+        var before=be.getUpdateTag(registries);
+        h.assertTrue(before.getIntArray("LabIcons")[1]==net.minecraft.world.item.Item.getId(CbcGcModItems.PRECISION_NUCLEOTIDE_KIT.get()),
+                "nearby observers see the chosen kit");
+        h.assertTrue(be.activate(p),"prepaid run");
+        var busy=be.getUpdateTag(registries);
+        h.assertTrue(busy.getBoolean("LabWorking") && busy.getInt("LabTint")==0xAB1030
+                && busy.getIntArray("LabIcons")[1]==0,"tube tint and consumed supplies update on start");
+        h.assertFalse(busy.contains("Items") || busy.contains("PaidSnapshot") || busy.contains("MedicalPendingReport")
+                || busy.toString().contains("PrivateDonor"),"counter does not reveal the sample, report or patient");
+        h.runAfterDelay(5,()->{
+            h.assertTrue(be.data.get(0)==0 && be.data.get(6)==0,"unpowered preview is stationary");
+            h.setBlock(pos.south(),com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState()
+                    .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,net.minecraft.core.Direction.NORTH));
+        });
+        h.succeedWhen(()->{
+            h.assertTrue(be.data.get(6)>0 && be.data.get(0)>0,"real rear drive advances the menu");
+            h.assertTrue(be.hasNetwork() && be.getOrCreateNetwork().getActualStressOf(be)==4*Math.abs(be.getSpeed()),
+                    "Create charges the network for the medical drive");
+            h.assertTrue(CbcGcSyringeItem.sample(be.getItem(0)).snapshotId().orElseThrow().equals(snapshot),"real sample intact");
+        });
+    }
+
     @GameTest(template="empty",timeoutTicks=40)
     public static void oldPaidAnalysisCanBeClaimedWithPaper(GameTestHelper h) {
         var pos=new BlockPos(4,1,4);h.setBlock(pos,CbcGcModBlocks.MEDICAL_ANALYZER.get().defaultBlockState());
@@ -82,6 +119,12 @@ public final class CbcGcMedicalAnalyzerGameTests {
         machine.setItem(0,tube);machine.setItem(1,new ItemStack(CbcGcModItems.BASIC_NUCLEOTIDE_KIT.get(),CbcGcBioConfig.analysisCost()+2));
         h.assertFalse(menu.clickMenuButton(player,0),"paper is required before payment");
         h.assertValueEqual(machine.getItem(1).getCount(),CbcGcBioConfig.analysisCost()+2,"missing paper never charges");
+        var marked=new ItemStack(net.minecraft.world.item.Items.PAPER);
+        net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                marked,tag->tag.putString("owner","other mod"));
+        h.assertFalse(menu.getSlot(2).mayPlace(marked) || machine.canPlaceItem(2,marked),"reject marked paper at both entrances");
+        machine.setItem(2,marked);
+        h.assertFalse(menu.clickMenuButton(player,0),"marked paper is not payment");
         machine.setItem(2,new ItemStack(net.minecraft.world.item.Items.PAPER,2));
         h.assertTrue(menu.clickMenuButton(player,0),"paid operation starts");
         h.assertValueEqual(machine.getItem(1).getCount(),2,"kits charged once");
@@ -89,12 +132,14 @@ public final class CbcGcMedicalAnalyzerGameTests {
         h.assertFalse(menu.clickMenuButton(player,0),"cannot restart while working");
         h.assertTrue(machine.removeItem(0,1).isEmpty(),"sample locked while working");
         machine.setSpeed(0);machine.serverTick();h.assertValueEqual(machine.data.get(0),0,"no rotation means no progress");
-        machine.setSpeed(32);machine.serverTick();
+        machine.setSpeed(256);machine.serverTick();
         var saved=machine.saveWithoutMetadata(h.getLevel().registryAccess());
+        h.assertTrue(saved.contains("MedicalPendingReport") &&
+                !machine.getUpdateTag(h.getLevel().registryAccess()).contains("MedicalPendingReport"),"pending report is disk-only");
         machine.loadWithComponents(saved,h.getLevel().registryAccess());
         h.assertTrue(machine.working(),"paid operation restored");
         h.assertValueEqual(machine.data.get(0),1,"progress restored");
-        machine.setSpeed(32);
+        machine.setSpeed(256);
         for(int i=0;i<CbcGcBioConfig.analysisTicks();i++)machine.serverTick();
         h.assertTrue(machine.ready(),"analysis finishes with rotation");
         var report=machine.getItem(3);

@@ -1,5 +1,5 @@
 {
-	"credit": "Based on create:block/mechanical_mixer/block, Create textures recoloured to zinc",
+	"credit": "Based on create:block/mechanical_mixer/block, Create textures recoloured to aluminium",
 	"parent": "block/block",
 	"ambientocclusion": false,
 	"textures": {

@@ -12,6 +12,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.*;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
 import java.util.*;
 
 /** Loaded charged lamps only, a once-per-second spatial index, and bounded nearby-chunk depot discovery. */
@@ -66,7 +67,7 @@ public final class CbcGcUvLight {
         return field;
     }
     public static boolean illuminated(ServerLevel level,Vec3 localPoint,long tick,long now) {
-        var field=snapshot(level,tick,now);if(field==null)return false;
+        var field=snapshot(level,tick,now);if(field==null || field.emitters.isEmpty())return false;
         var point=CbcGcBioSpace.world(level,localPoint);var cell=Cell.at(point);
         for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++)for(var emitter:field.cells.getOrDefault(new Cell(cell.x+x,cell.y+y,cell.z+z),List.of())) {
             if(!emitter.lamp.active(now))continue;
@@ -75,6 +76,18 @@ public final class CbcGcUvLight {
             if(level.clip(new ClipContext(emitter.center,point,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,net.minecraft.world.phys.shapes.CollisionContext.empty())).getType()==HitResult.Type.MISS)return true;
         }
         return false;
+    }
+    @SubscribeEvent(priority=net.neoforged.bus.api.EventPriority.LOWEST)
+    public static void checkSpawn(MobSpawnEvent.PositionCheck event) {
+        if(!(event.getLevel() instanceof ServerLevel level) || !FIELDS.containsKey(level))return;
+        // Check the spawn space above the floor, not the supporting block or ambient light.
+        switch(event.getSpawnType()) {
+            case NATURAL, CHUNK_GENERATION, SPAWNER, TRIAL_SPAWNER, PATROL, REINFORCEMENT -> {
+                if(illuminated(level,event.getEntity().position().add(0,.5,0),level.getGameTime(),System.currentTimeMillis()))
+                    event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
+            }
+            default -> { } // Explicit placement, breeding and conversions are not ambient spawns.
+        }
     }
     public static double airMultiplier(net.minecraft.world.entity.LivingEntity target,long tick,long now) {
         return target.level() instanceof ServerLevel level && illuminated(level,target.getEyePosition(),tick,now)?AIR_MULTIPLIER:1;

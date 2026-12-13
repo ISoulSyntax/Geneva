@@ -129,7 +129,8 @@ public final class CbcGcInfections {
         if (onlineTicks < 0 || onlineTicks > 20) throw new IllegalArgumentException("Invalid server tick step");
         var current=list(entity,now);
         if(entity instanceof net.minecraft.server.level.ServerPlayer player && onlineTicks>0) {
-            CbcGcImmuneData.get(player.serverLevel()).tickImmunity(player.getUUID(),current,onlineTicks*50L);
+            var cured=CbcGcImmuneData.get(player.serverLevel()).tickImmunity(player.getUUID(),current,onlineTicks*50L);
+            if(!cured.isEmpty())current=current.stream().filter(i->!cured.contains(i.strainId())).toList();
             int grace=player.getPersistentData().getInt(DEATH_GRACE);
             if(grace>0)player.getPersistentData().putInt(DEATH_GRACE,Math.max(0,grace-onlineTicks));
         }
@@ -138,9 +139,11 @@ public final class CbcGcInfections {
         var updated = new ArrayList<CbcGcInfection>();
         var checks = new ArrayList<CbcGcSymptomCheckEvent>();
         for (var infection : current) {
-            var step = infection.advance(now, onlineTicks,CbcGcImmuneData.protection(entity,infection.strainId()));
+            var step = infection.advance(now,onlineTicks,CbcGcImmuneData.protection(entity,infection.strainId()),
+                    CbcGcTreatment.suppressed(entity,infection));
             if(step.snapshot().phase()!=CbcGcDiseaseCourse.Phase.FINISHED)updated.add(step.state());
-            if (step.checkDue()) checks.add(new CbcGcSymptomCheckEvent(entity, step.state(), step.snapshot()));
+            if (step.checkDue() && !CbcGcImmuneData.symptomsSuppressed(entity,infection.strainId()))
+                checks.add(new CbcGcSymptomCheckEvent(entity, step.state(), step.snapshot()));
         }
         // Commit the next deadline BEFORE notifying handlers, so reentrant calls cannot replay this check.
         write(entity, updated);

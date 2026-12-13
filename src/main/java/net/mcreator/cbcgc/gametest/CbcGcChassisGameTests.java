@@ -37,6 +37,7 @@ public final class CbcGcChassisGameTests {
         var body=chassis(CbcGcModItems.GENOME_SSRNA_RT.get(),CbcGcModItems.CAPSID_BRICK.get(),CbcGcModItems.ENVELOPE_LIPID.get(),CbcGcModItems.SURFACE_CLASSIC.get());
         for(int i=0;i<4;i++) be.setItem(i,body[i]);
         be.setItem(8,new ItemStack(CbcGcModItems.TEST_TUBE.get()));
+        CbcGcBioTubeGameTests.supplyArms(be);
         be.setItem(9,new ItemStack(CbcGcModItems.BASIC_AMINO_ACID_KIT.get(),12));
         be.setItem(10,new ItemStack(CbcGcModItems.BASIC_NUCLEOTIDE_KIT.get(),12));
         return new Fixture(be,player);
@@ -112,7 +113,7 @@ public final class CbcGcChassisGameTests {
         f.be.startCreate(f.player);
         h.assertTrue(f.be.isCrafting(),"valid retro strain can be assembled");
         var saved=f.be.saveWithoutMetadata(h.getLevel().registryAccess()); saved.putBoolean("PlannedSuccess",true);
-        f.be.loadWithComponents(saved,h.getLevel().registryAccess()); f.be.setSpeed(32);
+        f.be.loadWithComponents(saved,h.getLevel().registryAccess()); f.be.setSpeed(256);
         for(int i=0;i<CbcGcBioWorkbenchBlockEntity.CRAFT_TICKS;i++) CbcGcBioWorkbenchBlockEntity.serverTick(h.getLevel(),f.be.getBlockPos(),f.be.getBlockState(),f.be);
         String config=f.be.getItem(4).get(CbcGcModDataComponents.PATHOGEN_CONFIG.get());
         h.assertTrue(config!=null && config.contains("ssrna_rt") && config.contains("blood_transmission:1"),"completed sample preserves restricted chassis and route");

@@ -12,6 +12,8 @@
   "symptom_breathing": {"subtitle":"subtitles.cbc_gc.symptom_breathing","sounds":["cbc_gc:symptom_breathing"]},
   "symptom_tinnitus": {"subtitle":"subtitles.cbc_gc.symptom_tinnitus","sounds":["cbc_gc:symptom_tinnitus"]},
   "symptom_cough": {"subtitle":"subtitles.cbc_gc.symptom_cough","sounds":["cbc_gc:symptom_cough"]},
+  "symptom_cough_first": {"subtitle":"subtitles.cbc_gc.symptom_cough","sounds":["cbc_gc:symptom_cough_first"]},
+  "symptom_cough_last": {"subtitle":"subtitles.cbc_gc.symptom_cough","sounds":["cbc_gc:symptom_cough_last"]},
   "symptom_headache": {"subtitle":"subtitles.cbc_gc.symptom_headache","sounds":["cbc_gc:symptom_headache"]},
   "symptom_chills": {"subtitle":"subtitles.cbc_gc.symptom_chills","sounds":["cbc_gc:symptom_chills"]},
   "bioworkbench_crafting": {

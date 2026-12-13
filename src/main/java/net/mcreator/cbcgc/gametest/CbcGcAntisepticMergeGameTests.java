@@ -31,6 +31,7 @@ public final class CbcGcAntisepticMergeGameTests {
         be.setItem(0,new ItemStack(CbcGcModItems.GENOME_DSDNA.get()));be.setItem(1,new ItemStack(CbcGcModItems.CAPSID_BRICK.get()));
         be.setItem(2,new ItemStack(CbcGcModItems.ENVELOPE_NAKED.get()));be.setItem(3,new ItemStack(CbcGcModItems.SURFACE_CLASSIC.get()));
         be.setItem(8,new ItemStack(CbcGcModItems.TEST_TUBE.get()));be.setItem(9,new ItemStack(CbcGcModItems.BASIC_AMINO_ACID_KIT.get(),16));
+        CbcGcBioTubeGameTests.supplyArms(be);
         be.setItem(10,new ItemStack(CbcGcModItems.BASIC_NUCLEOTIDE_KIT.get(),16));return new Fixture(be,p);
     }
     private static CompoundTag encoded(GameTestHelper h,int slot,ItemStack item,boolean chemical) {
@@ -45,7 +46,7 @@ public final class CbcGcAntisepticMergeGameTests {
         saved.put("Items",entries);saved.putInt("PhysicalBioVersion",1);return saved;
     }
     private static void complete(GameTestHelper h,CbcGcBioWorkbenchBlockEntity be) {
-        be.setSpeed(32);for(int i=0;i<CbcGcBioWorkbenchBlockEntity.CRAFT_TICKS;i++)CbcGcBioWorkbenchBlockEntity.serverTick(h.getLevel(),be.getBlockPos(),be.getBlockState(),be);
+        be.setSpeed(256);for(int i=0;i<CbcGcBioWorkbenchBlockEntity.CRAFT_TICKS;i++)CbcGcBioWorkbenchBlockEntity.serverTick(h.getLevel(),be.getBlockPos(),be.getBlockState(),be);
     }
     @GameTest(template="empty",timeoutTicks=40)
     public static void legacyItemAndNetworkDecodeKeepLevelAndProvenanceButUseOnlyAntisepticId(GameTestHelper h) {

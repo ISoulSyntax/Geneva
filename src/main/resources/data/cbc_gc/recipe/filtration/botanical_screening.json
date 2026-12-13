@@ -1,0 +1,9 @@
+{
+  "type":"cbc_gc:filtering",
+  "processing_time":200,
+  "ingredients":[{"item":"cbc_gc:laboratory_filter"},{"item":"cbc_gc:botanical_concentrate"}],
+  "results":[
+    {"id":"cbc_gc:filtered_botanical_base","count":1},
+    {"id":"cbc_gc:spent_laboratory_filter","count":1}
+  ]
+}

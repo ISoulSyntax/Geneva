@@ -35,6 +35,9 @@ public final class CbcGcAcquiredImmunity {
         var result=new LinkedHashMap<Integer,Double>();for(var pair:pairs)result.put(pair.id,pair.strength);return Map.copyOf(result);
     }
     public void death() {for(var pair:pairs)pair.strength=CbcGcProgressionRules.afterDeath(pair.strength);}
+    boolean needsDecay() {
+        return learningStrain!=null || !attempted.isEmpty() || pairs.stream().anyMatch(pair->pair.strength>0);
+    }
     public void tick(List<Integer> innate,List<Exposure> exposures,long millis) {
         if(millis<=0)return;
         attempted.entrySet().removeIf(e->exposures.stream().noneMatch(x->x.strain().equals(e.getKey()) && x.episode()==e.getValue()));

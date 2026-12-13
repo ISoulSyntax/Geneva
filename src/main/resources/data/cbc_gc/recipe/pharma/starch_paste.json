@@ -1,0 +1,21 @@
+{
+  "type": "cbc_gc:aluminum_mixing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:starch"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "cbc_gc:filtered_water",
+      "amount": 1000
+    }
+  ],
+  "heat_requirement": "heated",
+  "processing_time": 200,
+  "results": [
+    {
+      "id": "cbc_gc:starch_paste",
+      "amount": 1000
+    }
+  ]
+}

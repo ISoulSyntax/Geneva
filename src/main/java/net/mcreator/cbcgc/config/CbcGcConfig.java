@@ -195,8 +195,9 @@ public final class CbcGcConfig {
             .defineInRange("particleIntervalTicks", 10, 1, 100);
 
         GAS_PARTICLE_REACH = builder.comment(
-            "Do not emit particles for cells farther than this from a player.")
-            .defineInRange("particleReachBlocks", 20, 4, 48);
+            "Visual packet radius only; does not expand gas simulation or load chunks.",
+            "Client fog quality applies its own distance and particle limits.")
+            .defineInRange("particleReachBlocks", 128, 4, 128);
 
         GAS_PARTICLE_DENSITY = builder.comment(
             "Multiplier for the number of particles per cell. 0 disables particles.")

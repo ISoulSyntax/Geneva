@@ -1,0 +1,17 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "cbc_gc:aluminum_plate"
+    },
+    {
+      "item": "minecraft:paper"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:blister_stock",
+      "count": 8
+    }
+  ]
+}

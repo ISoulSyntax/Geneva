@@ -14,6 +14,8 @@ public final class CbcGcModMenus {
             DeferredRegister.create(Registries.MENU, CbcGcMod.MODID);
     public static final DeferredHolder<MenuType<?>,MenuType<net.mcreator.cbcgc.menu.CbcGcMolecularAnalyzerMenu>> MOLECULAR_ANALYZER=
             REGISTRY.register("molecular_analyzer",()->IMenuTypeExtension.create(net.mcreator.cbcgc.menu.CbcGcMolecularAnalyzerMenu::new));
+    public static final DeferredHolder<MenuType<?>,MenuType<net.mcreator.cbcgc.menu.CbcGcImmuneStationMenu>> IMMUNE_STATION=
+            REGISTRY.register("immune_station",()->IMenuTypeExtension.create(net.mcreator.cbcgc.menu.CbcGcImmuneStationMenu::new));
     public static final DeferredHolder<MenuType<?>,MenuType<net.mcreator.cbcgc.menu.CbcGcReferenceStationMenu>> REFERENCE_STATION=
             REGISTRY.register("reference_station",()->IMenuTypeExtension.create(net.mcreator.cbcgc.menu.CbcGcReferenceStationMenu::new));
     public static final DeferredHolder<MenuType<?>,MenuType<net.mcreator.cbcgc.menu.CbcGcBloodAnalyzerMenu>> BLOOD_ANALYZER =

@@ -58,6 +58,24 @@ public final class CbcGcProgressionDebugGameTests {
         h.succeed();
     }
     @GameTest(template="empty",timeoutTicks=40)
+    public static void inspectorSeparatesImmuneClearanceFromResidualSymptoms(GameTestHelper h) {
+        var code=List.of(0,1,2,3,4);
+        var course=infection();
+        var stored=course.debugElapse(course.incubationMillis()+course.latencyMillis()+2*HOUR).save();
+        stored.putDouble("Clearance",.99999);
+        var active=CbcGcInfection.load(stored).orElseThrow();
+        var rising=CbcGcProgressionDebug.infectionSnapshot(active,1,code,code);
+        var falling=CbcGcProgressionDebug.infectionSnapshot(active,0,code,code);
+        h.assertTrue(rising.getString("ClearanceTrend").equals("rising") && rising.getDouble("LearningRate")>0
+                && falling.getString("ClearanceTrend").equals("falling"),"direction depends on current immunity");
+        var recovered=active.advance(System.currentTimeMillis(),20,1).state();
+        var snapshot=CbcGcProgressionDebug.infectionSnapshot(recovered,1,code,code);
+        h.assertTrue(recovered.cleared() && snapshot.getString("ClearanceTrend").equals("complete")
+                && snapshot.getLong("PhaseRemaining")>0 && snapshot.getDouble("LearningRate")==0,
+                "residual recovery is not a new immune exposure");
+        h.succeed();
+    }
+    @GameTest(template="empty",timeoutTicks=40)
     public static void inspectorRequiresPermissionHeldToolAndNearbyTarget(GameTestHelper h) {
         var viewer=FakePlayerFactory.get(h.getLevel(),new com.mojang.authlib.GameProfile(UUID.randomUUID(),"course-viewer"));
         var target=h.spawn(EntityType.COW,2,2,2);viewer.setPos(target.getX(),target.getY(),target.getZ());

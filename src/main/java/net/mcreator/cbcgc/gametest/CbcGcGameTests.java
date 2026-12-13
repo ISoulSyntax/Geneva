@@ -1,6 +1,7 @@
 package net.mcreator.cbcgc.gametest;
 
 import net.mcreator.cbcgc.CbcGcMod;
+import net.mcreator.cbcgc.block.CbcGcBioWorkbenchPartBlock;
 import net.mcreator.cbcgc.config.CbcGcConfig;
 import net.mcreator.cbcgc.fluid.CbcGcCwaFluids;
 import net.mcreator.cbcgc.fluid.CbcGcGasField;
@@ -76,74 +77,103 @@ public final class CbcGcGameTests {
                     be.getBlockPos(),be.getBlockState(),be);
         helper.assertTrue(be.isCrafting() && Math.abs(be.getCraftProgressFraction()-.2F)<.001F,
                 "zero speed must preserve the in-progress batch");
-        be.setSpeed(32);
+        be.setSpeed(128);
         net.mcreator.cbcgc.block.entity.CbcGcBioWorkbenchBlockEntity.serverTick(helper.getLevel(),be.getBlockPos(),be.getBlockState(),be);
-        helper.assertTrue(Math.abs(be.getCraftProgressFraction()-.205F)<.001F,"rotation must resume, not restart");
+        helper.assertTrue(Math.abs(be.getCraftProgressFraction()-.2025F)<.001F,"rotation must resume, not restart");
         be.setSpeed(0);
         var saved = be.saveWithoutMetadata(helper.getLevel().registryAccess());
         be.loadWithComponents(saved,helper.getLevel().registryAccess());
-        helper.assertTrue(Math.abs(be.getAnimationProgress(.9F)-.205F)<.001F,
+        helper.assertTrue(Math.abs(be.getAnimationProgress(.9F)-.2025F)<.001F,
                 "paused pose and progress must survive reload without interpolation drift");
-        be.setSpeed(-32);
+        be.setSpeed(-128);
         net.mcreator.cbcgc.block.entity.CbcGcBioWorkbenchBlockEntity.serverTick(helper.getLevel(),be.getBlockPos(),be.getBlockState(),be);
-        helper.assertTrue(Math.abs(be.getCraftProgressFraction()-.21F)<.001F,"reverse rotation must also power synthesis");
+        helper.assertTrue(Math.abs(be.getCraftProgressFraction()-.205F)<.001F,"reverse rotation must also power synthesis");
         helper.succeed();
     }
 
     /** Трёхблочный объём, ограниченная верхняя коллизия, разбор без сиротских частей. */
     @GameTest(template = "empty", timeoutTicks = 40)
     public static void bioWorkbenchPartsAreRemovedWithController(GameTestHelper helper) {
-        for (var holder : List.of(CbcGcModBlocks.BIO_WORKBENCH,CbcGcModBlocks.BIO_WORKBENCH_WIDE)) {
-            BlockPos pos = helper.absolutePos(new BlockPos(4,1,4));
-            var block = (net.mcreator.cbcgc.block.CbcGcBioWorkbenchBlock)holder.get();
-            BlockState state = block.defaultBlockState();
-            helper.getLevel().setBlock(pos,state,3);
-            var machine=(net.mcreator.cbcgc.block.entity.CbcGcBioWorkbenchBlockEntity)helper.getLevel().getBlockEntity(pos);
-            machine.setItem(0,new ItemStack(Items.EMERALD));
-            var parts=block.occupied(pos,net.minecraft.core.Direction.NORTH);
-            helper.assertValueEqual(parts.size(),block.isWide()?26:2,"reserved block volume");
-            for (BlockPos part:parts) {
-                BlockState at=helper.getLevel().getBlockState(part);
-                helper.assertTrue(at.getBlock() instanceof net.mcreator.cbcgc.block.CbcGcBioWorkbenchPartBlock,
-                        "every cell in machine volume must be reserved");
-                helper.assertTrue(net.mcreator.cbcgc.block.CbcGcBioWorkbenchPartBlock.controller(part,at).equals(pos),
-                        "part must resolve exactly its controller");
-            }
-            BlockPos top=pos.above(2);
-            helper.assertTrue(Math.abs(helper.getLevel().getBlockState(top).getCollisionShape(helper.getLevel(),top)
-                    .max(net.minecraft.core.Direction.Axis.Y)-.3)<.0001,"height must be exactly 2.3 blocks");
-            helper.getLevel().destroyBlock(top,false);
-            helper.assertTrue(helper.getLevel().getBlockState(pos).isAir(),"breaking upper part must dismantle base");
-            for(BlockPos part:parts) helper.assertTrue(helper.getLevel().getBlockState(part).isAir(),"no orphan parts");
-            var drops=helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
-                    new net.minecraft.world.phys.AABB(pos).inflate(3));
-            int emeralds=drops.stream().filter(item->item.getItem().is(Items.EMERALD))
-                    .mapToInt(item->item.getItem().getCount()).sum();
-            helper.assertValueEqual(emeralds,1,"inventory must drop exactly once when any part breaks");
-            drops.forEach(net.minecraft.world.entity.Entity::discard);
+        BlockPos pos = helper.absolutePos(new BlockPos(4,1,4));
+        var block = (net.mcreator.cbcgc.block.CbcGcBioWorkbenchBlock)CbcGcModBlocks.BIO_WORKBENCH.get();
+        BlockState state = block.defaultBlockState();
+        helper.getLevel().setBlock(pos,state,3);
+        var machine=(net.mcreator.cbcgc.block.entity.CbcGcBioWorkbenchBlockEntity)helper.getLevel().getBlockEntity(pos);
+        machine.setItem(0,new ItemStack(Items.EMERALD));
+        var parts=block.occupied(pos);
+        helper.assertValueEqual(parts.size(),2,"reserved block volume");
+        for (BlockPos part:parts) {
+            BlockState at=helper.getLevel().getBlockState(part);
+            helper.assertTrue(at.getBlock() instanceof net.mcreator.cbcgc.block.CbcGcBioWorkbenchPartBlock,
+                    "every cell in machine volume must be reserved");
+            helper.assertTrue(net.mcreator.cbcgc.block.CbcGcBioWorkbenchPartBlock.controller(part,at).equals(pos),
+                    "part must resolve exactly its controller");
         }
+        BlockPos top=pos.above(2);
+        helper.assertTrue(Math.abs(helper.getLevel().getBlockState(top).getCollisionShape(helper.getLevel(),top)
+                .max(net.minecraft.core.Direction.Axis.Y)-.3)<.0001,"height must be exactly 2.3 blocks");
+        helper.getLevel().destroyBlock(top,false);
+        helper.assertTrue(helper.getLevel().getBlockState(pos).isAir(),"breaking upper part must dismantle base");
+        for(BlockPos part:parts) helper.assertTrue(helper.getLevel().getBlockState(part).isAir(),"no orphan parts");
+        var drops=helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(pos).inflate(3));
+        int emeralds=drops.stream().filter(item->item.getItem().is(Items.EMERALD))
+                .mapToInt(item->item.getItem().getCount()).sum();
+        helper.assertValueEqual(emeralds,1,"inventory must drop exactly once when any part breaks");
+        drops.forEach(net.minecraft.world.entity.Entity::discard);
         helper.succeed();
     }
 
-    /** Реальная сеть Create, а не только setSpeed: мотор доступен снаружи обеих моделей. */
+    @GameTest(template="empty",timeoutTicks=40)
+    public static void legacyWorkbenchRetainsControllerAndReleasesFloor(GameTestHelper helper) {
+        var level=helper.getLevel();
+        var old=ResourceLocation.parse("cbc_gc:bio_workbench_wide");
+        var oldItem=new net.minecraft.nbt.CompoundTag();
+        oldItem.putString("id",old.toString());
+        oldItem.putInt("count",3);
+        var stack=ItemStack.parse(level.registryAccess(),oldItem).orElseThrow();
+        helper.assertTrue(stack.is(CbcGcModItems.BIO_WORKBENCH.get()) && stack.getCount()==3,"legacy inventory alias");
+        var oldState=new net.minecraft.nbt.CompoundTag();
+        oldState.putString("Name",old.toString());
+        var props=new net.minecraft.nbt.CompoundTag();
+        props.putString("facing","east");
+        oldState.put("Properties",props);
+        var state=BlockState.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE,oldState).getOrThrow();
+        helper.assertTrue(state.is(CbcGcModBlocks.BIO_WORKBENCH.get())
+                && state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING)
+                ==net.minecraft.core.Direction.EAST,"legacy controller and orientation");
+        helper.assertTrue(level.getRecipeManager().byKey(old.withPrefix("bio/")).isEmpty(),"no wide recipe");
+        var root=helper.absolutePos(new BlockPos(4,1,4));
+        level.setBlock(root,state,3);
+        var be=(net.mcreator.cbcgc.block.entity.CbcGcBioWorkbenchBlockEntity)level.getBlockEntity(root);
+        be.setItem(0,new ItemStack(Items.EMERALD));
+        var side=root.north(2).east();
+        level.setBlock(side,CbcGcModBlocks.BIO_WORKBENCH_PART.get().defaultBlockState()
+                .setValue(CbcGcBioWorkbenchPartBlock.OFFSET,45),3);
+        CbcGcBioWorkbenchPartBlock.onChunkLoad(new net.neoforged.neoforge.event.level.ChunkEvent.Load(level.getChunkAt(side),false));
+        helper.runAfterDelay(4,()->{
+            helper.assertTrue(level.isEmptyBlock(side),"old side strip released");
+            helper.assertTrue(level.getBlockEntity(root)==be && be.getItem(0).is(Items.EMERALD),"controller contents preserved");
+            helper.assertTrue(level.getBlockState(root.above(2)).is(CbcGcModBlocks.BIO_WORKBENCH_PART.get()),"upper part retained");
+            helper.succeed();
+        });
+    }
+
+    /** Реальная сеть Create, а не только setSpeed: проверяем расход SU на заднем валу. */
     @GameTest(template = "empty", timeoutTicks = 100)
     public static void bioWorkbenchConnectsToRearMotor(GameTestHelper helper) {
-        BlockPos small=new BlockPos(2,1,3), wide=new BlockPos(6,1,3);
-        helper.setBlock(small,CbcGcModBlocks.BIO_WORKBENCH.get().defaultBlockState());
-        helper.setBlock(wide,CbcGcModBlocks.BIO_WORKBENCH_WIDE.get().defaultBlockState());
-        for(BlockPos p:List.of(small,wide)) {
-            helper.setBlock(p.south(),com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState()
-                    .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,net.minecraft.core.Direction.NORTH));
-        }
+        BlockPos p=new BlockPos(2,1,3);
+        helper.setBlock(p,CbcGcModBlocks.BIO_WORKBENCH.get().defaultBlockState());
+        helper.setBlock(p.south(),com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,net.minecraft.core.Direction.NORTH));
         helper.runAfterDelay(20,()-> {
-            for(BlockPos p:List.of(small,wide)) {
-                var be=(net.mcreator.cbcgc.block.entity.CbcGcBioWorkbenchBlockEntity)helper.getLevel().getBlockEntity(helper.absolutePos(p));
-                helper.assertTrue(be.getSpeed()!=0,"rear motor must drive bio workbench");
-                var block=(net.mcreator.cbcgc.block.CbcGcBioWorkbenchBlock)be.getBlockState().getBlock();
-                for(var dir:net.minecraft.core.Direction.Plane.HORIZONTAL)
-                    helper.assertTrue(block.hasShaftTowards(helper.getLevel(),be.getBlockPos(),be.getBlockState(),dir)
-                            ==(dir==net.minecraft.core.Direction.SOUTH),"shaft connects only at rear");
-            }
+            var be=(net.mcreator.cbcgc.block.entity.CbcGcBioWorkbenchBlockEntity)helper.getLevel().getBlockEntity(helper.absolutePos(p));
+            helper.assertTrue(be.getSpeed()!=0,"rear motor must drive bio workbench");
+            helper.assertTrue(be.hasNetwork() && be.getOrCreateNetwork().getActualStressOf(be)==12*Math.abs(be.getSpeed()),"actual workbench SU");
+            var block=(net.mcreator.cbcgc.block.CbcGcBioWorkbenchBlock)be.getBlockState().getBlock();
+            for(var dir:net.minecraft.core.Direction.Plane.HORIZONTAL)
+                helper.assertTrue(block.hasShaftTowards(helper.getLevel(),be.getBlockPos(),be.getBlockState(),dir)
+                        ==(dir==net.minecraft.core.Direction.SOUTH),"shaft connects only at rear");
             helper.succeed();
         });
     }

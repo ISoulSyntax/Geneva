@@ -50,6 +50,8 @@ public final class CbcGcSimpleSymptoms {
     /** Force-applies only effects with specified live parameters; no probability roll. */
     public static boolean debugApply(LivingEntity entity,String id,int level) {
         if(CbcGcSymptomDebug.status(id,level)!=CbcGcSymptomDebug.Support.FULL) return false;
+        level=CbcGcTreatment.symptomLevel(entity,id,level);
+        if(level<=0)return false;
         switch(id) {
             case "vomiting","convulsions","unconsciousness" -> { return CbcGcAnimatedSymptoms.start(entity,id,level); }
             case "nausea" -> addEffect(entity,MobEffects.CONFUSION,(level+1)*80,0);

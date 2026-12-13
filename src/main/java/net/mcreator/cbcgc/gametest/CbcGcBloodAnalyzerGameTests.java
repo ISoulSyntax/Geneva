@@ -31,13 +31,53 @@ public final class CbcGcBloodAnalyzerGameTests {
                 new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"blood-analyzer"));
         player.setPos(be.getBlockPos().getX()+.5,be.getBlockPos().getY()+1,be.getBlockPos().getZ()+.5);
         var menu=new CbcGcBloodAnalyzerMenu(1,player.getInventory(),be); player.containerMenu=menu;
-        be.setItem(0,blood("minecraft:cow"));
+        be.setItem(0,blood("minecraft:zombie"));
         be.setItem(1,new ItemStack(CbcGcModItems.BASIC_NUCLEOTIDE_KIT.get(),8));
         return new Fixture(be,player,menu);
     }
     private static void finish(CbcGcBloodAnalyzerBlockEntity be) {
-        be.setSpeed(32);
+        be.setSpeed(256);
         for(int i=0;i<CbcGcBioConfig.analysisTicks()+1;i++) be.serverTick();
+    }
+    @GameTest(template="empty",timeoutTicks=40)
+    public static void extractorUpgradesArePaidOnceAndSurviveReload(GameTestHelper h) {
+        var f=fixture(h);
+        var source=ResourceLocation.withDefaultNamespace("cow");
+        var module=CbcGcModuleItem.create(new CbcGcModuleData("cough",3,source,false,1));
+        module.set(DataComponents.CUSTOM_NAME,net.minecraft.network.chat.Component.literal("Test module"));
+        f.be.setItem(0,module);
+        h.assertTrue(f.menu.getSlot(0).mayPlace(module) && f.be.canPlaceItem(0,module),"module is a real extractor input");
+        h.assertFalse(f.menu.clickMenuButton(f.player,0),"stale extraction request cannot spend on upgrade");
+        h.assertValueEqual(f.menu.data(3),3,"level III upgrade price shown before payment");
+        h.assertTrue(f.menu.clickMenuButton(f.player,1),"upgrade starts");
+        h.assertFalse(f.menu.clickMenuButton(f.player,1) || f.menu.getSlot(0).mayPickup(f.player),"locked during paid work");
+        f.be.setSpeed(0);f.be.serverTick();
+        h.assertValueEqual(f.menu.data(0),0,"stopped shaft pauses progress");
+        f.be.setSpeed(-128);f.be.serverTick();f.be.serverTick();
+        var registry=h.getLevel().registryAccess();
+        var saved=f.be.saveWithoutMetadata(registry);
+        h.assertTrue(saved.getInt("UpgradePlan")>0 && !f.be.getUpdateTag(registry).contains("UpgradePlan"),"outcome saved privately");
+        f.be.loadWithComponents(saved,registry);
+        h.assertTrue(f.menu.data(0)==1 && f.be.saveWithoutMetadata(registry).getInt("UpgradePlan")==saved.getInt("UpgradePlan"),
+                "reload preserves work and outcome");
+        for(int result=1;result<=3;result++) {
+            saved.putInt("UpgradePlan",result);
+            f.be.loadWithComponents(saved,registry);finish(f.be);
+            h.assertTrue(f.be.getItem(0).isEmpty() && f.be.getItem(3).isEmpty() && f.be.getItem(1).getCount()==5,
+                    "no double payment or phantom tube");
+            h.assertValueEqual(f.menu.data(5),result,"completed result visible");
+            if(result==3)h.assertTrue(f.be.getItem(2).isEmpty(),"lost module not returned");
+            else {
+                var output=f.be.getItem(2);
+                var data=CbcGcModuleItem.data(output);
+                h.assertTrue(data!=null && data.level()==(result==1?4:3) && data.sourceMob().equals(source)
+                        && output.getHoverName().getString().equals("Test module"),"upgrade preserves physical item metadata");
+            }
+        }
+        f.be.setItem(0,CbcGcModuleItem.create(new CbcGcModuleData("cough",5,source,false,1)));
+        h.assertFalse(f.menu.clickMenuButton(f.player,1),"level V cannot be upgraded");
+        h.assertValueEqual(f.be.getItem(1).getCount(),5,"cap spends nothing");
+        h.succeed();
     }
     @GameTest(template="empty",timeoutTicks=40)
     public static void analysisReturnsOneModuleAndOriginalEmptyTube(GameTestHelper h) {
@@ -48,7 +88,7 @@ public final class CbcGcBloodAnalyzerGameTests {
         h.assertFalse(f.menu.clickMenuButton(f.player,0),"repeat packet cannot pay twice");
         finish(f.be);
         var module=CbcGcModuleItem.data(f.be.getItem(2));
-        h.assertTrue(module!=null && module.sourceMob().toString().equals("minecraft:cow"),"exactly one valid module has correct provenance");
+        h.assertTrue(module!=null && module.sourceMob().toString().equals("minecraft:zombie"),"exactly one valid module has correct provenance");
         h.assertValueEqual(f.be.getItem(2).getCount(),1,"one sample gives one module");
         var syringe=f.be.getItem(3);
         h.assertTrue(syringe.is(CbcGcModItems.TEST_TUBE.get()) && CbcGcTubePathogens.blood(syringe)==null,"blood removed and original tube returned");
@@ -65,7 +105,7 @@ public final class CbcGcBloodAnalyzerGameTests {
         var trace=new CbcGcBioTrace(java.util.UUID.randomUUID(),"chassis=genome:dsdna,capsid:brick,envelope:naked,surface:classic;modules=blood_transmission:3",Long.MAX_VALUE);
         f.be.getItem(0).set(CbcGcModDataComponents.TUBE_RESIDUE,java.util.List.of(trace));
         f.be.getItem(0).set(CbcGcModDataComponents.TUBE_CONTENTS,java.util.List.of(trace));
-        h.assertTrue(f.be.start(f.player),"contaminated animal sample can be analyzed");finish(f.be);
+        h.assertTrue(f.be.start(f.player),"contaminated hostile sample can be analyzed");finish(f.be);
         var syringe=f.be.getItem(3);
         h.assertFalse(CbcGcTubePathogens.filled(syringe),"analysis consumes blood and pathogen contents");
         h.assertTrue(CbcGcTubePathogens.residue(syringe).equals(java.util.List.of(trace)),"actual powered analyzer leaves tube residue intact");
@@ -79,7 +119,7 @@ public final class CbcGcBloodAnalyzerGameTests {
         h.assertFalse(f.be.canPlaceItem(0,syringe),"automation cannot insert syringe as new analysis input");
         h.assertFalse(f.be.start(f.player),"server start rejects syringe even if directly placed by old save/API");
         h.assertValueEqual(f.be.getItem(1).getCount(),8,"rejection does not charge kits");
-        var tube=blood("minecraft:cow");f.be.setItem(0,tube);
+        var tube=blood("minecraft:zombie");f.be.setItem(0,tube);
         h.assertTrue(f.menu.getSlot(0).mayPlace(tube) && f.be.canPlaceItem(0,tube),"blood tube accepted by menu and automation");h.succeed();
     }
     @GameTest(template="empty",timeoutTicks=40)
@@ -92,23 +132,39 @@ public final class CbcGcBloodAnalyzerGameTests {
     @GameTest(template="empty",timeoutTicks=40)
     public static void alreadyPaidOldSyringeOperationCompletesOnceWithoutFreeContainerConversion(GameTestHelper h) {
         var f=fixture(h);h.assertTrue(f.be.start(f.player),"create a persisted paid operation");
-        var saved=f.be.saveWithoutMetadata(h.getLevel().registryAccess());var legacy=new ItemStack(CbcGcModItems.SYRINGE.get());legacy.set(CbcGcModDataComponents.BLOOD_SAMPLE,CbcGcSyringeItem.sample(f.be.getItem(0)));
+        var saved=f.be.saveWithoutMetadata(h.getLevel().registryAccess());
+        var legacy=new ItemStack(CbcGcModItems.SYRINGE.get());
+        legacy.set(CbcGcModDataComponents.BLOOD_SAMPLE,CbcGcSyringeItem.sample(blood("minecraft:cow")));
+        var oldResult=CbcGcModuleItem.create(new CbcGcModuleData("cough",2,ResourceLocation.withDefaultNamespace("cow"),false,1));
+        saved.put("PendingModule",oldResult.save(h.getLevel().registryAccess()));
         var entries=saved.getList("Items",net.minecraft.nbt.Tag.TAG_COMPOUND);
         for(int n=0;n<entries.size();n++)if(entries.getCompound(n).getByte("Slot")==0) {
             var encoded=(net.minecraft.nbt.CompoundTag)legacy.save(h.getLevel().registryAccess());encoded.putByte("Slot",(byte)0);entries.set(n,encoded);
         }
         f.be.loadWithComponents(saved,h.getLevel().registryAccess());finish(f.be);
         h.assertTrue(f.be.getItem(3).is(CbcGcModItems.SYRINGE) && !CbcGcSyringePathogens.filled(f.be.getItem(3)),"old in-progress operation returns original emptied syringe, not a free tube");
-        h.assertTrue(CbcGcModuleItem.data(f.be.getItem(2))!=null,"paid old result not lost");h.assertValueEqual(f.be.getItem(1).getCount(),7,"migration does not recharge/refund kits");h.succeed();
+        h.assertTrue(ItemStack.isSameItemSameComponents(f.be.getItem(2),oldResult),"paid passive donor result not lost");
+        h.assertValueEqual(f.be.getItem(1).getCount(),7,"migration does not recharge/refund kits");h.succeed();
     }
     @GameTest(template="empty",timeoutTicks=40)
     public static void playerAndUnsupportedBloodAreNeverConsumed(GameTestHelper h) {
         var f=fixture(h);
-        for(String source:java.util.List.of("minecraft:player","minecraft:ender_dragon")) {
+        for(String source:java.util.List.of("minecraft:player","minecraft:ender_dragon","minecraft:cow","minecraft:chicken",
+                "minecraft:sheep","minecraft:rabbit","minecraft:pig","minecraft:bat","minecraft:villager","minecraft:wolf")) {
+            if(!source.equals("minecraft:ender_dragon")) {
+                var sample=blood(source);
+                h.assertFalse(f.be.canPlaceItem(0,sample) || f.menu.getSlot(0).mayPlace(sample),"non-monsters rejected before insertion");
+                f.be.removeItem(0,1);
+                f.player.getInventory().setItem(9,sample);
+                h.assertTrue(f.menu.quickMoveStack(f.player,4).isEmpty() && f.be.getItem(0).isEmpty()
+                        && !f.player.getInventory().getItem(9).isEmpty(),"shift-click keeps unsupported blood in inventory");
+                for(var kit:CbcGcBioQuality.values())h.assertTrue(CbcGcBloodModulePools.roll(ResourceLocation.parse(source),kit,h.getLevel().random)==null,
+                        "non-monsters cannot roll even when present in old configs");
+            }
             f.be.setItem(0,blood(source));
             h.assertFalse(f.be.start(f.player),"player/unsupported blood cannot yield a module");
             h.assertValueEqual(f.be.getItem(1).getCount(),8,"rejection spends no kits");
-            h.assertTrue(CbcGcSyringeItem.sample(f.be.getItem(0))!=null,"rejection keeps the blood and syringe");
+            h.assertTrue(CbcGcSyringeItem.sample(f.be.getItem(0))!=null,"rejection keeps the blood and tube");
         }
         h.succeed();
     }
@@ -138,9 +194,11 @@ public final class CbcGcBloodAnalyzerGameTests {
         h.assertValueEqual(f.be.data.get(0),0,"no kinetic power means no progress");
         h.assertTrue(f.be.removeItem(0,1).isEmpty(),"active sample cannot be extracted");
         h.assertFalse(f.menu.getSlot(0).mayPickup(f.player),"active menu slot is locked");
-        f.be.setSpeed(32); f.be.serverTick();
+        f.be.setSpeed(32);
+        for(int tick=0;tick<8;tick++)f.be.serverTick();
         var saved=f.be.saveWithoutMetadata(h.getLevel().registryAccess());
         var planned=ItemStack.parseOptional(h.getLevel().registryAccess(),saved.getCompound("PendingModule"));
+        h.assertFalse(f.be.getUpdateTag(h.getLevel().registryAccess()).contains("PendingModule"),"pending result is disk-only");
         f.be.loadWithComponents(saved,h.getLevel().registryAccess());
         h.assertTrue(f.be.working() && f.be.data.get(0)==1,"saved running state restored");
         finish(f.be);
@@ -152,12 +210,12 @@ public final class CbcGcBloodAnalyzerGameTests {
     public static void poolsUseSeparateWeightedLevelRollAndNeverPlayerSources(GameTestHelper h) {
         var random=net.minecraft.util.RandomSource.create(71); int[] levels=new int[5];
         for(int i=0;i<10000;i++) {
-            var data=CbcGcBloodModulePools.roll(ResourceLocation.withDefaultNamespace("cow"),CbcGcBioQuality.BASIC,random);
-            h.assertTrue(data!=null,"supported cow pool still returns a module");
+            var data=CbcGcBloodModulePools.roll(ResourceLocation.withDefaultNamespace("zombie"),CbcGcBioQuality.BASIC,random);
+            h.assertTrue(data!=null,"supported zombie pool still returns a module");
             var symptom=CbcGcSymptomModules.find(data.moduleId());
             h.assertTrue(symptom!=null ? symptom.severity()==CbcGcSymptomModules.Severity.LIGHT
-                    : java.util.Set.of("persistence","livestock_transmission").contains(data.moduleId()),
-                    "basic analysis draws global light symptoms or the cow's existing non-symptom loot");
+                    : java.util.Set.of("persistence","contact_transmission","livestock_transmission").contains(data.moduleId()),
+                    "basic analysis draws light symptoms or the zombie's non-symptom loot");
             levels[data.level()-1]++;
         }
         int[] expected={5000,2800,1400,600,200};
@@ -225,7 +283,7 @@ public final class CbcGcBloodAnalyzerGameTests {
         var f=fixture(h);
         var client=CbcGcBloodAnalyzerMenu.inventoryForSide(f.be,true);
         var second=CbcGcBloodAnalyzerMenu.inventoryForSide(f.be,true);
-        var clientData=new net.minecraft.world.inventory.SimpleContainerData(4);
+        var clientData=new net.minecraft.world.inventory.SimpleContainerData(f.be.data.getCount());
         f.menu.addSlotListener(new net.minecraft.world.inventory.ContainerListener() {
             @Override public void slotChanged(net.minecraft.world.inventory.AbstractContainerMenu menu,int slot,ItemStack stack) {
                 if(slot<4) { client.setItem(slot,stack.copy()); second.setItem(slot,stack.copy()); }
@@ -239,7 +297,9 @@ public final class CbcGcBloodAnalyzerGameTests {
         h.assertTrue(f.be.start(f.player),"analysis starts");
         f.menu.broadcastChanges();
         h.assertValueEqual(clientData.get(2),1,"client sees active operation");
+        h.assertValueEqual(clientData.get(4),0,"client sees stopped shaft");
         finish(f.be); f.menu.broadcastChanges();
+        h.assertValueEqual(clientData.get(4),25600,"client sees RPM independently of completion");
         for(var mirror:java.util.List.of(client,second)) {
             h.assertTrue(mirror.getItem(0).isEmpty(),"finished input disappears from every client mirror");
             h.assertTrue(CbcGcModuleItem.data(mirror.getItem(2))!=null,"module icon has a real output stack");
@@ -256,7 +316,7 @@ public final class CbcGcBloodAnalyzerGameTests {
         var random=net.minecraft.util.RandomSource.create(20261122);
         for(var quality:CbcGcBioQuality.values()) {
             // Spider/enderman mobPools still contain old heavy bleeding/blindness entries.
-            for(String source:java.util.List.of("cow","spider","cave_spider","enderman")) {
+            for(String source:java.util.List.of("zombie","spider","cave_spider","enderman")) {
                 for(int i=0;i<2000;i++) {
                     var result=CbcGcBloodModulePools.roll(ResourceLocation.withDefaultNamespace(source),quality,random);
                     h.assertTrue(result!=null,"configured supported blood gives one valid module");
@@ -280,13 +340,13 @@ public final class CbcGcBloodAnalyzerGameTests {
             int[] counts=new int[3];
             int[] levels=new int[5];
             for(int i=0;i<20000;i++) {
-                var result=CbcGcBloodModulePools.roll(ResourceLocation.withDefaultNamespace("cow"),quality,random);
+                var result=CbcGcBloodModulePools.roll(ResourceLocation.withDefaultNamespace("zombie"),quality,random);
                 h.assertTrue(result!=null,"roll valid");
                 levels[result.level()-1]++;
                 var symptom=CbcGcSymptomModules.find(result.moduleId());
                 if(symptom==null) {
                     others++;
-                    h.assertTrue(java.util.Set.of("persistence","livestock_transmission").contains(result.moduleId()),"non-symptom cow loot stays in its configured pool");
+                    h.assertTrue(java.util.Set.of("persistence","contact_transmission","livestock_transmission").contains(result.moduleId()),"non-symptom zombie loot stays in its configured pool");
                 } else {
                     symptoms++; counts[symptom.severity().ordinal()]++;
                     if(quality==CbcGcBioQuality.PRECISION) seen.add(symptom.id());

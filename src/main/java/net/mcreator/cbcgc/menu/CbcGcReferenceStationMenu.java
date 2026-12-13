@@ -8,7 +8,8 @@ import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
 
-public final class CbcGcReferenceStationMenu extends AbstractContainerMenu {
+public final class CbcGcReferenceStationMenu extends AbstractContainerMenu implements CbcGcLabMenu {
+    @Override public int[] slotPositions(){return new int[]{21,67,113,196};}
     private final CbcGcReferenceStationBlockEntity be;
     private final ContainerData data;
     public CbcGcReferenceStationMenu(int id,Inventory inventory,FriendlyByteBuf buf) {
@@ -18,16 +19,17 @@ public final class CbcGcReferenceStationMenu extends AbstractContainerMenu {
         super(CbcGcModMenus.REFERENCE_STATION.get(),id);this.be=be;
         Container container=be==null || inventory.player.level().isClientSide?new SimpleContainer(4):be;
         data=be==null || inventory.player.level().isClientSide?new SimpleContainerData(4):be.data;
+        int[] xs=slotPositions();
         for(int i=0;i<4;i++) {
             final int index=i;
-            addSlot(new Slot(container,i,25+i*48,50) {
+            addSlot(new Slot(container,i,xs[i],SAMPLE_Y) {
                 @Override public boolean mayPlace(ItemStack stack){return !working() && CbcGcReferenceStationBlockEntity.accepts(index,stack);}
                 @Override public boolean mayPickup(Player player){return !working();}
                 @Override public int getMaxStackSize(){return index==1?64:1;}
             });
         }
-        for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(inventory,9+row*9+col,25+col*18,133+row*18));
-        for(int col=0;col<9;col++)addSlot(new Slot(inventory,col,25+col*18,191));
+        for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(inventory,9+row*9+col,PLAYER_X+col*18,PLAYER_Y+row*18));
+        for(int col=0;col<9;col++)addSlot(new Slot(inventory,col,PLAYER_X+col*18,HOTBAR_Y));
         addDataSlots(data);
     }
     public int data(int index){return data.get(index);}

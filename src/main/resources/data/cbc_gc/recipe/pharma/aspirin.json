@@ -1,0 +1,39 @@
+{
+  "type": "cbc_gc:pharma_packing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:blister_stock"
+    },
+    {
+      "item": "cbc_gc:aspirin_tablet"
+    },
+    {
+      "item": "cbc_gc:aspirin_tablet"
+    },
+    {
+      "item": "cbc_gc:aspirin_tablet"
+    },
+    {
+      "item": "cbc_gc:aspirin_tablet"
+    },
+    {
+      "item": "cbc_gc:aspirin_tablet"
+    },
+    {
+      "item": "cbc_gc:aspirin_tablet"
+    },
+    {
+      "item": "cbc_gc:aspirin_tablet"
+    },
+    {
+      "item": "cbc_gc:aspirin_tablet"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:aspirin",
+      "count": 1
+    }
+  ],
+  "processing_time": 60
+}

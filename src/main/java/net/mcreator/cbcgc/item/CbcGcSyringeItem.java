@@ -5,6 +5,10 @@ import net.mcreator.cbcgc.bio.CbcGcBloodSample;
 import net.mcreator.cbcgc.bio.CbcGcBloodDrawDamage;
 import net.mcreator.cbcgc.bio.CbcGcBloodSampling;
 import net.mcreator.cbcgc.bio.CbcGcSyringeSkill;
+import net.mcreator.cbcgc.bio.CbcGcInjection;
+import net.mcreator.cbcgc.bio.CbcGcImmuneDose;
+import net.mcreator.cbcgc.bio.CbcGcSyringePathogens;
+import net.minecraft.server.level.ServerPlayer;
 import net.mcreator.cbcgc.init.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -19,7 +23,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import java.util.List;
 
-/** One clean empty syringe becomes one sealed sample, server-side only. */
+/** Blood, sample contents and an ampoule dose are mutually exclusive. */
 public final class CbcGcSyringeItem extends Item {
     public static final int USE_COOLDOWN=20;
     public CbcGcSyringeItem() { super(new Properties().stacksTo(1)); }
@@ -40,6 +44,7 @@ public final class CbcGcSyringeItem extends Item {
     public InteractionResult draw(Player user,Entity target,InteractionHand hand) {
         ItemStack held=user.getItemInHand(hand);
         if(!held.is(this))return reject(user,"invalid");
+        if(CbcGcInjection.loaded(held))return injectMedicine(user,target,held);
         if(net.mcreator.cbcgc.bio.CbcGcSyringePathogens.filled(held)) {
             var living=donor(target);return living==null?reject(user,"invalid"):net.mcreator.cbcgc.bio.CbcGcSyringePathogens.inject(user,living,hand);
         }
@@ -91,12 +96,54 @@ public final class CbcGcSyringeItem extends Item {
         }
         return InteractionResult.sidedSuccess(user.level().isClientSide);
     }
+    private InteractionResult injectMedicine(Player user,Entity target,ItemStack held) {
+        var medicine=CbcGcInjection.get(held);
+        var dose=CbcGcImmuneDose.get(held);
+        if((medicine==null)==(dose==null))return InteractionResult.FAIL;
+        if(!(target instanceof Player patient) || !patient.isAlive() || patient.isSpectator() || patient.isRemoved()
+                || !user.isAlive() || user.isSpectator() || user.level()!=target.level() || held.getCount()!=1
+                || user.getCooldowns().isOnCooldown(this) || sample(held)!=null || !CbcGcSyringePathogens.contents(held).isEmpty()
+                || patient!=user && (!user.canInteractWithEntity(patient,0) || !user.hasLineOfSight(patient)))return InteractionResult.FAIL;
+        if(patient instanceof ServerPlayer server) {
+            var world=server.serverLevel();
+            if(patient!=user && (!world.mayInteract(user,patient.blockPosition()) || !world.getServer().isPvpAllowed()
+                    || !user.canHarmPlayer(patient) || !CbcGcBloodDrawDamage.painlessAllowed(user,patient)))return InteractionResult.FAIL;
+            // Same action and cost even when the patient has no matching symptoms.
+            held.remove(CbcGcModDataComponents.INJECTION);
+            held.remove(CbcGcModDataComponents.IMMUNE_DOSE);
+            user.getCooldowns().addCooldown(this,USE_COOLDOWN);
+            user.getInventory().setChanged();
+            if(dose!=null)dose.apply(server);else medicine.apply(server);
+        }
+        return InteractionResult.sidedSuccess(user.level().isClientSide);
+    }
     private InteractionResult reject(Player player,String reason) {
         if(!player.level().isClientSide) player.displayClientMessage(Component.translatable("message.cbc_gc.syringe."+reason),true);
         return InteractionResult.FAIL;
     }
     @Override public InteractionResult interactLivingEntity(ItemStack stack,Player user,LivingEntity target,InteractionHand hand) { return draw(user,target,hand); }
     @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand) {
+        var held=player.getItemInHand(hand);
+        if(CbcGcInjection.loaded(held)) {
+            if(!player.isShiftKeyDown())return InteractionResultHolder.pass(held);
+            return new InteractionResultHolder<>(draw(player,player,hand),held);
+        }
+        var other=player.getItemInHand(hand==InteractionHand.MAIN_HAND?InteractionHand.OFF_HAND:InteractionHand.MAIN_HAND);
+        if(other.getItem() instanceof CbcGcAmpouleItem || other.getItem() instanceof CbcGcImmuneAmpouleItem) {
+            if(!held.is(this) || held.getCount()!=1 || CbcGcSyringePathogens.filled(held) || player.isSpectator()
+                    || !player.isAlive() || player.getCooldowns().isOnCooldown(this))return InteractionResultHolder.fail(held);
+            var dose=CbcGcImmuneDose.get(other);
+            if(other.getItem() instanceof CbcGcImmuneAmpouleItem && (dose==null ||
+                    dose.vaccine()!=other.is(CbcGcModItems.VACCINE_AMPOULE)))return InteractionResultHolder.fail(held);
+            if(!level.isClientSide) {
+                if(other.getItem() instanceof CbcGcAmpouleItem ampoule)held.set(CbcGcModDataComponents.INJECTION,ampoule.medicine);
+                else held.set(CbcGcModDataComponents.IMMUNE_DOSE,dose);
+                if(!player.isCreative() || dose!=null)other.shrink(1);
+                player.getInventory().setChanged();
+                level.playSound(null,player.blockPosition(),SoundEvents.BOTTLE_FILL,SoundSource.PLAYERS,.6F,1.3F);
+            }
+            return InteractionResultHolder.sidedSuccess(held,level.isClientSide);
+        }
         if(net.mcreator.cbcgc.bio.CbcGcSyringePathogens.pourIntoTube(player,hand))return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand),level.isClientSide);
         if(net.mcreator.cbcgc.bio.CbcGcSyringePathogens.fillFromTube(player,hand))return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand),level.isClientSide);
         if(!player.isShiftKeyDown()) return InteractionResultHolder.pass(player.getItemInHand(hand));
@@ -104,10 +151,16 @@ public final class CbcGcSyringeItem extends Item {
         return new InteractionResultHolder<>(result,player.getItemInHand(hand));
     }
     @Override public Component getName(ItemStack stack) {
+        var dose=CbcGcImmuneDose.get(stack);
+        if(dose!=null)return Component.translatable("item.cbc_gc.syringe.medicine",
+                Component.translatable(dose.vaccine()?"lab.cbc_gc.vaccine":"lab.cbc_gc.serum"));
+        var medicine=CbcGcInjection.get(stack);
+        if(medicine!=null)return Component.translatable("item.cbc_gc.syringe.medicine",Component.translatable("item.cbc_gc."+medicine.id));
         if(sample(stack)!=null)return Component.translatable("item.cbc_gc.syringe.filled");
         return !net.mcreator.cbcgc.bio.CbcGcSyringePathogens.contents(stack).isEmpty()?Component.translatable("item.cbc_gc.syringe.pathogen"):super.getName(stack);
     }
     @Override public InteractionResult useOn(net.minecraft.world.item.context.UseOnContext context) {
+        if(CbcGcInjection.loaded(context.getItemInHand()))return InteractionResult.PASS;
         var player=context.getPlayer();if(player!=null && player.isShiftKeyDown() && net.mcreator.cbcgc.bio.CbcGcSyringePathogens.filled(context.getItemInHand())) {
             if(!context.getLevel().isClientSide)net.mcreator.cbcgc.bio.CbcGcSyringePathogens.empty(context.getItemInHand());
             return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
@@ -115,10 +168,23 @@ public final class CbcGcSyringeItem extends Item {
         return InteractionResult.PASS;
     }
     @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> tooltip,TooltipFlag flag) {
+        var dose=CbcGcImmuneDose.get(stack);
+        if(dose!=null) {
+            tooltip.add(dose.label());
+            tooltip.add(Component.translatable("tooltip.cbc_gc.syringe.inject_medicine").withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        var medicine=CbcGcInjection.get(stack);
+        if(medicine!=null) {
+            tooltip.add(Component.translatable("treatment.cbc_gc.injection."+medicine.id));
+            tooltip.add(Component.translatable("tooltip.cbc_gc.syringe.inject_medicine").withStyle(ChatFormatting.GRAY));
+            return;
+        }
         var blood=sample(stack);
         tooltip.add(Component.translatable("tooltip.cbc_gc.syringe.pathogens"));
         if(blood==null && !net.mcreator.cbcgc.bio.CbcGcSyringePathogens.filled(stack)) {
             tooltip.add(Component.translatable("tooltip.cbc_gc.syringe.draw").withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("tooltip.cbc_gc.syringe.load_medicine").withStyle(ChatFormatting.GRAY));
             tooltip.add(Component.translatable("tooltip.cbc_gc.syringe.damage").withStyle(ChatFormatting.DARK_RED));
             tooltip.add(Component.translatable("tooltip.cbc_gc.syringe.limits").withStyle(ChatFormatting.DARK_GRAY));
         }

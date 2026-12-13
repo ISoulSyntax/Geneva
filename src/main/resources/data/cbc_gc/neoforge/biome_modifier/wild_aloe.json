@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:desert",
+    "minecraft:badlands"
+  ],
+  "features": "cbc_gc:wild_aloe",
+  "step": "vegetal_decoration"
+}

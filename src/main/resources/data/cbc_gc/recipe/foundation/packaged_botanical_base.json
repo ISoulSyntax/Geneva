@@ -1,0 +1,24 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:botanical_concentrate"
+    },
+    {
+      "item": "cbc_gc:gel_base"
+    },
+    {
+      "item": "cbc_gc:ceramic_lab_vessel"
+    },
+    {
+      "item": "minecraft:paper"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:packaged_botanical_base",
+      "count": 1
+    }
+  ],
+  "processing_time": 200
+}

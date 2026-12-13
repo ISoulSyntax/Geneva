@@ -1,0 +1,20 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "create:copper_sheet"
+    },
+    {
+      "item": "cbc_gc:gel_base"
+    },
+    {
+      "item": "cbc_gc:filter_cloth"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:electrode_pair",
+      "count": 2
+    }
+  ]
+}

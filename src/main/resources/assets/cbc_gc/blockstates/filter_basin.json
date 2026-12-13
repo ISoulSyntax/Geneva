@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cbc_gc:block/filter_basin/block"
+    },
+    "facing=east": {
+      "model": "cbc_gc:block/filter_basin/block",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cbc_gc:block/filter_basin/block",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cbc_gc:block/filter_basin/block",
+      "y": 270
+    }
+  }
+}

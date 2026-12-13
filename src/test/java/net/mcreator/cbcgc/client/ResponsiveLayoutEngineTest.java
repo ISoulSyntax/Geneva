@@ -33,6 +33,7 @@ class ResponsiveLayoutEngineTest {
             assertEquals(b.width()-6,p.information().right());
         } else assertEquals(b.width()-6,p.workspace().right());
         var slots=new ArrayList<Point>(b.playerSlots());
+        for(int i=0;i<3;i++)slots.add(b.armSlot(i));
         slots.addAll(b.operationSlots());
         for(int i=0;i<slots.size();i++) {
             var s=slots.get(i);

@@ -8,6 +8,8 @@ import net.mcreator.cbcgc.block.CbcGcReactiveAgentBlock;
 import net.mcreator.cbcgc.block.PseudoephedrineBlock;
 import net.mcreator.cbcgc.create.AluminumBasinBlock;
 import net.mcreator.cbcgc.create.AluminumMixerBlock;
+import net.mcreator.cbcgc.create.CbcGcPharmaBlock;
+import net.mcreator.cbcgc.create.CbcGcPharmaStation;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -25,22 +27,60 @@ public class CbcGcModBlocks {
             DeferredRegister.create(Registries.BLOCK, CbcGcMod.MODID);
 
     // Базовые блоки
+    public static final DeferredHolder<Block,Block> MEDICAL_COUCH=REGISTRY.register("medical_couch",
+            ()->new net.mcreator.cbcgc.block.CbcGcCouchBlock(BlockBehaviour.Properties.of().strength(1.5F)
+                    .sound(SoundType.WOOL).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    public static final DeferredHolder<Block,Block> IV_DRIP=REGISTRY.register("iv_drip",
+            ()->new net.mcreator.cbcgc.block.CbcGcDripBlock(BlockBehaviour.Properties.of().strength(1F)
+                    .sound(SoundType.METAL).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    public static final DeferredHolder<Block,Block> AUTOCLAVE=station(CbcGcPharmaStation.AUTOCLAVE);
+    public static final DeferredHolder<Block,Block> PHARMA_REACTOR=station(CbcGcPharmaStation.REACTOR);
+    public static final DeferredHolder<Block,Block> TABLET_PRESS=station(CbcGcPharmaStation.PRESS);
+    public static final DeferredHolder<Block,Block> PHARMA_PACKER=station(CbcGcPharmaStation.PACKER);
+    private static DeferredHolder<Block,Block> station(CbcGcPharmaStation station) {
+        return REGISTRY.register(station.blockId,()->new CbcGcPharmaBlock(BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL).sound(SoundType.METAL).strength(3F,6F)
+                .noOcclusion().requiresCorrectToolForDrops(),station));
+    }
+    public static final DeferredHolder<Block,Block> FILTER_BASIN=REGISTRY.register("filter_basin",
+            ()->new net.mcreator.cbcgc.create.CbcGcFilterBasinBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL).sound(SoundType.METAL).strength(3F,6F)
+                    .noOcclusion().requiresCorrectToolForDrops()));
+    public static final DeferredHolder<Block,Block> FILTERED_WATER=createFluidBlock("filtered_water",CbcGcModFluids.FILTERED_WATER);
+    public static final DeferredHolder<Block,Block> STARCH_PASTE=createFluidBlock("starch_paste",CbcGcModFluids.STARCH_PASTE);
+    public static final DeferredHolder<Block,Block> COATING_SOLUTION=createFluidBlock("coating_solution",CbcGcModFluids.COATING_SOLUTION);
+    public static final DeferredHolder<Block,Block> TRANEXAMIC_ACID_SOLUTION=createFluidBlock("tranexamic_acid_solution",CbcGcModFluids.TRANEXAMIC_ACID_SOLUTION);
+    public static final DeferredHolder<Block,Block> ONDANSETRON_SOLUTION=createFluidBlock("ondansetron_solution",CbcGcModFluids.ONDANSETRON_SOLUTION);
+    public static final DeferredHolder<Block,Block> PARACETAMOL_SOLUTION=createFluidBlock("paracetamol_solution",CbcGcModFluids.PARACETAMOL_SOLUTION);
+    public static final DeferredHolder<Block,Block> ALUMINUM_CASING=REGISTRY.register("aluminum_casing",
+            ()->new Block(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .sound(SoundType.METAL).strength(3F,12F).requiresCorrectToolForDrops()));
+    public static final DeferredHolder<Block,Block> ROCK_SALT_ORE=REGISTRY.register("rock_salt_ore",
+            ()->new Block(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
+                    .sound(SoundType.STONE).strength(3F,3F).requiresCorrectToolForDrops()));
+    public static final DeferredHolder<Block,Block> DEEPSLATE_ROCK_SALT_ORE=REGISTRY.register("deepslate_rock_salt_ore",
+            ()->new Block(BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE)
+                    .sound(SoundType.DEEPSLATE).strength(4.5F,3F).requiresCorrectToolForDrops()));
     public static final DeferredHolder<Block,Block> MOLECULAR_ANALYZER=REGISTRY.register("molecular_analyzer",
             ()->new net.mcreator.cbcgc.block.CbcGcMolecularAnalyzerBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.METAL).sound(SoundType.METAL).strength(3F,6F).requiresCorrectToolForDrops()));
+                    .mapColor(MapColor.METAL).sound(SoundType.METAL).strength(3F,6F).noOcclusion().requiresCorrectToolForDrops()));
+    public static final DeferredHolder<Block,Block> IMMUNE_STATION=REGISTRY.register("immune_station",
+            ()->new net.mcreator.cbcgc.block.CbcGcReferenceStationBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL).sound(SoundType.METAL).strength(3F,6F).noOcclusion().requiresCorrectToolForDrops(),
+                    ()->net.mcreator.cbcgc.create.CbcGcBlockEntities.IMMUNE_STATION.get()));
     public static final DeferredHolder<Block,Block> REFERENCE_STATION=REGISTRY.register("reference_station",
             ()->new net.mcreator.cbcgc.block.CbcGcReferenceStationBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.METAL).sound(SoundType.METAL).strength(3F,6F).requiresCorrectToolForDrops()));
+                    .mapColor(MapColor.METAL).sound(SoundType.METAL).strength(3F,6F).noOcclusion().requiresCorrectToolForDrops()));
     public static final DeferredHolder<Block,Block> UV_LAMP=REGISTRY.register("uv_lamp",
             ()->new net.mcreator.cbcgc.block.CbcGcUvLampBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL).sound(SoundType.METAL).strength(2F,6F).noOcclusion().requiresCorrectToolForDrops()
                     .lightLevel(state->state.getValue(net.mcreator.cbcgc.block.CbcGcUvLampBlock.LIT)?2:0)));
     public static final DeferredHolder<Block,Block> BLOOD_ANALYZER = REGISTRY.register("blood_analyzer",
             () -> new net.mcreator.cbcgc.block.CbcGcBloodAnalyzerBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.METAL).sound(SoundType.METAL).strength(3F,6F).requiresCorrectToolForDrops()));
+                    .mapColor(MapColor.METAL).sound(SoundType.METAL).strength(3F,6F).noOcclusion().requiresCorrectToolForDrops()));
     public static final DeferredHolder<Block,Block> MEDICAL_ANALYZER = REGISTRY.register("medical_analyzer",
             () -> new net.mcreator.cbcgc.block.CbcGcMedicalAnalyzerBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.METAL).sound(SoundType.METAL).strength(3F,6F).requiresCorrectToolForDrops()));
+                    .mapColor(MapColor.METAL).sound(SoundType.METAL).strength(3F,6F).noOcclusion().requiresCorrectToolForDrops()));
     public static final DeferredHolder<Block, Block> FLAME_STAND = REGISTRY.register("flame_stand",
             () -> new net.mcreator.cbcgc.block.CbcGcFlameStandBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL).sound(SoundType.METAL).strength(3F,6F).noOcclusion().requiresCorrectToolForDrops()));
@@ -71,14 +111,12 @@ public class CbcGcModBlocks {
                     .mapColor(MapColor.COLOR_GRAY)
                     .requiresCorrectToolForDrops()));
 
-    // Mixer: база SharedProperties.stone() = свойства Blocks.ANDESITE
-    // (strength(1.5f, 6.0f) + sound(STONE) + requiresCorrectToolForDrops) + mapColor(STONE)
-    // + noOcclusion() + axeOrPickaxe.
+    // Aluminum housing; kinetic behaviour and processing capacity remain unchanged.
     public static final DeferredHolder<Block, Block> ALUMINUM_MIXER = REGISTRY.register("aluminum_mixer",
             () -> new AluminumMixerBlock(BlockBehaviour.Properties.of()
                     .strength(1.5f, 6.0f)
-                    .sound(SoundType.STONE)
-                    .mapColor(MapColor.STONE)
+                    .sound(SoundType.METAL)
+                    .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .requiresCorrectToolForDrops()));
 
@@ -101,10 +139,10 @@ public class CbcGcModBlocks {
                     .mapColor(MapColor.COLOR_GRAY)
                     .requiresCorrectToolForDrops()));
 
-    // Вспомогательный метод создания LiquidBlock без циклической зависимости
-    public static final DeferredHolder<Block, Block> BIO_WORKBENCH_WIDE = REGISTRY.register("bio_workbench_wide",
-            () -> new CbcGcBioWorkbenchBlock(BlockBehaviour.Properties.of().strength(3.5f, 6.0f)
-                    .sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops(), true));
+    // Both footprints used the same controller NBT and facing.
+    static {
+        REGISTRY.addAlias(net.minecraft.resources.ResourceLocation.parse("cbc_gc:bio_workbench_wide"), BIO_WORKBENCH.getId());
+    }
 
     public static final DeferredHolder<Block, Block> BIO_WORKBENCH_PART = REGISTRY.register("bio_workbench_part",
             () -> new net.mcreator.cbcgc.block.CbcGcBioWorkbenchPartBlock(BlockBehaviour.Properties.of()

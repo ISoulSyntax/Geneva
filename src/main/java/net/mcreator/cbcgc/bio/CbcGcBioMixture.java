@@ -6,13 +6,17 @@ import net.minecraft.util.Mth;
 public final class CbcGcBioMixture {
     public record Mixture(int color, float amount, float fill) { }
 
+    public static float poured(float progress,int arm) {
+        return Mth.clamp((progress*3-arm-.38F)/.34F,0,1);
+    }
+
     public static Mixture at(float progress, int[] colors, float[] volumes) {
         float total=0, amount=0;
         float[] mixed=new float[3];
         for(int i=0;i<3;i++) {
             float volume=Math.max(0,volumes[i]);
             total+=volume;
-            float received=volume*Mth.clamp((progress*3-i-.38F)/.34F,0,1);
+            float received=volume*poured(progress,i);
             float[] pigment=toRyb(colors[i]);
             for(int c=0;c<3;c++) mixed[c]+=pigment[c]*received;
             amount+=received;

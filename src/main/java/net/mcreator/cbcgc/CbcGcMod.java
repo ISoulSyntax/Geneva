@@ -37,7 +37,8 @@ public class CbcGcMod {
     public static final Logger LOGGER = LogManager.getLogger(CbcGcMod.class);
     public static final String MODID = "cbc_gc";
 
-    private static final Collection<AbstractMap.SimpleEntry<Runnable, Integer>> workQueue = new ConcurrentLinkedQueue<>();
+    private static final java.util.Map<net.minecraft.server.MinecraftServer,
+            Collection<AbstractMap.SimpleEntry<Runnable,Integer>>> queues=new java.util.concurrent.ConcurrentHashMap<>();
 
     public CbcGcMod(IEventBus modEventBus, ModContainer modContainer) {
         NeoForge.EVENT_BUS.register(this);
@@ -55,6 +56,7 @@ public class CbcGcMod {
         // RegisterCapabilitiesEvent идёт по шине мода, а не по игровой.
         modEventBus.addListener(CbcGcBlockEntities::registerCapabilities);
         modEventBus.addListener(net.mcreator.cbcgc.item.CbcGcTestTubeItem::registerCapabilities);
+        modEventBus.addListener(net.mcreator.cbcgc.item.CbcGcFilteredWaterBottleItem::registerCapabilities);
         modEventBus.addListener(net.mcreator.cbcgc.item.CbcGcFlamethrowerItem::registerCapabilities);
 
         // Жидкостные снаряды Create: Big Cannons. Именно common setup, а не конструктор мода:
@@ -68,6 +70,7 @@ public class CbcGcMod {
         CbcGcModBlocks.REGISTRY.register(modEventBus);
         CbcGcArmorMaterials.REGISTRY.register(modEventBus);
         CbcGcModItems.REGISTRY.register(modEventBus);
+        net.mcreator.cbcgc.init.CbcGcFoundationMaterials.register(modEventBus);
         CbcGcModDataComponents.REGISTRY.register(modEventBus);
         CbcGcModMenus.REGISTRY.register(modEventBus);
 
@@ -75,14 +78,18 @@ public class CbcGcMod {
         CbcGcRecipeTypes.SERIALIZER_REGISTRY.register(modEventBus);
         CbcGcRecipeTypes.TYPE_REGISTRY.register(CbcGcRecipeTypes.ALUMINUM_MIXING_ID,
                 () -> CbcGcRecipeTypes.ALUMINUM_MIXING);
+        CbcGcRecipeTypes.TYPE_REGISTRY.register("filtering",()->CbcGcRecipeTypes.FILTERING);
         CbcGcRecipeTypes.TYPE_REGISTRY.register(CbcGcRecipeTypes.CHLORINE_QUENCHING_ID,
                 () -> CbcGcRecipeTypes.CHLORINE_QUENCHING);
+        CbcGcRecipeTypes.TYPE_REGISTRY.register(modEventBus);
 
         // Свой тип обдува в публичном реестре Create (сам Create не патчится).
         // Регистрация через RegisterEvent: реестр замораживается до конструктора мода.
         modEventBus.addListener(net.mcreator.cbcgc.create.CbcGcChlorineQuenchingFanType::onRegister);
+        modEventBus.addListener(net.mcreator.cbcgc.create.CbcGcUvArmPointType::onRegister);
 
         CbcGcModTabs.REGISTRY.register(modEventBus);
+        modEventBus.addListener(CbcGcModTabs::hideLegacyPotions);
         CbcGcModFeatures.REGISTRY.register(modEventBus);
         CbcGcModMobEffects.REGISTRY.register(modEventBus);
         CbcGcModPotions.REGISTRY.register(modEventBus);
@@ -94,7 +101,11 @@ public class CbcGcMod {
         // в этой версии NeoForge атрибут bus объявлен на удаление, а вручную ещё и позволяет
         // не грузить класс с клиентскими рендерерами на выделенном сервере.
         if (FMLEnvironment.dist == Dist.CLIENT) {
+            net.mcreator.cbcgc.client.CbcGcCasingClient.register(modEventBus);
             net.mcreator.cbcgc.config.CbcGcUiClientConfig.register(modContainer);
+            net.mcreator.cbcgc.config.CbcGcFogClientConfig.register(modContainer);
+            modEventBus.addListener(net.mcreator.cbcgc.client.CbcGcGasDebugClient::registerKeys);
+            modEventBus.addListener(net.mcreator.cbcgc.particle.fog.CbcGcFogRenderType::shaders);
             modEventBus.addListener(net.mcreator.cbcgc.client.CbcGcUvLampRenderer::register);
             modEventBus.addListener(net.mcreator.cbcgc.client.CbcGcUvLampRenderer::models);
             modEventBus.addListener(net.mcreator.cbcgc.client.CbcGcUvSurfaceRenderType::shaders);
@@ -106,6 +117,7 @@ public class CbcGcMod {
             modEventBus.addListener(CbcGcCreateClient::registerRenderers);
             modEventBus.addListener(CbcGcCreateClient::registerSevaTankLayer);
             modEventBus.addListener(net.mcreator.cbcgc.client.CbcGcThermometerClient::layers);
+            modEventBus.addListener(net.mcreator.cbcgc.client.CbcGcCouchBody::layers);
             modEventBus.addListener(CbcGcParticleClient::registerParticles);
             // Полоска ресурса фильтра поверх противогаза (RegisterItemDecorationsEvent).
             modEventBus.addListener(CbcGcItemDecorators::register);
@@ -165,12 +177,16 @@ public class CbcGcMod {
         if (tick <= 0) {
             action.run();
         } else {
-            workQueue.add(new AbstractMap.SimpleEntry<>(action, tick));
+            var server=net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+            if(server!=null && !server.isStopped())
+                queues.computeIfAbsent(server,s->new ConcurrentLinkedQueue<>()).add(new AbstractMap.SimpleEntry<>(action,tick));
         }
     }
 
     @SubscribeEvent
     public void onServerTick(ServerTickEvent.Post event) {
+        var workQueue=queues.get(event.getServer());
+        if(workQueue==null || workQueue.isEmpty())return;
         List<AbstractMap.SimpleEntry<Runnable, Integer>> actions = new ArrayList<>();
         workQueue.forEach(work -> {
             work.setValue(work.getValue() - 1);
@@ -179,7 +195,12 @@ public class CbcGcMod {
             }
         });
 
-        actions.forEach(e -> e.getKey().run());
         workQueue.removeAll(actions);
+        actions.forEach(e -> e.getKey().run());
+    }
+
+    @SubscribeEvent
+    public void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        queues.remove(event.getServer());
     }
 }

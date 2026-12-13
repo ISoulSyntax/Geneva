@@ -113,6 +113,21 @@ public final class CbcGcJournalGameTests {
         h.succeed();
     }
     @GameTest(template="empty",timeoutTicks=40)
+    public static void turningPagesSavesOnlyTheFinalBookmarkOnClose(GameTestHelper h) {
+        var p=FakePlayerFactory.get(h.getLevel(),new GameProfile(UUID.randomUUID(),"bookmark"));
+        var book=new ItemStack(CbcGcModItems.LAB_JOURNAL.get());CbcGcLabJournalItem.initialize(book,p);
+        p.setItemInHand(InteractionHand.MAIN_HAND,book);
+        var before=book.copy();var tag=CbcGcLabJournalItem.data(book);
+        var menu=new net.mcreator.cbcgc.menu.CbcGcLabJournalMenu(1,p.getInventory(),InteractionHand.MAIN_HAND,tag.getUUID("Id"),tag);
+        p.containerMenu=menu;
+        for(int page:new int[]{4,10,6})
+            h.assertTrue(menu.sheetAction(p,new net.mcreator.cbcgc.network.CbcGcJournalSheetPayload(1,4,new UUID(0,0),page,0,0,0,false)),"turn");
+        h.assertTrue(ItemStack.isSameItemSameComponents(before,book),"no vanilla item changes per page");
+        menu.removed(p);
+        h.assertValueEqual(CbcGcLabJournalItem.data(book).getInt("CurrentPage"),6,"final bookmark persisted");
+        h.succeed();
+    }
+    @GameTest(template="empty",timeoutTicks=40)
     public static void physicalTransferUsesCursorAndValidatesPinnedState(GameTestHelper h) {
         var player=FakePlayerFactory.get(h.getLevel(),new GameProfile(UUID.randomUUID(),"sheet-transfer"));
         var book=new ItemStack(CbcGcModItems.LAB_JOURNAL.get());CbcGcLabJournalItem.initialize(book,player);

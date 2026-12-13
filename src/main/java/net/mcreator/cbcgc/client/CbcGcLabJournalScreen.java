@@ -251,10 +251,16 @@ public final class CbcGcLabJournalScreen extends AbstractContainerScreen<CbcGcLa
         if(find(selected)==null)selected=null;updateControls();
     }
     private Sheet find(UUID id){if(id==null)return null;for(var n:sheets)if(n.id().equals(id))return n;return null;}
+    private final java.util.Map<UUID,Integer> visibleEntry=new java.util.HashMap<>();
+    private int entryIndex(Sheet note,int count) {
+        return Math.min(visibleEntry.getOrDefault(note.id(),0),Math.max(0,count-1));
+    }
     private String genome(Sheet note) {
         if(note==null)return "";
         var strains=note.report().getList("Strains",Tag.TAG_COMPOUND);
-        return !strains.isEmpty() && strains.getCompound(0).hasUUID("Genome")?strains.getCompound(0).getUUID("Genome").toString():"";
+        if(strains.isEmpty())return "";
+        var entry=strains.getCompound(entryIndex(note,strains.size()));
+        return entry.hasUUID("Genome")?entry.getUUID("Genome").toString():"";
     }
     private void updateControls() {
         var s=find(selected);
@@ -300,6 +306,7 @@ public final class CbcGcLabJournalScreen extends AbstractContainerScreen<CbcGcLa
         }
         spread=next;turnStarted=net.minecraft.Util.getMillis();turnDirection=amount;context=null;
         stopEditing();updateControls();
+        menu.bookmark(spread);
         send(4,null,spread,0,0,0,false);
     }
     @Override protected void init() {
@@ -396,6 +403,12 @@ public final class CbcGcLabJournalScreen extends AbstractContainerScreen<CbcGcLa
         if(s!=null && menu.getCarried().isEmpty() && page>=0) {
             selected=s.id();updateControls();
             var local=sheetPoint(s,x,y);
+            int count=s.report().getList("Strains",Tag.TAG_COMPOUND).size();
+            if(button==0 && count>1 && local.x()>=73 && local.x()<=114 && local.y()>=75 && local.y()<88) {
+                int step=local.x()<93?-1:1;
+                visibleEntry.put(s.id(),Math.floorMod(entryIndex(s,count)+step,count));
+                lastClick=null;updateControls();return true;
+            }
             if(button==0 && !genome(s).isEmpty() && local.x()>=8 && local.x()<112
                     && local.y()>=24 && local.y()<34) {
                 startEditing(s);return true;
@@ -550,12 +563,13 @@ public final class CbcGcLabJournalScreen extends AbstractContainerScreen<CbcGcLa
         sheetTitle(g,"screen.cbc_gc.journal.protocol");
         var strains=r.getList("Strains",Tag.TAG_COMPOUND);
         String label=Component.translatable("screen.cbc_gc.journal.unnamed").getString();
-        String genomeCode="";int protection=-1;
+        String genomeCode="";int protection=-1,innate=-1;
         if(!strains.isEmpty()) {
-            var entry=strains.getCompound(0);String id=entry.hasUUID("Genome")?entry.getUUID("Genome").toString():"";
+            var entry=strains.getCompound(entryIndex(s,strains.size()));String id=entry.hasUUID("Genome")?entry.getUUID("Genome").toString():"";
             String alias=aliases.getString(id);if(!alias.isBlank())label=alias;
             if(entry.hasUUID("Genome"))genomeCode=entry.getUUID("Genome").toString().toUpperCase(java.util.Locale.ROOT);
             if(entry.contains("Protection",Tag.TAG_INT))protection=Math.max(0,Math.min(100,entry.getInt("Protection")));
+            if(entry.contains("Innate",Tag.TAG_INT))innate=entry.getInt("Innate");
         }
         if(name!=null && name.isVisible() && s.id().equals(selected)) {
             g.fill(8,33,112,34,0x886E5D4B);
@@ -565,11 +579,19 @@ public final class CbcGcLabJournalScreen extends AbstractContainerScreen<CbcGcLa
         String timestamp=CbcGcMedicalReport.formatDate(r.getLong("CollectedAtMillis"));
         fitted(g,timestamp.isEmpty()?Component.translatable("screen.cbc_gc.journal.date_unknown").getString():timestamp,8,46,104,0x665243);
         fitted(g,Component.translatable("screen.cbc_gc.journal.immune_label").getString(),8,57,104,0x665243);
-        fitted(g,r.getString("Immune"),8,67,104,0x3D3027);
-        fitted(g,Component.translatable("screen.cbc_gc.journal.genome_label").getString(),8,78,104,0x665243);
+        String code=r.getString("Immune");
+        if(innate>=0 && code.length()>=14)code="§2"+CbcGcMedicalReport.innateCode(r)+"§r"+code.substring(14);
+        fitted(g,code,8,67,104,0x3D3027);
+        fitted(g,Component.translatable("screen.cbc_gc.journal.genome_label").getString(),8,78,strains.size()>1?62:104,0x665243);
+        if(strains.size()>1) {
+            g.fill(73,76,114,87,0x34538271);
+            fitted(g,"< "+(entryIndex(s,strains.size())+1)+"/"+strains.size()+" >",75,78,38,0x275549);
+        }
         sheetCode(g,genomeCode,88);
         sheetRule(g,106);
-        fitted(g,Component.translatable("screen.cbc_gc.journal.protection_value",protection<0?"—":protection+"%").getString(),8,110,104,0x473829);
+        var result=innate>=0?Component.translatable("lab.cbc_gc.dual",innate,protection)
+                :Component.translatable("screen.cbc_gc.journal.protection_value",protection<0?"—":protection+"%");
+        fitted(g,result.getString(),8,110,104,0x473829);
         g.fill(8,122,112,126,0x887B6C5B);
         if(protection>=0)g.fill(8,122,8+104*protection/100,126,0xFF68846C);
         }
@@ -615,6 +637,8 @@ public final class CbcGcLabJournalScreen extends AbstractContainerScreen<CbcGcLa
                 lines.add(Component.translatable("message.cbc_gc.medical_analyzer.genome_type",entry.getString("GenomeType")));
             lines.add(Component.translatable("screen.cbc_gc.journal.protection_value",
                     entry.contains("Protection",Tag.TAG_INT)?entry.getInt("Protection")+"%":"—"));
+            if(entry.contains("Innate",Tag.TAG_INT))
+                lines.add(Component.translatable("lab.cbc_gc.innate",CbcGcMedicalReport.innateCode(r),entry.getInt("Innate")));
         }
         return lines;
     }

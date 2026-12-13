@@ -1,0 +1,14 @@
+{
+  "type": "create:splashing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:linen_fabric"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:filter_cloth",
+      "count": 1
+    }
+  ]
+}

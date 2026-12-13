@@ -1,4 +1,26 @@
 {
   "parent": "minecraft:item/generated",
-  "textures": { "layer0": "cbc_gc:item/rapid_test" }
+  "textures": {
+    "layer0": "cbc_gc:item/rapid_test"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "cbc_gc:assay": 1
+      },
+      "model": "cbc_gc:item/rapid_test_ready"
+    },
+    {
+      "predicate": {
+        "cbc_gc:assay": 2
+      },
+      "model": "cbc_gc:item/rapid_test_negative"
+    },
+    {
+      "predicate": {
+        "cbc_gc:assay": 3
+      },
+      "model": "cbc_gc:item/rapid_test_positive"
+    }
+  ]
 }

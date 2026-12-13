@@ -1,0 +1,11 @@
+{
+  "type":"create:mechanical_crafting","accept_mirrored":false,
+  "pattern":[" P ","ATA"," C "],
+  "key":{
+    "P":{"item":"create:mechanical_pump"},
+    "A":{"item":"cbc_gc:aluminum_plate"},
+    "T":{"item":"create:fluid_tank"},
+    "C":{"item":"cbc_gc:aluminum_casing"}
+  },
+  "result":{"id":"cbc_gc:autoclave","count":1}
+}

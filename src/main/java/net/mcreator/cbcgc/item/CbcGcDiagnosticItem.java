@@ -18,6 +18,14 @@ public final class CbcGcDiagnosticItem extends Item {
     private final int kind;
     public CbcGcDiagnosticItem(int kind){super(new Properties().stacksTo(1));this.kind=kind;}
     public int kind(){return kind;}
+    @Override public void inventoryTick(ItemStack stack,Level level,Entity entity,int slot,boolean selected) {
+        // Legacy in-hand measurements are obsolete. Also handles tools taken from old chests.
+        if(kind!=0 || level.isClientSide || !(entity instanceof ServerPlayer) || !stack.has(DataComponents.CUSTOM_DATA))return;
+        var tag=data(stack);
+        if(!tag.getBoolean("Measuring"))return;
+        tag.remove("Measuring");tag.remove("Session");tag.remove("Elapsed");tag.remove("Current");
+        write(stack,tag);
+    }
     public static CompoundTag data(ItemStack stack) {
         if(!(stack.getItem() instanceof CbcGcDiagnosticItem))return new CompoundTag();
         return stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompound(KEY).copy();

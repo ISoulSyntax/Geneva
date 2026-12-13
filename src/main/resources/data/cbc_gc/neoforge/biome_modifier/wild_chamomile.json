@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:meadow",
+    "minecraft:flower_forest"
+  ],
+  "features": "cbc_gc:wild_chamomile",
+  "step": "vegetal_decoration"
+}

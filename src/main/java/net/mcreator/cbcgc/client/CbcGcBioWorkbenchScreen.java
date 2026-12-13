@@ -1,10 +1,15 @@
 package net.mcreator.cbcgc.client;
 
+import net.mcreator.cbcgc.create.CbcGcLabDrive;
+
 import net.mcreator.cbcgc.bio.CbcGcPathogenModules;
 import net.mcreator.cbcgc.bio.CbcGcPathogenType;
 import net.mcreator.cbcgc.block.entity.CbcGcBioWorkbenchBlockEntity;
 import net.mcreator.cbcgc.item.CbcGcChassisItem;
 import net.mcreator.cbcgc.menu.CbcGcBioWorkbenchMenu;
+import net.mcreator.cbcgc.menu.WorkbenchSupply;
+import net.mcreator.cbcgc.menu.WorkbenchReagent;
+import net.mcreator.cbcgc.init.CbcGcModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -269,6 +274,25 @@ public class CbcGcBioWorkbenchScreen extends AbstractContainerScreen<CbcGcBioWor
                 layoutBounds.theme(),ACCENT);
         drawBounded(g,Component.literal("⚙"),layoutBounds.effects(),ACCENT);
         if(responsiveStructureVisible())drawResponsiveStructure(g);
+        if(menu.isVirus() && !menu.working() && !menu.getSlot(CbcGcBioWorkbenchBlockEntity.OUTPUT_SLOT).hasItem()) {
+            int left=layoutBounds.chassisSlots().getLast().x()+25;
+            int space=layoutBounds.theme().x()-left-4;
+            Component hint=null;
+            for(var supply:SUPPLIES) {
+                if(menu.supplied(supply))continue;
+                int missing=menu.required(supply)-supply.available(menu.getSlot(supply.slot).getItem());
+                var name=supplyText(supply.key);
+                hint=supplyText("missing",name,missing);
+                if(font.width(hint)>space)hint=supplyText("missing",supplyText(supply.key+".short"),missing);
+                if(font.width(hint)>space)hint=supplyText(supply.key+".short").copy().append(": −"+missing);
+                break;
+            }
+            for(int arm=0;hint==null && arm<menu.reagents().size();arm++)if(!menu.armReady(arm)) {
+                hint=menu.reagents().get(arm).requirement(arm);
+                if(font.width(hint)>space)hint=supplyText("arm.short",arm+1);
+            }
+            if(hint!=null && font.width(hint)<=space)g.drawString(font,hint,left,header.y()+(header.height()-9)/2,YELLOW,false);
+        }
         var r=responsiveLayout.workspace();
         if(responsiveWorkspaceVisible()) {
             g.drawString(font,Component.translatable("screen.cbc_gc.bio_workbench.modules"),r.x()+8,r.y()+7,ACCENT,false);
@@ -348,6 +372,8 @@ public class CbcGcBioWorkbenchScreen extends AbstractContainerScreen<CbcGcBioWor
     }
 
     private boolean canCreateResponsive() {
+        for(var supply:SUPPLIES)if(!menu.supplied(supply))return false;
+        for(int i=0;i<menu.reagents().size();i++)if(!menu.armReady(i))return false;
         int status=menu.data(CbcGcBioWorkbenchBlockEntity.DATA_STATUS);
         int total=menu.data(CbcGcBioWorkbenchBlockEntity.DATA_PROGRESS_TOTAL);
         int progress=menu.data(CbcGcBioWorkbenchBlockEntity.DATA_PROGRESS);
@@ -366,50 +392,114 @@ public class CbcGcBioWorkbenchScreen extends AbstractContainerScreen<CbcGcBioWor
         return Component.translatable("screen.cbc_gc.bio_workbench.network."+networkResult().name().toLowerCase(java.util.Locale.ROOT));
     }
 
+    private static final WorkbenchSupply[] SUPPLIES=WorkbenchSupply.values();
+    private final ItemStack[] supplyIcons={new ItemStack(CbcGcModItems.TEST_TUBE.get()),
+            new ItemStack(CbcGcModItems.BASIC_AMINO_ACID_KIT.get()),new ItemStack(CbcGcModItems.BASIC_NUCLEOTIDE_KIT.get())};
+
+    private Component supplyText(String key,Object... args) {
+        return Component.translatable("screen.cbc_gc.supply."+key,args);
+    }
+    private String quantity(WorkbenchSupply supply) {
+        if(menu.working() && supply!=WorkbenchSupply.TUBE)return "✓";
+        if(menu.required(supply)==0)return "—";
+        return supply.available(menu.getSlot(supply.slot).getItem())+"/"+menu.required(supply);
+    }
+    private Component checklist(WorkbenchSupply supply) {
+        return supplyText(supply.key).copy().append(": "+quantity(supply))
+                .withStyle(menu.working() || menu.supplied(supply)?ChatFormatting.GREEN:ChatFormatting.RED);
+    }
+    private void drawSupplies(GuiGraphics g) {
+        var area=layoutBounds.equipment();
+        var op=layoutBounds.operationSlots();
+        int width=area.width()/4-2;
+        for(int i=0;i<4;i++) {
+            var p=op.get(i);
+            int x=p.x()+8,y=p.y();
+            var supply=i==3?null:SUPPLIES[i];
+            String key=i==3?"output":supply.key;
+            int color=i==3?YELLOW:menu.required(supply)==0?MUTED:menu.working() || menu.supplied(supply)?GREEN:RED;
+            g.renderOutline(p.x()-1,y-1,18,18,color);
+            var name=supplyText(key);
+            if(font.width(name)>width)name=supplyText(key+".short");
+            if(font.width(name)<=width)g.drawString(font,name,x-font.width(name)/2,y-14,TEXT,false);
+            String count=i==3?"→":quantity(supply);
+            if(font.width(count)>width)count="×"+menu.required(supply);
+            g.drawString(font,count,x-font.width(count)/2,y+20,color,false);
+        }
+        if(area.bottom()-op.getFirst().y()>=50) {
+            var hint=supplyText(menu.working()?"paid":"hint");
+            if(font.width(hint)<=area.width()-8)
+                g.drawString(font,hint,area.x()+(area.width()-font.width(hint))/2,area.bottom()-17,MUTED,false);
+        }
+    }
+    private final java.util.Map<WorkbenchReagent,ItemStack> armIcons=new java.util.EnumMap<>(WorkbenchReagent.class);
+    private void drawSupplyIcons(GuiGraphics g) {
+        if(menu.working())return;
+        var reagents=menu.reagents();
+        for(int arm=0;arm<reagents.size();arm++) {
+            var s=menu.getSlot(CbcGcBioWorkbenchBlockEntity.REAGENT_FIRST+arm);
+            if(!s.hasItem())ghost(g,s,armIcons.computeIfAbsent(reagents.get(arm),WorkbenchReagent::displayTube));
+        }
+        for(var supply:SUPPLIES) {
+            var s=menu.getSlot(supply.slot);
+            if(!s.hasItem())ghost(g,s,supplyIcons[supply.ordinal()]);
+        }
+    }
+    private void ghost(GuiGraphics g,Slot s,ItemStack icon) {
+        g.renderFakeItem(icon,s.x,s.y);
+        g.pose().pushPose();g.pose().translate(0,0,180);
+        g.fill(s.x,s.y,s.x+16,s.y+16,0x82172029);
+        g.pose().popPose();
+    }
+    private Component armChecklist(int arm) {
+        return menu.reagents().get(arm).requirement(arm).copy()
+                .withStyle(menu.working() || menu.armReady(arm)?ChatFormatting.GREEN:ChatFormatting.RED);
+    }
+
     private void drawResponsiveInventory(GuiGraphics g) {
         var create=layoutBounds.create();var clear=layoutBounds.clear();var bar=layoutBounds.progress();
         drawButton(g,create.x(),create.y(),create.width(),create.height(),Component.translatable(
-                layoutBounds.mode()==CbcGcBioWorkbenchLayout.Mode.WIDE
+                font.width(Component.translatable("screen.cbc_gc.bio_workbench.create"))<=create.width()-6
                         ?"screen.cbc_gc.bio_workbench.create":"screen.cbc_gc.bio_workbench.nav.create"),canCreateResponsive());
         drawButton(g,clear.x(),clear.y(),clear.width(),clear.height(),Component.translatable(
-                "screen.cbc_gc.bio_workbench.clear"),menu.isVirus());
+                "screen.cbc_gc.bio_workbench.clear"),menu.isVirus() && !menu.working());
         int progress=menu.data(CbcGcBioWorkbenchBlockEntity.DATA_PROGRESS);
         int total=menu.data(CbcGcBioWorkbenchBlockEntity.DATA_PROGRESS_TOTAL);
         g.fill(bar.x(),bar.y(),bar.right(),bar.bottom(),PANEL_BORDER);
         if(total>0)g.fill(bar.x(),bar.y(),bar.x()+(int)(bar.width()*(long)Math.min(progress,total)/total),bar.bottom(),ACCENT);
-        var items=layoutBounds.inventoryItems();var equipment=layoutBounds.equipment();
-        if(layoutBounds.playerSlots().getFirst().y()-items.y()>=14)
-            drawBounded(g,Component.translatable("screen.cbc_gc.bio_workbench.inventory"),
-                    new CbcGcBioWorkbenchLayout.Rect(items.x()+4,items.y()+2,items.width()-8,12),MUTED);
-        var op=layoutBounds.operationSlots();
-        if(op.getFirst().y()-equipment.y()>=14) {
-            drawBounded(g,Component.translatable("screen.cbc_gc.bio_workbench.reagents"),
-                    new CbcGcBioWorkbenchLayout.Rect(equipment.x()+3,equipment.y()+2,equipment.width()-6,12),MUTED);
-            drawBounded(g,Component.translatable("screen.cbc_gc.bio_workbench.kit_cost",
-                    menu.data(CbcGcBioWorkbenchBlockEntity.DATA_AMINO_COST),menu.data(CbcGcBioWorkbenchBlockEntity.DATA_NUCLEOTIDE_COST)),
-                    new CbcGcBioWorkbenchLayout.Rect(equipment.x()+3,op.getFirst().y()+20,equipment.width()-6,
-                            Math.max(12,equipment.bottom()-op.getFirst().y()-36)),MUTED);
-            if(equipment.width()>=240) {
-                drawBounded(g,Component.translatable("screen.cbc_gc.bio_workbench.loss_preview"),
-                        new CbcGcBioWorkbenchLayout.Rect(equipment.x()+3,equipment.bottom()-14,op.get(4).x()-equipment.x()-8,12),MUTED);
-                drawLossPreview(g,CbcGcBioWorkbenchBlockEntity.AMINO_SLOT,op.get(4).x(),equipment.bottom()-12);
-                drawLossPreview(g,CbcGcBioWorkbenchBlockEntity.NUCLEOTIDE_SLOT,op.get(5).x(),equipment.bottom()-12);
-            }
+        var first=layoutBounds.armSlot(0);
+        var inventory=layoutBounds.playerSlots().getFirst();
+        drawBounded(g,supplyText("arms"),new CbcGcBioWorkbenchLayout.Rect(inventory.x(),first.y(),97,16),TEXT);
+        for(int i=0;i<CbcGcBioWorkbenchBlockEntity.REAGENT_COUNT;i++) {
+            var p=layoutBounds.armSlot(i);
+            g.renderOutline(p.x()-1,p.y()-1,18,18,menu.working() || menu.armReady(i)?GREEN:RED);
         }
+        g.fill(inventory.x(),inventory.y()-4,inventory.x()+160,inventory.y()-3,PANEL_BORDER);
+        drawSupplies(g);
         int result=menu.data(CbcGcBioWorkbenchBlockEntity.DATA_RESULT);
         if(result!=CbcGcBioWorkbenchBlockEntity.RESULT_NONE)g.drawString(font,font.plainSubstrByWidth(
                 Component.translatable(result==CbcGcBioWorkbenchBlockEntity.RESULT_SUCCESS
                         ?"screen.cbc_gc.bio_workbench.success":"screen.cbc_gc.bio_workbench.failure").getString(),bar.width()),
                 bar.x(),bar.bottom()+4,result==CbcGcBioWorkbenchBlockEntity.RESULT_SUCCESS?GREEN:RED,false);
-        else if(total>0 && progress<total)g.drawString(font,font.plainSubstrByWidth(Component.translatable(
-                menu.getBlockEntity()!=null && menu.getBlockEntity().getSpeed()==0
-                        ?"screen.cbc_gc.bio_workbench.no_rotation":"screen.cbc_gc.bio_workbench.progress").getString(),bar.width()),
+        else if(total>0 && progress<total)g.drawString(font,font.plainSubstrByWidth(workStatus(total-progress).getString(),bar.width()),
                 bar.x(),bar.bottom()+4,YELLOW,false);
+        else {
+            var hint=supplyText("counts");
+            if(font.width(hint)<=bar.width())g.drawString(font,hint,bar.x(),bar.bottom()+4,MUTED,false);
+        }
+    }
+
+    private Component workStatus(int remaining) {
+        int signal=menu.data(CbcGcBioWorkbenchBlockEntity.DATA_DRIVE);
+        if(signal<=0)return Component.translatable(signal<0?"goggles.cbc_gc.filter_basin.overstress"
+                :"screen.cbc_gc.bio_workbench.no_rotation");
+        return Component.literal(CbcGcLabDrive.time(remaining,signal,true)+" · ")
+                .append(Component.translatable("screen.cbc_gc.bio_workbench.progress"));
     }
 
     private List<Component> responsiveInformationLines() {
         Component[] lines={
-                Component.translatable(CbcGcPathogenType.byIndex(menu.data(CbcGcBioWorkbenchBlockEntity.DATA_TYPE)).translationKey()),
+                Component.translatable("screen.cbc_gc.bio_workbench.chance").append(": "+menu.data(CbcGcBioWorkbenchBlockEntity.DATA_CHANCE)+"%"),
                 Component.translatable("screen.cbc_gc.bio_workbench.module_count",
                         menu.data(CbcGcBioWorkbenchBlockEntity.DATA_MODULE_COUNT),
                         menu.data(CbcGcBioWorkbenchBlockEntity.DATA_THRESHOLD)),
@@ -421,18 +511,17 @@ public class CbcGcBioWorkbenchScreen extends AbstractContainerScreen<CbcGcBioWor
                             default -> "incomplete";
                         })};
         var all=new ArrayList<Component>(List.of(lines));
-        String[] keys={"incubation","replication","environment","immune","diagnostic","drug","mutation","chance"};
+        String[] keys={"incubation","replication","environment","immune","diagnostic","drug","mutation"};
         int[] values={CbcGcBioWorkbenchBlockEntity.DATA_INCUBATION,CbcGcBioWorkbenchBlockEntity.DATA_REPLICATION,
                 CbcGcBioWorkbenchBlockEntity.DATA_ENV,CbcGcBioWorkbenchBlockEntity.DATA_IMMUNE,
                 CbcGcBioWorkbenchBlockEntity.DATA_DIAG,CbcGcBioWorkbenchBlockEntity.DATA_DRUG,
-                CbcGcBioWorkbenchBlockEntity.DATA_MUTATION,CbcGcBioWorkbenchBlockEntity.DATA_CHANCE};
+                CbcGcBioWorkbenchBlockEntity.DATA_MUTATION};
         for(int i=0;i<keys.length;i++) {
             int value=menu.data(values[i]);
             String formatted=switch(i) {
                 case 0 -> value+" min";
                 case 1 -> String.format(java.util.Locale.ROOT,"%.2fx",value/100.0);
                 case 6 -> String.format(java.util.Locale.ROOT,"%.2f%% / h",value/100.0);
-                case 7 -> value+"%";
                 default -> Integer.toString(value);
             };
             all.add(Component.translatable("screen.cbc_gc.bio_workbench."+keys[i]).append(": "+formatted));
@@ -442,14 +531,13 @@ public class CbcGcBioWorkbenchScreen extends AbstractContainerScreen<CbcGcBioWor
                 menu.data(CbcGcBioWorkbenchBlockEntity.DATA_HARD_LIMIT)));
         all.add(Component.translatable("screen.cbc_gc.chassis.phase_stats",
                 menu.data(CbcGcBioWorkbenchBlockEntity.DATA_ENTRY_ENV),menu.data(CbcGcBioWorkbenchBlockEntity.DATA_INCUBATION_ENV)));
-        all.add(Component.translatable("screen.cbc_gc.bio_workbench.kit_cost",
-                menu.data(CbcGcBioWorkbenchBlockEntity.DATA_AMINO_COST),menu.data(CbcGcBioWorkbenchBlockEntity.DATA_NUCLEOTIDE_COST)));
-        for(int slot:new int[]{CbcGcBioWorkbenchBlockEntity.AMINO_SLOT,CbcGcBioWorkbenchBlockEntity.NUCLEOTIDE_SLOT}) {
-            var stack=menu.getSlot(slot).getItem();
+        for(var supply:SUPPLIES) {
+            all.add(checklist(supply));
+            var stack=menu.getSlot(supply.slot).getItem();
             if(stack.getItem() instanceof net.mcreator.cbcgc.item.CbcGcBioKitItem kit)
-                all.add(Component.translatable("screen.cbc_gc.bio_workbench.loss_preview")
-                        .append(" "+kit.quality().lossPercent()+"%"));
+                all.add(supplyText(supply.key+".risk",kit.quality().lossPercent()));
         }
+        for(int i=0;i<menu.reagents().size();i++)all.add(armChecklist(i));
         int validation=menu.data(CbcGcBioWorkbenchBlockEntity.DATA_VALIDATION);
         var errors=net.mcreator.cbcgc.bio.CbcGcChassisRules.Error.values();
         if(validation>0 && validation<errors.length)all.add(Component.translatable(
@@ -703,6 +791,7 @@ public class CbcGcBioWorkbenchScreen extends AbstractContainerScreen<CbcGcBioWor
             panels.add(layoutBounds.inventoryItems());panels.add(layoutBounds.equipment());panels.add(layoutBounds.controls());
             for(var r:panels)panel(graphics,r.x(),r.y(),r.width(),r.height());
             for(var s:menu.slots)if(s.isActive() && s.x>=0)slot(graphics,s.x-1,s.y-1);
+            drawSupplyIcons(graphics);
             return;
         }
         int x = leftPos;
@@ -976,8 +1065,7 @@ public class CbcGcBioWorkbenchScreen extends AbstractContainerScreen<CbcGcBioWor
             progressText = Component.translatable("screen.cbc_gc.bio_workbench.failure");
             progressColor = RED;
         } else if (crafting) {
-            progressText = Component.translatable(menu.getBlockEntity() != null && menu.getBlockEntity().getSpeed() == 0
-                    ? "screen.cbc_gc.bio_workbench.no_rotation" : "screen.cbc_gc.bio_workbench.progress");
+            progressText = workStatus(total-progress);
             progressColor = YELLOW;
         }
         graphics.drawString(font, progressText, barX, barY - 12, progressColor, false);
@@ -1629,9 +1717,11 @@ public class CbcGcBioWorkbenchScreen extends AbstractContainerScreen<CbcGcBioWor
                 }
                 graphics.pose().popPose();return;
             }
-            renderTooltip(graphics,mouseX,mouseY);
-            if(hoveredSlot!=null && !hoveredSlot.hasItem() && menu.getCarried().isEmpty())
-                renderResponsiveSlotHint(graphics,mouseX,mouseY);
+            if(!renderSupplyHint(graphics,mouseX,mouseY)) {
+                renderTooltip(graphics,mouseX,mouseY);
+                if(hoveredSlot!=null && !hoveredSlot.hasItem() && menu.getCarried().isEmpty())
+                    renderResponsiveSlotHint(graphics,mouseX,mouseY);
+            }
             if(responsiveWorkspaceVisible() && workspaceDragging<0 && selectedWorkspaceAnchor==null && menu.getCarried().isEmpty()) {
                 int hovered=workspaceItemAt(mouseX,mouseY);
                 if(hovered>=0)graphics.renderTooltip(font,menu.getSlot(
@@ -1643,8 +1733,32 @@ public class CbcGcBioWorkbenchScreen extends AbstractContainerScreen<CbcGcBioWor
                 graphics.renderComponentTooltip(font,List.of(settingText("title")),mouseX,mouseY);
             if(contains(layoutBounds.type(),mouseX,mouseY))graphics.renderComponentTooltip(font,List.of(
                     Component.translatable(CbcGcPathogenType.byIndex(menu.data(CbcGcBioWorkbenchBlockEntity.DATA_TYPE)).translationKey())),mouseX,mouseY);
-            if(contains(layoutBounds.create(),mouseX,mouseY))graphics.renderComponentTooltip(font,List.of(
-                    Component.translatable("screen.cbc_gc.bio_workbench.create"),networkHint()),mouseX,mouseY);
+            if(contains(layoutBounds.create(),mouseX,mouseY) || contains(layoutBounds.progress(),mouseX,mouseY)) {
+                int signal=menu.data(CbcGcBioWorkbenchBlockEntity.DATA_DRIVE);
+                int remaining=menu.data(CbcGcBioWorkbenchBlockEntity.DATA_PROGRESS_TOTAL)
+                        -menu.data(CbcGcBioWorkbenchBlockEntity.DATA_PROGRESS);
+                var lines=new java.util.ArrayList<Component>();
+                lines.add(Component.translatable("screen.cbc_gc.bio_workbench.create").append(" · ")
+                        .append(CbcGcLabDrive.time(remaining>0?remaining:CbcGcBioWorkbenchBlockEntity.CRAFT_TICKS,
+                                signal,remaining>0)));
+                if(!menu.working()) {
+                    if(menu.getSlot(CbcGcBioWorkbenchBlockEntity.OUTPUT_SLOT).hasItem())
+                        lines.add(Component.translatable("message.cbc_gc.bio_workbench.output_full").withStyle(ChatFormatting.RED));
+                    for(int i=0;i<4;i++)if(!menu.getSlot(i).hasItem())
+                        lines.add(Component.translatable("screen.cbc_gc.bio_workbench.chassis."+
+                                new String[]{"genome","capsid","envelope","surface"}[i]).withStyle(ChatFormatting.RED));
+                    int error=menu.data(CbcGcBioWorkbenchBlockEntity.DATA_VALIDATION);
+                    var errors=net.mcreator.cbcgc.bio.CbcGcChassisRules.Error.values();
+                    if(error>0 && error<errors.length)lines.add(Component.translatable(
+                            "message.cbc_gc.chassis."+errors[error].name().toLowerCase(java.util.Locale.ROOT)).withStyle(ChatFormatting.RED));
+                    lines.add(networkHint());
+                    for(var supply:SUPPLIES)lines.add(checklist(supply));
+                    for(int i=0;i<menu.reagents().size();i++)lines.add(armChecklist(i));
+                    lines.add(supplyText("hint"));
+                } else lines.add(supplyText("paid"));
+                lines.addAll(CbcGcLabDrive.WORKBENCH.details(signal));
+                graphics.renderComponentTooltip(font,lines,mouseX,mouseY);
+            }
             if(contains(layoutBounds.clear(),mouseX,mouseY))graphics.renderComponentTooltip(font,List.of(
                     Component.translatable("screen.cbc_gc.bio_workbench.clear")),mouseX,mouseY);
             if(contains(layoutBounds.preview(),mouseX,mouseY))graphics.renderComponentTooltip(font,List.of(
@@ -1726,20 +1840,45 @@ public class CbcGcBioWorkbenchScreen extends AbstractContainerScreen<CbcGcBioWor
         g.pose().popPose();
     }
 
+    private boolean renderSupplyHint(GuiGraphics g,int mx,int my) {
+        if(hoveredSlot!=null && hoveredSlot.index>=CbcGcBioWorkbenchBlockEntity.REAGENT_FIRST
+                && hoveredSlot.index<CbcGcBioWorkbenchBlockEntity.PATHOGEN_TUBE_SLOT && menu.getCarried().isEmpty()) {
+            var lines=new ArrayList<Component>();
+            if(hoveredSlot.hasItem())lines.addAll(getTooltipFromContainerItem(hoveredSlot.getItem()));
+            int arm=hoveredSlot.index-CbcGcBioWorkbenchBlockEntity.REAGENT_FIRST;
+            lines.add(armChecklist(arm));
+            lines.add(supplyText(menu.working()?"paid":"arm.help"));
+            g.renderComponentTooltip(font,lines,mx,my);
+            return true;
+        }
+        if(!layoutBounds.equipment().contains(mx,my) || !menu.getCarried().isEmpty())return false;
+        for(var supply:SUPPLIES) {
+            var slot=menu.getSlot(supply.slot);
+            if(Math.abs(mx-slot.x-8)>layoutBounds.equipment().width()/8 || my<slot.y-15 || my>slot.y+30)continue;
+            var lines=new ArrayList<Component>();
+            if(slot.hasItem()) {
+                if(supply==WorkbenchSupply.TUBE)lines.addAll(getTooltipFromContainerItem(slot.getItem()));
+                else lines.add(slot.getItem().getHoverName());
+            }
+            lines.add(checklist(supply));
+            lines.add(supplyText(supply.key+".help",menu.data(CbcGcBioWorkbenchBlockEntity.DATA_MODULE_COUNT),
+                    menu.data(CbcGcBioWorkbenchBlockEntity.DATA_NUCLEOTIDE_UNIT)));
+            if(slot.getItem().getItem() instanceof net.mcreator.cbcgc.item.CbcGcBioKitItem kit)
+                lines.add(supplyText(supply.key+".risk",kit.quality().lossPercent()));
+            if(supply!=WorkbenchSupply.TUBE)lines.add(supplyText(menu.working()?"paid":"charge"));
+            g.renderComponentTooltip(font,lines,mx,my);
+            return true;
+        }
+        return false;
+    }
+
     private void renderResponsiveSlotHint(GuiGraphics g,int mx,int my) {
         int index=hoveredSlot.index;
         if(index>=INV_FIRST_SLOT)return;
         Component label;
         if(index<4)label=Component.translatable("screen.cbc_gc.bio_workbench.chassis."+
                 new String[]{"genome","capsid","envelope","surface"}[index]);
-        else if(index==CbcGcBioWorkbenchBlockEntity.OUTPUT_SLOT)
-            label=Component.translatable("screen.cbc_gc.bio_workbench.output");
-        else if(index==CbcGcBioWorkbenchBlockEntity.AMINO_SLOT)
-            label=Component.translatable("screen.cbc_gc.bio_workbench.amino_short");
-        else if(index==CbcGcBioWorkbenchBlockEntity.NUCLEOTIDE_SLOT)
-            label=Component.translatable("screen.cbc_gc.bio_workbench.nucleotide_short");
-        else label=Component.translatable(index==CbcGcBioWorkbenchBlockEntity.REAGENT_FIRST+3
-                ?"screen.cbc_gc.bio_workbench.pathogen_tube":"screen.cbc_gc.bio_workbench.reagents");
+        else label=Component.translatable("tooltip.cbc_gc.chassis_slot.output");
         g.renderComponentTooltip(font,List.of(label),mx,my);
     }
 

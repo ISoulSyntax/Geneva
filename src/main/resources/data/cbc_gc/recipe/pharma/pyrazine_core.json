@@ -1,0 +1,21 @@
+{
+  "type": "cbc_gc:pharma_processing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:heterocyclic_fraction"
+    },
+    {
+      "item": "cbc_gc:aromatic_fraction"
+    },
+    {
+      "item": "cbc_gc:silicon_crystal"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:pyrazine_core",
+      "count": 2
+    }
+  ],
+  "processing_time": 320
+}

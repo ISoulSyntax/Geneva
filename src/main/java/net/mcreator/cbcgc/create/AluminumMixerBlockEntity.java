@@ -74,34 +74,6 @@ public class AluminumMixerBlockEntity extends MechanicalMixerBlockEntity {
      */
     public static final float SLOWDOWN_FACTOR = 6f;
 
-    /**
-     * Потребление стресса: {@code SU/t = 40 * RPM}.
-     *
-     * <p>Считается это в Create ровно так, как и задумано: {@code KineticNetwork} держит для
-     * каждой кинетической сущности {@code calculateStressApplied()} и выдаёт итог как
-     * {@code calculateStressApplied() * |getTheoreticalSpeed()|}, то есть
-     * «базовый расход на 1 RPM, умноженный на RPM». Значит требуемой формуле
-     * «40, умноженное на RPM» соответствует ровно одно число - базовый расход 40.
-     *
-     * <p>Для сравнения: у ванильного {@code create:mechanical_mixer} в {@code AllBlocks} стоит
-     * {@code CStress.setImpact(4.0)}, то есть 4 SU на RPM. Здесь в десять раз дороже.
-     *
-     * <p>Значение берётся из {@code getTheoreticalSpeed()}, а не из {@link #getSpeed()}, поэтому
-     * {@link #SLOWDOWN_FACTOR} на расход стресса не влияет: замедленный вал всё так же тянет
-     * сеть на полной скорости и платит за неё полные 40 SU на RPM.
-     *
-     * <p>Почему переопределением, а не регистрацией в {@code BlockStressValues.IMPACTS}:
-     * штатный для чужих мод способ - {@code CStress.setImpact(...)}, но он лежит в
-     * {@code com.simibubi.create.infrastructure.config} и для не-Create блоков выбрасывает
-     * {@code IllegalStateException} (проверка {@code assertFromCreate}). Прямая запись в
-     * {@code IMPACTS} сработала бы так же, но {@code calculateStressApplied()} - ровно та точка,
-     * из которой Create берёт и расход в сети, и подсказку в гогглях, так что одного
-     * переопределения достаточно. Поле {@code lastStressApplied} заполняется вручную, чтобы
-     * в точности повторить базовую реализацию: оно уезжает в contraption-NBT как
-     * {@code AddedStress}.
-     */
-    public static final float STRESS_IMPACT_PER_RPM = 40f;
-
     public AluminumMixerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
     }
@@ -135,14 +107,10 @@ public class AluminumMixerBlockEntity extends MechanicalMixerBlockEntity {
         return super.getSpeed() / SLOWDOWN_FACTOR;
     }
 
-    /**
-     * Базовый расход стресса на 1 RPM - то есть тот множитель, который Create умножает на
-     * скорость сети. Подробности в {@link #STRESS_IMPACT_PER_RPM}.
-     */
+    /** Расход обычного смесителя, включая настройки Create на сервере. */
     @Override
-    public float calculateStressApplied() {
-        lastStressApplied = STRESS_IMPACT_PER_RPM;
-        return lastStressApplied;
+    protected net.minecraft.world.level.block.Block getStressConfigKey() {
+        return com.simibubi.create.AllBlocks.MECHANICAL_MIXER.get();
     }
 
     /**

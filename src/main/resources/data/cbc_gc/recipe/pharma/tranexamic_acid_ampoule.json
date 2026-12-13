@@ -1,0 +1,19 @@
+{
+  "type": "create:filling",
+  "ingredients": [
+    {
+      "item": "cbc_gc:sterile_ampoule"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "cbc_gc:tranexamic_acid_solution",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:tranexamic_acid_ampoule",
+      "count": 1
+    }
+  ]
+}

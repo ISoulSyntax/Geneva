@@ -1,6 +1,8 @@
 package net.mcreator.cbcgc.init;
 
 import net.mcreator.cbcgc.CbcGcMod;
+import net.mcreator.cbcgc.bio.CbcGcInjection;
+import net.mcreator.cbcgc.bio.CbcGcImmuneDose;
 import net.mcreator.cbcgc.gasmask.CbcGcInstalledFilter;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
@@ -19,6 +21,16 @@ public final class CbcGcModDataComponents {
 
     public static final DeferredRegister<DataComponentType<?>> REGISTRY =
         DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, CbcGcMod.MODID);
+    public static final DeferredHolder<DataComponentType<?>,DataComponentType<Integer>> TABLETS_LEFT =
+        REGISTRY.register("tablets_left",()->DataComponentType.<Integer>builder()
+            .persistent(Codec.intRange(1,net.mcreator.cbcgc.item.CbcGcTreatmentItem.CAPACITY))
+            .networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    public static final DeferredHolder<DataComponentType<?>,DataComponentType<CbcGcInjection>> INJECTION =
+        REGISTRY.register("injection",()->DataComponentType.<CbcGcInjection>builder()
+            .persistent(CbcGcInjection.CODEC).networkSynchronized(ByteBufCodecs.fromCodec(CbcGcInjection.CODEC)).build());
+    public static final DeferredHolder<DataComponentType<?>,DataComponentType<CbcGcImmuneDose>> IMMUNE_DOSE =
+        REGISTRY.register("immune_dose",()->DataComponentType.<CbcGcImmuneDose>builder()
+            .persistent(CbcGcImmuneDose.CODEC).networkSynchronized(ByteBufCodecs.fromCodec(CbcGcImmuneDose.CODEC)).build());
     public static final DeferredHolder<DataComponentType<?>,DataComponentType<java.util.List<net.mcreator.cbcgc.bio.CbcGcBioTrace>>> BIO_TRACES=traces("bio_traces");
     public static final DeferredHolder<DataComponentType<?>,DataComponentType<java.util.List<net.mcreator.cbcgc.bio.CbcGcBioTrace>>> SYRINGE_CONTENTS=traces("syringe_contents");
     public static final DeferredHolder<DataComponentType<?>,DataComponentType<java.util.List<net.mcreator.cbcgc.bio.CbcGcBioTrace>>> DIRTY_NEEDLE=traces("dirty_needle");

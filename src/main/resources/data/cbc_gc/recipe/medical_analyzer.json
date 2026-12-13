@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["AGA", "ECE", "APA"],
+  "key": {
+    "A": {"item": "cbc_gc:aluminum_plate"},
+    "G": {"item": "minecraft:glass"},
+    "E": {"item": "create:electron_tube"},
+    "C": {"item": "cbc_gc:aluminum_casing"},
+    "P": {"item": "minecraft:paper"}
+  },
+  "result": {"id": "cbc_gc:medical_analyzer", "count": 1}
+}

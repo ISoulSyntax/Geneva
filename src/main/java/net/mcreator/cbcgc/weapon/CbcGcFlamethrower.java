@@ -22,8 +22,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class CbcGcFlamethrower {
     public static final double RANGE=16;
     public static BlockHitResult trace(Player player,float pressure) {
-        Vec3 start=player.getEyePosition();
-        return player.level().clip(new ClipContext(start,start.add(player.getLookAngle().scale(2+(RANGE-2)*pressure)),
+        var pose=CbcGcFlameFlow.worldPose(player.level(),0,player.getEyePosition(),player.getLookAngle(),2+(RANGE-2)*pressure);
+        return player.level().clip(new ClipContext(pose.eye(),pose.eye().add(pose.direction().scale(pose.length())),
                 ClipContext.Block.COLLIDER,ClipContext.Fluid.ANY,player));
     }
     public static boolean inside(Vec3 point,Vec3 start,Vec3 end) {
@@ -36,7 +36,7 @@ public final class CbcGcFlamethrower {
     }
     public static void fire(Player player,ItemStack stack,float pressure) {
         if(!(player.level() instanceof ServerLevel level)) return;
-        Vec3 start=player.getEyePosition();
+        Vec3 start=net.mcreator.cbcgc.bio.CbcGcBioSpace.world(level,player.getEyePosition());
         var path=CbcGcFlameServerFlow.path(player,pressure);
         // Never leave clients displaying the previous path when a mixed-frame history is rejected.
         if(path!=null && !path.bounded(start))path=null;
@@ -70,7 +70,7 @@ public final class CbcGcFlamethrower {
     /** Shared authoritative impact/damage rules for handheld and mounted weapons. No visual packets here. */
     public static void firePath(Player player,ItemStack stack,float pressure,CbcGcFlameServerFlow.Path path) {
         if(!(player.level() instanceof ServerLevel level)) return;
-        if(path==null || !path.bounded(player.getEyePosition()))return;
+        if(path==null || !path.bounded(net.mcreator.cbcgc.bio.CbcGcBioSpace.world(level,player.getEyePosition())))return;
         var ignited=new java.util.HashSet<BlockPos>();
         for(var hit:path.hits()) if(hit.getType()==HitResult.Type.BLOCK && ignited.add(hit.getBlockPos())) {
             CbcGcFlameCharring.contact(player,stack,hit);

@@ -43,12 +43,13 @@ public final class CbcGcProgressionModuleGameTests {
         var menu = new CbcGcBioWorkbenchMenu(1, player.getInventory(), be); player.containerMenu = menu;
         var body = chassis(); for (int i=0;i<4;i++) be.setItem(i,body[i]);
         be.setItem(8,new ItemStack(CbcGcModItems.TEST_TUBE.get()));
+        CbcGcBioTubeGameTests.supplyArms(be);
         be.setItem(9,new ItemStack(CbcGcModItems.BASIC_AMINO_ACID_KIT.get(),16));
         be.setItem(10,new ItemStack(CbcGcModItems.BASIC_NUCLEOTIDE_KIT.get(),16));
         return new Fixture(be,player,menu);
     }
     private static void complete(GameTestHelper h, CbcGcBioWorkbenchBlockEntity be) {
-        be.setSpeed(32);
+        be.setSpeed(256);
         for(int i=0;i<CbcGcBioWorkbenchBlockEntity.CRAFT_TICKS;i++)
             CbcGcBioWorkbenchBlockEntity.serverTick(h.getLevel(),be.getBlockPos(),be.getBlockState(),be);
     }
@@ -79,7 +80,7 @@ public final class CbcGcProgressionModuleGameTests {
     public static void allNewModulesAreObtainableFromBloodAndKeepTheirSource(GameTestHelper h) {
         var random=net.minecraft.util.RandomSource.create(300);
         var seen=new HashSet<String>();
-        for(String source:List.of("sheep","drowned","witch","husk","spider","bat","enderman","silverfish")) {
+        for(String source:List.of("stray","drowned","witch","husk","spider","cave_spider","enderman","silverfish")) {
             var donor=ResourceLocation.withDefaultNamespace(source);
             for(int i=0;i<2000;i++) {
                 var data=CbcGcBloodModulePools.roll(donor,CbcGcBioQuality.BASIC,random);
@@ -204,20 +205,20 @@ public final class CbcGcProgressionModuleGameTests {
     }
 
     @GameTest(template="empty",timeoutTicks=40)
-    public static void livestockRouteIsObtainableFromAllThreeAnimalsAndRespectsChassisRules(GameTestHelper h) {
+    public static void livestockRouteComesFromHostilesAndRespectsChassisRules(GameTestHelper h) {
         int index=CbcGcPathogenModules.indexOf("livestock_transmission");
         h.assertValueEqual(index,47,"last active route follows merged catalogue");
         h.assertTrue(CbcGcPathogenModules.MVP.get(index).category()==CbcGcPathogenModules.Category.TRANSMISSION,"real route category, not a symptom");
         for(int level=1;level<=5;level++) h.assertTrue(CbcGcModuleItem.data(module("livestock_transmission",level))!=null,"five physical route levels valid");
         var random=net.minecraft.util.RandomSource.create(951);
-        for(String source:List.of("chicken","sheep","cow")) {
+        for(String source:List.of("zombie","husk","drowned")) {
             int found=0;
             for(int i=0;i<2000;i++) {
                 var result=CbcGcBloodModulePools.roll(ResourceLocation.withDefaultNamespace(source),CbcGcBioQuality.BASIC,random);
-                h.assertTrue(result!=null,"livestock blood remains supported");
+                h.assertTrue(result!=null,"hostile donor supported");
                 if(result.moduleId().equals("livestock_transmission")) {
                     found++;
-                    h.assertTrue(result.sourceMob().equals(ResourceLocation.withDefaultNamespace(source)),"route preserves actual animal origin");
+                    h.assertTrue(result.sourceMob().equals(ResourceLocation.withDefaultNamespace(source)),"route preserves actual hostile donor");
                 }
             }
             h.assertTrue(found>0,"route obtainable from "+source);

@@ -1,0 +1,14 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:ceramic_paste"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:unfired_lab_vessel",
+      "count": 1
+    }
+  ]
+}

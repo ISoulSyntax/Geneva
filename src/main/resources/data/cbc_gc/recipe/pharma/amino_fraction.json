@@ -1,0 +1,23 @@
+{
+  "type": "cbc_gc:aluminum_mixing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:basic_amino_acid_kit"
+    },
+    {
+      "item": "cbc_gc:organic_concentrate"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "cbc_gc:distilled_water",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:amino_fraction",
+      "count": 2
+    }
+  ],
+  "processing_time": 280
+}

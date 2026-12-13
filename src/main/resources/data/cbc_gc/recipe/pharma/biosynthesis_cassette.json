@@ -1,0 +1,23 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "create:electron_tube"
+    },
+    {
+      "item": "cbc_gc:porous_ceramic_insert"
+    },
+    {
+      "item": "cbc_gc:aluminum_plate"
+    },
+    {
+      "item": "cbc_gc:laboratory_filter"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:biosynthesis_cassette",
+      "count": 2
+    }
+  ]
+}

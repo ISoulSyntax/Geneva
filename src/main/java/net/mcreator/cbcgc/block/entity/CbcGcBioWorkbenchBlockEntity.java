@@ -1,5 +1,7 @@
 package net.mcreator.cbcgc.block.entity;
 
+import net.mcreator.cbcgc.create.CbcGcLabDrive;
+
 import net.mcreator.cbcgc.bio.CbcGcPathogenModules;
 import net.mcreator.cbcgc.bio.CbcGcPathogenStats;
 import net.mcreator.cbcgc.bio.CbcGcPathogenType;
@@ -10,13 +12,13 @@ import net.mcreator.cbcgc.init.CbcGcModSounds;
 import net.mcreator.cbcgc.item.CbcGcChassisItem;
 import net.mcreator.cbcgc.item.CbcGcModuleItem;
 import net.mcreator.cbcgc.item.CbcGcBioKitItem;
+import net.mcreator.cbcgc.menu.WorkbenchSupply;
+import net.mcreator.cbcgc.menu.WorkbenchReagent;
 import net.mcreator.cbcgc.menu.CbcGcBioWorkbenchMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
@@ -31,7 +33,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
@@ -44,6 +45,7 @@ public class CbcGcBioWorkbenchBlockEntity extends com.simibubi.create.content.ki
 
     public static final int CHASSIS_SLOTS = 4;
     public static final int OUTPUT_SLOT = 4;
+    // Keep the original three physical holders and receiver indices across saves.
     public static final int REAGENT_FIRST = 5;
     public static final int REAGENT_COUNT = 3;
     public static final int PATHOGEN_TUBE_SLOT = 8;
@@ -78,7 +80,9 @@ public class CbcGcBioWorkbenchBlockEntity extends com.simibubi.create.content.ki
     public static final int DATA_HARD_LIMIT = DATA_PROGRESS + 8;
     public static final int DATA_ENTRY_ENV = DATA_PROGRESS + 9;
     public static final int DATA_INCUBATION_ENV = DATA_PROGRESS + 10;
-    public static final int DATA_SIZE = DATA_PROGRESS + 11;
+    public static final int DATA_DRIVE = DATA_PROGRESS + 11;
+    public static final int DATA_NUCLEOTIDE_UNIT = DATA_PROGRESS + 12;
+    public static final int DATA_SIZE = DATA_PROGRESS + 13;
 
     public static final int STATUS_EMPTY = 0;
     public static final int STATUS_INCOMPLETE = 1;
@@ -89,13 +93,14 @@ public class CbcGcBioWorkbenchBlockEntity extends com.simibubi.create.content.ki
     public static final int RESULT_SUCCESS = 1;
     public static final int RESULT_FAIL = 2;
 
-    /** Как у печки: 200 тиков = 10 секунд. */
+    /** 10 секунд при 256 об/мин. */
     public static final int CRAFT_TICKS = 200;
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(CONTAINER_SIZE, ItemStack.EMPTY);
     private final int[] modules = new int[CbcGcPathogenModules.MVP.size()];
     private final SimpleContainerData data = new SimpleContainerData(DATA_SIZE);
     private int craftProgress;
+    private double fraction;
     private int craftTotal;
     private int craftResult;
     private boolean crafting;
@@ -108,6 +113,9 @@ public class CbcGcBioWorkbenchBlockEntity extends com.simibubi.create.content.ki
     private int upgradeIndex = -1;
     private boolean recoveryParticipatesInCraft, recoveryLostOnFailure;
     private CbcGcPathogenType pathogenType = CbcGcPathogenType.VIRUS;
+    private CbcGcPathogenType paidArmType;
+
+    public CbcGcPathogenType paidArmType() {return paidArmType;}
 
     public CbcGcBioWorkbenchBlockEntity(BlockPos pos, BlockState state) {
         super(CbcGcBlockEntities.BIO_WORKBENCH.get(), pos, state);
@@ -143,13 +151,29 @@ public class CbcGcBioWorkbenchBlockEntity extends com.simibubi.create.content.ki
 
     /** Доля выполненного синтеза, 0..1. Нужна рендереру для хода манипулятора. */
     public float getCraftProgressFraction() {
-        return craftTotal <= 0 ? 0.0F : Math.min(1.0F, craftProgress / (float) craftTotal);
+        return getAnimationProgress(0);
     }
 
     /** Интерполяция только между реальными рабочими тиками: при остановке поза замирает. */
     public float getAnimationProgress(float partialTick) {
-        return craftTotal <= 0 ? 0 : Math.min(1, (craftProgress
-                + (crafting && getSpeed() != 0 ? partialTick : 0)) / craftTotal);
+        return craftTotal <= 0 ? 0 : (float)Math.min(1, (craftProgress + fraction
+                + (crafting ? partialTick*workRate() : 0)) / craftTotal);
+    }
+
+    @Override public float calculateStressApplied() {
+        return lastStressApplied=CbcGcLabDrive.WORKBENCH.impact;
+    }
+
+    private double workRate() {
+        return isOverStressed()?0:CbcGcLabDrive.rate(getSpeed());
+    }
+
+    private void advance(double rate) {
+        fraction+=rate;
+        if(fraction>=1) {
+            craftProgress++;
+            fraction=craftProgress>=craftTotal?0:fraction-1;
+        }
     }
 
     @Override
@@ -160,7 +184,7 @@ public class CbcGcBioWorkbenchBlockEntity extends com.simibubi.create.content.ki
             shaftAngle = (shaftAngle + getSpeed() * .3F) % 360;
             // Между серверными пакетами идёт тот же рабочий тик, иначе partialTick
             // сбрасывал бы руку назад каждый кадр нового тика. Пакет корректирует позу.
-            if (crafting && getSpeed() != 0 && craftProgress < craftTotal) craftProgress++;
+            if (crafting && craftProgress < craftTotal) advance(workRate());
         }
         if (level != null && !level.isClientSide) {
             serverTick(level, worldPosition, getBlockState(), this);
@@ -239,7 +263,8 @@ public class CbcGcBioWorkbenchBlockEntity extends com.simibubi.create.content.ki
     }
 
     private void returnLegacyRecovery(Player player) {
-        if (crafting || player.level().isClientSide || items.get(LEGACY_RECOVERY_SLOT).isEmpty()) return;
+        if (crafting || player.level().isClientSide) return;
+        if(items.get(LEGACY_RECOVERY_SLOT).isEmpty())return;
         var recovered = items.get(LEGACY_RECOVERY_SLOT);
         items.set(LEGACY_RECOVERY_SLOT, ItemStack.EMPTY);
         player.getInventory().placeItemBackInInventory(recovered);
@@ -292,6 +317,7 @@ public class CbcGcBioWorkbenchBlockEntity extends com.simibubi.create.content.ki
         data.set(DATA_TYPE, pathogenType.index());
         data.set(DATA_AMINO_COST, net.mcreator.cbcgc.config.CbcGcBioConfig.assemblyAminoCost());
         data.set(DATA_NUCLEOTIDE_COST, net.mcreator.cbcgc.config.CbcGcBioConfig.assemblyNucleotideCost(stats.moduleCount()));
+        data.set(DATA_NUCLEOTIDE_UNIT, net.mcreator.cbcgc.config.CbcGcBioConfig.assemblyNucleotideCost(1));
         data.set(DATA_STATUS, status());
     }
 
@@ -338,12 +364,6 @@ public class CbcGcBioWorkbenchBlockEntity extends com.simibubi.create.content.ki
             player.displayClientMessage(Component.translatable("message.cbc_gc.bio_workbench.output_full"), true);
             return;
         }
-        ItemStack tube = items.get(PATHOGEN_TUBE_SLOT);
-        if (!tube.is(CbcGcModItems.TEST_TUBE.get())
-                || net.mcreator.cbcgc.bio.CbcGcTubePathogens.filled(tube)) {
-            player.displayClientMessage(Component.translatable("message.cbc_gc.bio_workbench.empty_tube"), true);
-            return;
-        }
         if (status() != STATUS_READY && status() != STATUS_OVERFLOW) {
             craftResult = RESULT_FAIL;
             refreshData();
@@ -351,18 +371,23 @@ public class CbcGcBioWorkbenchBlockEntity extends com.simibubi.create.content.ki
             player.displayClientMessage(Component.translatable("message.cbc_gc.bio_workbench.invalid"), true);
             return;
         }
+        for(var supply:WorkbenchSupply.values()) {
+            var stack=items.get(supply.slot);
+            if(!supply.satisfied(stack,data)) {
+                player.displayClientMessage(Component.translatable("screen.cbc_gc.supply."+supply.key)
+                        .append(": "+supply.available(stack)+"/"+supply.required(data)),true);
+                return;
+            }
+        }
+        var reagents=WorkbenchReagent.forType(pathogenType);
+        for(int i=0;i<REAGENT_COUNT;i++) {
+            if(!reagents.get(i).accepts(items.get(REAGENT_FIRST+i))) {
+                player.displayClientMessage(reagents.get(i).requirement(i),true);
+                return;
+            }
+        }
         var amino = CbcGcBioKitItem.kit(items.get(AMINO_SLOT), CbcGcBioKitItem.Kind.AMINO);
         var nucleotide = CbcGcBioKitItem.kit(items.get(NUCLEOTIDE_SLOT), CbcGcBioKitItem.Kind.NUCLEOTIDE);
-        // Initial unit costs, not final progression balance: one kit per corresponding installed item.
-        int aminoCost = data.get(DATA_AMINO_COST), nucleotideCost = data.get(DATA_NUCLEOTIDE_COST);
-        if (amino == null || nucleotide == null || items.get(AMINO_SLOT).getCount() < aminoCost
-                || items.get(NUCLEOTIDE_SLOT).getCount() < nucleotideCost) {
-            craftResult = RESULT_FAIL;
-            refreshData();
-            setChanged();
-            player.displayClientMessage(Component.translatable("message.cbc_gc.bio_workbench.resources"), true);
-            return;
-        }
 
         plannedConfig = buildConfigString();
         upgradeIndex = -1;
@@ -375,17 +400,20 @@ public class CbcGcBioWorkbenchBlockEntity extends com.simibubi.create.content.ki
                 if (modules[i] > 0 && nucleotide.quality().loses(level.random)) plannedLossMask |= 1L << (CHASSIS_SLOTS+i);
             }
         }
-        items.get(AMINO_SLOT).shrink(aminoCost);
-        items.get(NUCLEOTIDE_SLOT).shrink(nucleotideCost);
+        items.get(AMINO_SLOT).shrink(WorkbenchSupply.AMINO.required(data));
+        items.get(NUCLEOTIDE_SLOT).shrink(WorkbenchSupply.NUCLEOTIDE.required(data));
+        paidArmType=pathogenType;
+        for(int i=0;i<REAGENT_COUNT;i++)
+            net.mcreator.cbcgc.item.CbcGcTestTubeItem.handler(items.get(REAGENT_FIRST+i))
+                    .drain(WorkbenchReagent.AMOUNT,net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
 
         crafting = true;
+        fraction = 0;
         craftProgress = 0;
         craftTotal = CRAFT_TICKS;
         craftResult = RESULT_NONE;
         craftPlayer = player.getUUID();
-        refreshData();
         setChanged();
-        syncBlock();
         player.displayClientMessage(Component.translatable("message.cbc_gc.bio_workbench.started"), true);
     }
 
@@ -406,6 +434,7 @@ public class CbcGcBioWorkbenchBlockEntity extends com.simibubi.create.content.ki
         plannedStrain = UUID.randomUUID().toString();
         items.get(NUCLEOTIDE_SLOT).shrink(cost);
         craftPlayer = player.getUUID();
+        fraction = 0;
         craftProgress = 0; craftTotal = CRAFT_TICKS; craftResult = RESULT_NONE; crafting = true;
         setChanged();
     }
@@ -413,36 +442,22 @@ public class CbcGcBioWorkbenchBlockEntity extends com.simibubi.create.content.ki
     public static void serverTick(net.minecraft.world.level.Level level, BlockPos pos,
                                   BlockState state, CbcGcBioWorkbenchBlockEntity workbench) {
         workbench.tickWorkspace();
-        if (!workbench.crafting || workbench.getSpeed() == 0) {
-            return;
-        }
-        workbench.craftProgress++;
+        workbench.data.set(DATA_DRIVE,CbcGcLabDrive.signal(workbench.getSpeed(),workbench.isOverStressed()));
+        double rate=workbench.workRate();
+        if (!workbench.crafting || rate==0) return;
+        workbench.advance(rate);
         if (workbench.craftProgress >= workbench.craftTotal) {
             workbench.finishCraft();
         } else {
-            workbench.refreshData();
-            workbench.syncOpenMenus();
-            if (workbench.craftProgress % 2 == 0) {
-                workbench.setChanged();
-                workbench.syncBlock();
-            }
+            workbench.progressChanged();
         }
     }
 
-    /**
-     * Принудительная синхронизация data slots с открытым меню. Автоматический
-     * broadcast иногда не успевает за тикером и клиент видит старые значения.
-     */
-    private void syncOpenMenus() {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        for (ServerPlayer player : serverLevel.players()) {
-            if (player.containerMenu instanceof CbcGcBioWorkbenchMenu menu
-                    && menu.getBlockEntity() == this) {
-                menu.broadcastChanges();
-            }
-        }
+    private void progressChanged() {
+        // Menus broadcast their data slots every tick. Only correct the external animation once a second.
+        data.set(DATA_PROGRESS,craftProgress);
+        super.setChanged();
+        if(level!=null && level.getGameTime()%20==0)syncBlock();
     }
 
     private void finishCraft() {
@@ -491,6 +506,7 @@ public class CbcGcBioWorkbenchBlockEntity extends com.simibubi.create.content.ki
             }
             craftResult = RESULT_SUCCESS;
         } else {
+            paidArmType=null;
             craftResult = RESULT_FAIL;
             if (player != null) {
                 player.displayClientMessage(
@@ -507,9 +523,7 @@ public class CbcGcBioWorkbenchBlockEntity extends com.simibubi.create.content.ki
         recoveryParticipatesInCraft = recoveryLostOnFailure = false;
         plannedConfig = ""; plannedStrain = ""; plannedLossMask = 0; plannedSuccess = false;
         craftPlayer = null;
-        refreshData();
         setChanged();
-        syncBlock();
         if (level != null) {
             level.playSound(null,worldPosition,CbcGcModSounds.BIO_WORKBENCH_COMPLETE.get(),
                     SoundSource.BLOCKS,.9F,1);
@@ -550,34 +564,19 @@ public class CbcGcBioWorkbenchBlockEntity extends com.simibubi.create.content.ki
             return;
         }
         craftResult = RESULT_NONE;
+        paidArmType=null;
+        fraction = 0;
         craftProgress = 0;
         craftTotal = 0;
-        refreshData();
         setChanged();
-        syncBlock();
     }
 
-    /**
-     * Рассылает данные block entity ближайшим игрокам. Это не замена
-     * {@link #syncOpenMenus()}: меню живёт своей синхронизацией, а block update нужен
-     * рендереру, чтобы руки ускорялись даже при закрытом экране.
-     */
+    /** Обновление внешнего рендера даже при закрытом экране. */
     private void syncBlock() {
         if (level == null || level.isClientSide) {
             return;
         }
-        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
-    }
-
-    @Nullable
-    @Override
-    public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
-    }
-
-    @Override
-    public CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
-        return saveWithoutMetadata(registries);
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
 
     @Override
@@ -624,6 +623,17 @@ public class CbcGcBioWorkbenchBlockEntity extends com.simibubi.create.content.ki
             refreshData();
         }
         return result;
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot,ItemStack stack) {
+        if(crafting)return false;
+        if(slot>=REAGENT_FIRST && slot<PATHOGEN_TUBE_SLOT)
+            return WorkbenchReagent.forType(pathogenType).get(slot-REAGENT_FIRST).accepts(stack);
+        if(slot>=0 && slot<CHASSIS_SLOTS)return stack.getItem() instanceof CbcGcChassisItem chassis
+                && chassis.getSlotType().ordinal()==slot;
+        for(var supply:WorkbenchSupply.values())if(slot==supply.slot)return supply.accepts(stack);
+        return false;
     }
 
     @Override
@@ -697,11 +707,28 @@ public class CbcGcBioWorkbenchBlockEntity extends com.simibubi.create.content.ki
     @Override
     protected void write(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
-        ContainerHelper.saveAllItems(tag, items, registries);
-        if(!clientPacket) {
-            tag.putIntArray("WorkspacePositions",workspace.positions());
-            tag.putString("WorkspaceLinks",workspace.graph.saveState());
+        tag.putDouble("LabFraction",fraction);
+        if(paidArmType!=null)tag.putString("PaidArmType",paidArmType.name());
+        if(clientPacket) {
+            var visible=NonNullList.withSize(PATHOGEN_TUBE_SLOT+1,ItemStack.EMPTY);
+            for(int i=OUTPUT_SLOT;i<=PATHOGEN_TUBE_SLOT;i++) {
+                var tube=items.get(i);
+                if(!tube.is(CbcGcModItems.TEST_TUBE))continue;
+                var glass=new ItemStack(CbcGcModItems.TEST_TUBE.get());
+                var fluid=tube.get(CbcGcModDataComponents.TUBE_FLUID.get());
+                if(fluid!=null)glass.set(CbcGcModDataComponents.TUBE_FLUID.get(),fluid);
+                visible.set(i,glass);
+            }
+            ContainerHelper.saveAllItems(tag,visible,registries);
+            tag.putInt("PhysicalBioVersion",2);
+            tag.putBoolean("Crafting",crafting);
+            tag.putInt("CraftProgress",craftProgress);
+            tag.putInt("CraftTotal",craftTotal);
+            return;
         }
+        ContainerHelper.saveAllItems(tag, items, registries);
+        tag.putIntArray("WorkspacePositions",workspace.positions());
+        tag.putString("WorkspaceLinks",workspace.graph.saveState());
         tag.putInt("PhysicalBioVersion", 2);
         tag.putBoolean("RecoveryParticipatesInCraft", recoveryParticipatesInCraft);
         tag.putBoolean("RecoveryLostOnFailure", recoveryLostOnFailure);
@@ -734,6 +761,17 @@ public class CbcGcBioWorkbenchBlockEntity extends com.simibubi.create.content.ki
         int version = tag.getInt("PhysicalBioVersion");
         craftTotal = version >= 1 ? Math.max(0,Math.min(CRAFT_TICKS,tag.getInt("CraftTotal"))) : 0;
         craftProgress = Math.max(0,Math.min(craftTotal,tag.getInt("CraftProgress")));
+        fraction=tag.getDouble("LabFraction");
+        paidArmType=null;
+        if(tag.contains("PaidArmType")) {
+            for(var type:CbcGcPathogenType.values())
+                if(type.name().equals(tag.getString("PaidArmType")))paidArmType=type;
+        }
+        if(!(fraction>=0 && fraction<1) || craftProgress>=craftTotal)fraction=0;
+        if(clientPacket) {
+            crafting=tag.getBoolean("Crafting");
+            return;
+        }
         craftResult = tag.getInt("CraftResult");
         plannedSuccess = tag.getBoolean("PlannedSuccess");
         // NumericTag conversion also reads the older int key without rerolling an active operation.
@@ -804,7 +842,6 @@ public class CbcGcBioWorkbenchBlockEntity extends com.simibubi.create.content.ki
         super.setChanged();
         if (level != null && !level.isClientSide) {
             refreshData();
-            syncOpenMenus();
             syncBlock();
         }
     }

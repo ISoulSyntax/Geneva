@@ -47,6 +47,7 @@ class UiDensityTest {
         assertEquals(18,b.slotStep());
         assertEnclosed(b.controls(),b.progress());
         var points=new ArrayList<Point>(b.playerSlots());points.addAll(b.operationSlots());points.addAll(b.chassisSlots());
+        for(int i=0;i<3;i++)points.add(b.armSlot(i));
         for(int i=0;i<points.size();i++) {
             var p=points.get(i);var r=new Rect(p.x(),p.y(),16,16);
             assertTrue(p.x()>=0 && p.y()>=0 && r.right()<=b.width() && r.bottom()<=b.height(),()->"slot "+p);

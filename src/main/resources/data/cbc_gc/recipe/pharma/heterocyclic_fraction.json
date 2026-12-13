@@ -1,0 +1,21 @@
+{
+  "type": "cbc_gc:aluminum_mixing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:organic_concentrate"
+    },
+    {
+      "item": "cbc_gc:purified_amino_acid_kit"
+    },
+    {
+      "item": "cbc_gc:porous_ceramic_insert"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:heterocyclic_fraction",
+      "count": 2
+    }
+  ],
+  "processing_time": 360
+}

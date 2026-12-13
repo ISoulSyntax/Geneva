@@ -157,7 +157,7 @@ public final class CbcGcGasField {
                 expose(level, gas, players, exposureInterval);
             }
             if (particles) {
-                particles(level, gas, active, players);
+                particles(level, gas, players);
             }
         }
     }
@@ -667,8 +667,7 @@ public final class CbcGcGasField {
     // Particles
     // ---------------------------------------------------------------------------------
 
-    private static void particles(ServerLevel level, LevelGas gas, List<Long> active,
-                                  List<ServerPlayer> players) {
+    private static void particles(ServerLevel level, LevelGas gas, List<ServerPlayer> players) {
         float density = CbcGcConfig.gasParticleDensity();
         if (density <= 0.0F) {
             return;
@@ -679,17 +678,18 @@ public final class CbcGcGasField {
         // Плотность частиц на объём, а не на ячейку: иначе cellSize=1 давал бы в 64 раза
         // больше дыма, чем cellSize=4, при том же реальном объёме газа.
         float volumeFactor = gas.cellSize * gas.cellSize * gas.cellSize / 64.0F;
-        int emittedCells = 0;
+        var sample=gas.visualCells;
+        sample.reset(level.getGameTime());
+        // View existing cells farther away without discovering chunks, advancing
+        // diffusion or expanding the gameplay-active radius.
+        var visualChunks=activeChunks(players,(int)Math.ceil(reach/16.0)+1);
 
-        for (long chunkKey : active) {
+        for (long chunkKey : visualChunks) {
             LongOpenHashSet cellKeys = gas.cellsByChunk.get(chunkKey);
             if (cellKeys == null) {
                 continue;
             }
             for (long cellKey : cellKeys) {
-                if (emittedCells >= MAX_PARTICLE_CELLS) {
-                    return;
-                }
                 Cell cell = gas.cells.get(cellKey);
                 if (cell == null) {
                     continue;
@@ -714,6 +714,16 @@ public final class CbcGcGasField {
                 if (!visible) {
                     continue;
                 }
+                sample.offer(cellKey);
+            }
+        }
+        sample.shuffle();
+        for(int i=0;i<sample.size();i++) {
+                long cellKey=sample.key(i);
+                Cell cell=gas.cells.get(cellKey);
+                String key=cell.dominant();
+                Agent agent=CbcGcCwaFluids.agent(key);
+                Vec3 center=cellCenter(cellKey,gas.cellSize);
 
                 CbcGcCwaFluids.VaporShape vapor = agent.vapor();
                 int count = Mth.clamp(Math.round(vapor.particles() * density
@@ -727,11 +737,14 @@ public final class CbcGcGasField {
                 double x = center.x + (level.getRandom().nextDouble() - 0.5D) * gas.cellSize;
                 double y = center.y + (level.getRandom().nextDouble() - 0.5D) * gas.cellSize;
                 double z = center.z + (level.getRandom().nextDouble() - 0.5D) * gas.cellSize;
-                level.sendParticles(options, x, y, z, count,
+                for(ServerPlayer player:players) {
+                    if(CbcGcBioSpace.world(level,player.position()).distanceToSqr(center)>reachSq)continue;
+                    // Long-distance flag bypasses vanilla's 32-block cutoff;
+                    // our per-player reach and client fog budget remain enforced.
+                    level.sendParticles(player, options, true, x, y, z, count,
                         vapor.spread() * 0.5D, vapor.verticalSpread() * 0.5D,
                         vapor.spread() * 0.5D, 0.0D);
-                emittedCells++;
-            }
+                }
         }
     }
 
@@ -797,6 +810,12 @@ public final class CbcGcGasField {
             gas.cellSize = CbcGcConfig.gasCellSize();
         }
         add(level, gas, pos, agent, amount, CbcGcConfig.gasMaxAgentsPerCell());
+    }
+
+    /** Test hook for the real visual selection and packet delivery, without simulation. */
+    public static void particlesForTest(ServerLevel level, ServerPlayer observer) {
+        LevelGas gas=LEVELS.get(level);
+        if(gas!=null)particles(level,gas,List.of(observer));
     }
 
     /** Тестовый вход: применить дозу к сущности по текущей ячейке. */
@@ -1296,6 +1315,7 @@ public final class CbcGcGasField {
     // ---------------------------------------------------------------------------------
 
     private static final class LevelGas {
+        final CbcGcVisualCellSampler visualCells=new CbcGcVisualCellSampler(MAX_PARTICLE_CELLS);
         final Long2ObjectOpenHashMap<Cell> cells = new Long2ObjectOpenHashMap<>();
         final Long2ObjectOpenHashMap<LongOpenHashSet> cellsByChunk = new Long2ObjectOpenHashMap<>();
         final Long2ObjectOpenHashMap<LongOpenHashSet> sourcesByChunk = new Long2ObjectOpenHashMap<>();

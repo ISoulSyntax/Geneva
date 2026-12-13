@@ -1,0 +1,19 @@
+{
+  "type": "create:filling",
+  "ingredients": [
+    {
+      "item": "cbc_gc:dry_binder"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "cbc_gc:coating_solution",
+      "amount": 125
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:coated_pellets",
+      "count": 1
+    }
+  ]
+}

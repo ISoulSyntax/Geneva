@@ -1,0 +1,39 @@
+{
+  "type": "cbc_gc:pharma_packing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:blister_stock"
+    },
+    {
+      "item": "cbc_gc:dextromethorphan_capsule"
+    },
+    {
+      "item": "cbc_gc:dextromethorphan_capsule"
+    },
+    {
+      "item": "cbc_gc:dextromethorphan_capsule"
+    },
+    {
+      "item": "cbc_gc:dextromethorphan_capsule"
+    },
+    {
+      "item": "cbc_gc:dextromethorphan_capsule"
+    },
+    {
+      "item": "cbc_gc:dextromethorphan_capsule"
+    },
+    {
+      "item": "cbc_gc:dextromethorphan_capsule"
+    },
+    {
+      "item": "cbc_gc:dextromethorphan_capsule"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:dextromethorphan_capsule_blister",
+      "count": 1
+    }
+  ],
+  "processing_time": 60
+}

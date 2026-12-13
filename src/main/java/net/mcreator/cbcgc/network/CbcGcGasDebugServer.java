@@ -14,9 +14,8 @@ import java.util.List;
 /**
  * Серверная часть постоянной отрисовки газа.
  *
- * <p>Раз в несколько тиков каждому игроку отправляются непустые ячейки вокруг него.
- * Отдельного включения больше нет: газ — часть мира, и его видно всем так же, как дым
- * или воду. Пустой список тоже отправляется по расписанию — так клиент гарантированно
+ * <p>Раз в несколько тиков подписчикам отправляются непустые ячейки вокруг них.
+ * Пустой список тоже отправляется по расписанию — так клиент гарантированно
  * убирает кубы, когда газ рядом рассеялся.
  */
 @EventBusSubscriber
@@ -28,16 +27,21 @@ public final class CbcGcGasDebugServer {
     /**
      * Радиус выборки вокруг игрока.
      *
-     * <p>96 блоков — шесть чанков: газ в поле живёт в радиусе {@code activeRadiusChunks}
-     * (по умолчанию тоже шесть), поэтому игрок видит всё облако, которое вообще может
-     * быть рядом, а не только два ближних чанка.
+     * <p>192 блока — двенадцать чанков. Читаем уже существующее поле,
+     * не расширяя активный радиус симуляции и не загружая чанки.
      */
-    private static final double SEND_RADIUS = 96.0D;
+    private static final double SEND_RADIUS = 192.0D;
 
     /** Потолок числа ячеек в одном пакете. Ближние ячейки имеют приоритет. */
-    private static final int MAX_CELLS = 2048;
+    private static final int MAX_CELLS = 4096;
 
     private static int tick;
+    private static final java.util.Map<ServerPlayer,Integer> subscriptions=new java.util.WeakHashMap<>();
+
+    static void subscribe(ServerPlayer player,int generation) {
+        if(generation==0)subscriptions.remove(player);
+        else subscriptions.put(player,generation);
+    }
 
     private CbcGcGasDebugServer() {
     }
@@ -50,18 +54,20 @@ public final class CbcGcGasDebugServer {
 
         MinecraftServer server = event.getServer();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            send(player);
+            var generation=subscriptions.get(player);
+            if(generation!=null)send(player,generation);
         }
     }
 
-    private static void send(ServerPlayer player) {
+    private static void send(ServerPlayer player,int generation) {
         List<CbcGcGasDebugPayload.Cell> cells = CbcGcGasField.debugCells(
                 player.serverLevel(), player.position(), SEND_RADIUS, MAX_CELLS);
-        PacketDistributor.sendToPlayer(player, new CbcGcGasDebugPayload(cells));
+        PacketDistributor.sendToPlayer(player, new CbcGcGasDebugPayload(generation,cells));
     }
 
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         tick = 0;
+        subscriptions.clear();
     }
 }

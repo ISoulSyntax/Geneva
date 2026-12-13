@@ -1,0 +1,19 @@
+{
+  "type": "create:filling",
+  "ingredients": [
+    {
+      "item": "cbc_gc:empty_oxygen_cartridge"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "cbc_gc:oxygen",
+      "amount": 1000
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:oxygen_cartridge",
+      "count": 1
+    }
+  ]
+}

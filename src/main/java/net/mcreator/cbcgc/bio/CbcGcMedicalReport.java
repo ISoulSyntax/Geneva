@@ -15,6 +15,10 @@ import java.util.List;
 /** Public, already-authorized analysis output. Never contains compatibility pairs. */
 public final class CbcGcMedicalReport {
     public static final String KEY="cbc_gc_medical_report";
+    public static String innateCode(CompoundTag report) {
+        String code=report.getString("Immune");
+        return code.substring(0,Math.min(code.length(),14));
+    }
     public static CompoundTag get(ItemStack stack) {
         return stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompound(KEY).copy();
     }
@@ -45,6 +49,8 @@ public final class CbcGcMedicalReport {
             Component protection=entry.contains("Protection",Tag.TAG_INT)?Component.literal(entry.getInt("Protection")+"%")
                     :Component.translatable("message.cbc_gc.medical_analyzer.unknown");
             out.add(Component.translatable("message.cbc_gc.medical_analyzer.result",entry.getUUID("Genome").toString(),protection));
+            if(entry.contains("Innate",Tag.TAG_INT))
+                out.add(Component.translatable("lab.cbc_gc.innate",innateCode(report),entry.getInt("Innate")));
         }
         return List.copyOf(out);
     }
@@ -56,6 +62,7 @@ public final class CbcGcMedicalReport {
         for(var strain:analysis.strains()) {
             var entry=new CompoundTag();entry.putUUID("Genome",strain.genome());
             strain.genomeType().ifPresent(value->entry.putString("GenomeType",value));
+            strain.innatePercent().ifPresent(value->entry.putInt("Innate",value));
             strain.protectionPercent().ifPresent(value->entry.putInt("Protection",value));entries.add(entry);
         }
         tag.put("Strains",entries);

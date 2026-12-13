@@ -1,0 +1,15 @@
+{
+  "type": "create:cutting",
+  "ingredients": [
+    {
+      "item": "cbc_gc:filter_cloth"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:dressing_blank",
+      "count": 2
+    }
+  ],
+  "processing_time": 200
+}

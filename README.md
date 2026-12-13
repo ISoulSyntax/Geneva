@@ -48,13 +48,52 @@ concept and content goes to Ruby.
 
 The output jar is written to `build/libs/`.
 
+## Getting started in survival
+
+- Right-click a stripped log or stripped wood with one aluminium ingot.
+  This uses Create's item application, just like brass casing. The resulting
+  aluminium casing has hardness 3 and blast resistance 12.
+- Make the filter basin with mechanical crafters. Connect rotation at the rear.
+  Right-click with an empty hand to take output, or sneak-right-click to remove
+  the current cartridge and then spare inputs. Goggles show why a batch stopped.
+- Craft a laboratory journal from a book, paper and linen fabric. Pick up a
+  printed sheet and left-click a page. Right-click a sheet for its menu.
+  A medical card (paper, red dye and an ink sac) shows the current user's data.
+
+### First aid
+
+Use Create mechanical crafters to build the autoclave, pharmaceutical reactor,
+tablet press and packer. All take rotation from the rear. Take a loose tablet
+or pack eight identical tablets with a blister blank. The foil shows how many
+remain. JEI lists the different production routes and in-game indications.
+Favipiravir and lamivudine target different viral groups. All tablets can be
+taken regardless of diagnosis. Penicillin V has no effect until bacteria are
+implemented. For immediate relief, use a sterile ampoule filled by a Create
+spout. Right-click in air with an ampoule and an empty syringe in opposite
+hands. Shift-right-click to inject yourself, or right-click another player.
+The dressing kit stops bleeding.
+Respiratory and cardiac crises each require their own support kit. Check the
+medical card for medication timers.
+
+Dextromethorphan and tranexamic acid also come in capsules. Supply granules
+and a shell to the packer. All forms of a drug share a residual load; repeated
+doses can impair the liver and kidneys. Right-click a medical couch with
+an empty hand to lie down without sleeping. Shift to get up. Mount the
+side-rail IV drip on the pillow end and right-click it with a
+saline bag for two minutes of assisted recovery. At full liver or kidney damage,
+rest on the couch for three minutes to stabilize, or one minute with IV care.
+See [PHARMACY.md](PHARMACY.md).
+
 ## Bio workbench laboratory
 
-**Current development status (2026-12-05):** see `CURRENT_STATUS.md` for the
+**Current development status (2026-12-13):** see `CURRENT_STATUS.md` for the
 latest implemented features, manual acceptance boundaries and documentation map.
+Release automation (2026-12-06): see [`PUBLISHING.md`](PUBLISHING.md) for
+tag/manual dry runs, platform IDs/secrets and first-release approval.
+Real publishing is disabled by default; no initial release has been published.
 Latest owner revision: sprint 10/6/2 s, standing recovery 6/10/14 s (walking ×2),
 0.5 s recovery delay, jump costs and exhaustion slowdown; full-injury critical
-states and recipe-free emergency test stabilizer. Ordinary native GUI cursor
+states and separate support kits. Ordinary native GUI cursor
 inertia is limited to the active Minecraft window. See the top of
 `ORGAN_SYSTEMS.md`; **246 JUnit and 438/438 GameTest passed**.
 Client acceptance of this revision is pending.
@@ -71,10 +110,10 @@ It does not add direct organ damage-over-time; see `ORGAN_SYSTEMS.md`.
 Latest full offline run with this foundation: **234 JUnit and 425/425 GameTest passed**.
 Earlier counts below are retained as stage history.
 
-**Live infection:** server-persisted NBT v5 disease records use accumulated
+**Live infection:** server-persisted NBT v6 disease records use accumulated
 online time, incubation/latency, individual symptom delays and gradual growth.
 There is no automatic four-hour/168-hour expiry or offline catch-up.
-Symptom checks use **5 active online minutes (6000 ticks at 20 TPS)**.
+Symptom checks use **3 active online minutes (3600 ticks at 20 TPS)**.
 Initial dormancy and equal activity/rest cycles are connected; symptom clocks
 pause in rest, immune work/pair learning run at half rate, contagion and assays remain active.
 Operators can use `/cbc_gc bio`
@@ -145,36 +184,35 @@ The complete physical chassis catalogue now has **6 genomes, 6 capsids,
 module; no other transmission route is permitted.** See `FULL_CHASSIS.md` for
 all statistics, IDs, compatibility rules and remaining infection-effect work.
 
-Two versions are available in the creative tab: `cbc_gc:bio_workbench` (1×1)
-and `cbc_gc:bio_workbench_wide` (3×3), both 2.3 blocks high. Leave three blocks
-of vertical clearance when placing. The wide laboratory extends forward from
-its rear-centre controller. Connect a Create shaft to the **rear of the base**.
-Synthesis takes 200 powered ticks; without rotation it pauses and retains its
-progress. Three manipulators pour different reagents into a central flask,
-which changes colour as each reagent is added. The wide variant now has
-a survival upgrade recipe from the compact laboratory.
+The Bio Workbench (`cbc_gc:bio_workbench`) has a 1×1 footprint and is 2.3
+blocks high. Leave three blocks of vertical clearance and connect a Create
+shaft to the **rear of the base**. The drive uses 12 SU per RPM. At 20 TPS
+an operation takes 10 seconds at 256 RPM, or 20 seconds at 128 RPM. Stopping
+or overstressing the shaft pauses the arms and preserves partial work.
+Old 3×3 workbenches use the same controller and inventory; unused side
+cells are released when the corresponding chunks load.
 
-The workbench now installs **physical module items** instead of free virtual
-levels. Card controls: `<` returns an installed item, `>` transfers the first
-matching inventory item, `^` runs a paid upgrade. There is one installed item
-per module ID. Successful assembly consumes the chassis and modules. Failure
+The workbench installs **physical module items**, one per module ID. Its
+three inputs show loaded/required amounts: one empty tube, four amino acid
+kits per assembly and one nucleotide kit per installed module by default.
+Kits are spent from the bench at start. Successful assembly consumes the chassis and modules. Failure
 checks each item separately: amino kit quality protects all four chassis parts
 (including the genome), nucleotide quality protects modules. Basic/purified/
 precision loss chances are 100/50/20%, conditional on failure. Quality adds no
 assembly success bonus. Failed assembly keeps the empty receiving tube.
 
+Insert a physical module instead of a blood tube in the biomolecular extractor
+to upgrade it. Levels I–IV cost 1/2/3/4 nucleotide kits by default; V is the cap.
 Upgrades succeed with 90/70/50/30% probability; a failed upgrade may destroy its
 module according to nucleotide quality, otherwise the old level is retained.
 Operations save their fixed outcome and lock inputs while running. Initial costs
 are configurable in the world's `serverconfig/cbc_gc-bio-server.toml`.
-**This is not the complete biological system:** general transmission, immunity,
-diagnostics/disinfection and the adaptive workbench GUI remain unfinished.
 See `BIO_PROGRESSION.md` for IDs and limits.
 
 Kit production now uses the existing aluminum basin/mixer: crops or organic
 scraps make `cbc_gc:organic_concentrate`; this feeds amino kits, while nucleotide
 kits use a separate existing-resource recipe. Both kit types can be upgraded to
-purified and precision quality. All 20 chassis parts and both workbenches
+purified and precision quality. All 20 chassis parts and the Bio Workbench
 have crafting recipes. These are provisional abstract game recipes, not real
 laboratory procedures. Exact IDs, inputs and timing parameters: `BIO_RECIPES.md`.
 
@@ -190,7 +228,7 @@ nucleotide kits into **one random module and the returned empty syringe**.
 Connect Create rotation at the back, free both output slots and press Analyze.
 The selected module and progress survive saving/reloading. Player blood and
 unsupported sources are rejected without spending anything. Starting pools for
-18 mobs, level weights (50/28/14/6/2), cost (one kit), and time (200 powered ticks)
+18 mobs, level weights (50/28/14/6/2), cost (one kit), and time (200 ticks at 256 RPM)
 are provisional server-configurable values, not finalized progression balance.
 The analyzer and its nucleotide consumables now both have survival recipes.
 
@@ -383,10 +421,8 @@ donor's donation. Nonlethal damage is clamped again after damage modifiers.
 Sampling other players respects PvP/team protection; self-sampling does not
 require PvP. Existing cancelled entity-interaction protection is respected.
 
-Empty syringes stack to 16; a filled syringe is a single sealed item and cannot
-be mixed, overwritten or emptied yet. One empty syringe is transferred even in
-creative. With a stack in hand the sample goes to inventory, or drops once if
-inventory is full. The collector has a one-second anti-spam cooldown. Each mob
+Empty and filled syringes are individual items. The collector has a
+one-second anti-spam cooldown. Each mob
 can be sampled **once per individual lifetime**, even after healing or saving/
 reloading; previous-version samples count too. Players can donate once every
 **five minutes (6000 server ticks)**, shared across collectors and including
@@ -403,23 +439,18 @@ later dye/appearance changes do not alter already collected blood.
 `tools/generate_syringe_assets.py` regenerates the original art/models/recipe.
 
 Craft one syringe diagonally from an iron nugget (top-right), glass pane (centre)
-and iron ingot (bottom-left), or find it in our creative tab. The analyzer,
-amino-acid extraction, module unlocks, autoclave and dirty-syringe transmission
-are still planned, not implemented by this sampling feature.
+and iron ingot (bottom-left), or find it in our creative tab. The pharmacy
+autoclave only processes dressing blanks and ceramic vessels.
 
 ## Test tubes
 
-Bio-workbenches have three reagent tube slots and one empty pathogen receiver
-slot. Inserted tubes appear in the manipulators and the central holder with their
-actual item colours; empty slots show no tube. Successful synthesis transfers the
+The Bio Workbench has one empty tube receiver. Successful synthesis transfers the
 receiver to the output as a non-stackable pathogen tube carrying its strain and
-genome data. Reagent slots currently store fluids; fluid recipe costs are not yet
-defined. Both machine sizes use the same inventory. Existing chassis/output slot
-indices are preserved for saved worlds.
-The rear kinetic input is flush with the block edge, with a casing-coloured
-socket and Create's shaft-end texture rather than a protruding rod. Biohazard plaques
-use a yellow warning triangle with the standard curved three-lobed symbol.
-During synthesis the central tube visibly fills with each actual reagent colour.
+genome data. Old reagent slots are reserved for save compatibility. On opening
+an idle workbench, their contents are returned to the player.
+The rear kinetic input has a recessed socket with a rotating shaft face.
+Both side panels have a yellow biohazard triangle.
+During synthesis the three arm dispensers visibly fill the central tube.
 Later portions mix by volume using pigment-style colour blending (yellow + blue
 becomes green); level and colour freeze when the shaft stops. This is a visual
 preview only, not a new chemical fluid or a change to recipe consumption.
@@ -430,8 +461,8 @@ and normal16-block attenuation. The separate completion bell is unchanged.
 Convert again with `python tools/generate_bio_workbench_audio.py <source.mp3>`
 (ffmpeg or imageio-ffmpeg); the old synthesized mechanism is no longer generated.
 
-`cbc_gc:test_tube` holds **250 mB** of any NeoForge fluid. Empty tubes stack to 16;
-filled tubes do not stack. Craft **two** from five glass blocks (`G G / G G /  G `).
+`cbc_gc:test_tube` holds **250 mB** of any NeoForge fluid. Empty and filled tubes
+do not stack. Craft **two** from five glass blocks (`G G / G G /  G `).
 Right-click a tank to fill
 or empty it; Create Spouts and Item Drains also work. Right-click a world fluid
 source with an empty tube to sample it. **World sampling consumes the whole source
@@ -509,10 +540,10 @@ The config file is `config/cbc_gc-common.toml`, section `[gas_field]`.
 
 ### Gas rendering
 
-Gas is drawn **at all times** as semi-transparent boxes in the colour of the substance,
-without bright edges. There is no toggle key any more: the field is part of the world, like
-smoke or water. The server sends non-empty cells around every player (96 blocks, max 2048,
-nearest first) every 10 ticks, and the client draws each cell as a translucent filled box:
+F10 toggles the translucent cell overlay and saves `legacyBlocksVisible` locally.
+Only subscribed clients receive overlay updates (192 blocks, up to 4096 cells,
+nearest first, every 10 ticks). Switching worlds discards the previous view.
+The overlay is independent of particles and server simulation:
 
 - box bounds = exact cell bounds used by diffusion and exposure;
 - only cells with concentration above `debugThreshold` are drawn (default `0.05`; lower

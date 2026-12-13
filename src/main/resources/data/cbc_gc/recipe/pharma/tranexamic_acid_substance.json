@@ -1,0 +1,21 @@
+{
+  "type": "cbc_gc:pharma_processing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:amino_fraction"
+    },
+    {
+      "item": "cbc_gc:purified_salt"
+    },
+    {
+      "item": "cbc_gc:porous_ceramic_insert"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:tranexamic_acid_substance",
+      "count": 2
+    }
+  ],
+  "processing_time": 360
+}

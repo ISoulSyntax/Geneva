@@ -1,0 +1,23 @@
+{
+  "type": "cbc_gc:aluminum_mixing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:empty_iv_bag"
+    },
+    {
+      "item": "cbc_gc:purified_salt"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "cbc_gc:distilled_water",
+      "amount": 500
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:saline_bag",
+      "count": 1
+    }
+  ],
+  "processing_time": 180
+}

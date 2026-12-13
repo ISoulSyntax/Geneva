@@ -1,0 +1,18 @@
+{
+  "type": "cbc_gc:pharma_processing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:aminophenol_fraction"
+    },
+    {
+      "item": "cbc_gc:acetyl_cartridge"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:paracetamol_substance",
+      "count": 2
+    }
+  ],
+  "processing_time": 260
+}

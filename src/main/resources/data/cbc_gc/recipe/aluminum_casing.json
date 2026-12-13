@@ -1,0 +1,5 @@
+{
+  "type":"create:item_application",
+  "ingredients":[{"tag":"c:stripped_logs"},{"item":"cbc_gc:aluminum_ingot"}],
+  "results":[{"id":"cbc_gc:aluminum_casing"}]
+}

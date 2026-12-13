@@ -15,6 +15,10 @@ public final class CbcGcBioConfig {
     private static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ADDITIONAL_ROUTE_POOLS;
     private static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ADDITIONAL_MODULE_POOLS;
     private static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> LIVESTOCK_POOLS;
+    private static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> HOSTILE_POOLS;
+    private static final java.util.List<String> LIVESTOCK_DEFAULTS=java.util.List.of(
+            "minecraft:zombie=livestock_transmission:1","minecraft:husk=livestock_transmission:1",
+            "minecraft:drowned=livestock_transmission:1");
     private static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> LEVEL_WEIGHTS;
     private static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> SYMPTOM_WEIGHTS;
     private static final ModConfigSpec.IntValue SYMPTOM_CHANCE;
@@ -35,14 +39,8 @@ public final class CbcGcBioConfig {
         ANALYSIS_COST = b.defineInRange("nucleotideKits",1,1,64);
         LEVEL_WEIGHTS = b.defineList("levelWeights",java.util.List.of(50,28,14,6,2),
                 v -> v instanceof Integer n && n >= 0 && n <= 1000000);
-        BLOOD_POOLS = b.comment("entity_id=module_id:weight,module_id:weight. Unsupported sources are NOT consumed.")
+        BLOOD_POOLS = b.comment("entity_id=module_id:weight,module_id:weight. Only MONSTER donors are eligible, including in custom pools.")
                 .defineList("mobPools",java.util.List.of(
-                        "minecraft:cow=cough:3,persistence:2,fatigue:1",
-                        "minecraft:pig=contact_transmission:3,persistence:2,nausea:1",
-                        "minecraft:sheep=drying_resistance:3,contact_transmission:2,fatigue:1",
-                        "minecraft:chicken=object_transmission:3,rapid_onset:2,fever:1",
-                        "minecraft:rabbit=rapid_onset:3,fatigue:2,contact_transmission:1",
-                        "minecraft:bat=air_transmission:3,immune_masking:2,cough:1",
                         "minecraft:spider=contact_transmission:3,object_transmission:2,bleeding:1",
                         "minecraft:cave_spider=contact_transmission:3,nausea:2,bleeding:1",
                         "minecraft:zombie=persistence:3,contact_transmission:2,fever:1",
@@ -61,19 +59,17 @@ public final class CbcGcBioConfig {
                          v -> v instanceof String s && s.length()<=4096);
         ADDITIONAL_MODULE_POOLS = b.comment("Additive progression-module loot. Provisional weights; existing mobPools are never overwritten.")
                 .defineList("additionalModulePools",java.util.List.of(
-                        "minecraft:sheep=climate_adaptation:1",
                         "minecraft:drowned=water_resistance:2,dormancy:1",
                         "minecraft:witch=antiseptic_resistance:2,false_signature:1",
                         "minecraft:husk=fire_resistance:1,slow_progression:1",
                         "minecraft:spider=filtration_resistance:1,symptom_masking:1",
-                        "minecraft:bat=latency:1,cyclic_activity:1",
                         "minecraft:enderman=instability:1",
                         "minecraft:silverfish=genome_stability:1"), v -> v instanceof String s && s.length()<=4096);
-        LIVESTOCK_POOLS = b.comment("Additive livestock-route loot; separate key also reaches existing configurations. Weight is provisional.")
-                .defineList("additionalLivestockPools",java.util.List.of(
-                        "minecraft:chicken=livestock_transmission:1",
-                        "minecraft:sheep=livestock_transmission:1",
-                        "minecraft:cow=livestock_transmission:1"),v -> v instanceof String s && s.length()<=4096);
+        HOSTILE_POOLS = b.comment("Hostile sources replacing former passive-only drops, including on existing saves.")
+                .defineList("additionalHostilePools",java.util.List.of("minecraft:stray=climate_adaptation:1",
+                        "minecraft:cave_spider=latency:1,cyclic_activity:1"),v -> v instanceof String s && s.length()<=4096);
+        LIVESTOCK_POOLS = b.comment("Additive livestock-route loot from hostile donors.")
+                .defineList("additionalLivestockPools",LIVESTOCK_DEFAULTS,v -> v instanceof String s && s.length()<=4096);
         SYMPTOM_CHANCE = b.comment("Provisional percentage of results drawn from the global symptom pool, when a mob also has non-symptom modules.",
                         "Existing mobPools still define supported sources and non-symptom loot. Their symptom entries cannot bypass nucleotide tier gates.")
                 .defineInRange("symptomChancePercent",50,1,100);
@@ -114,7 +110,13 @@ public final class CbcGcBioConfig {
     public static java.util.List<? extends String> bloodPools() { return BLOOD_POOLS.get(); }
     public static java.util.List<? extends String> additionalRoutePools() { return ADDITIONAL_ROUTE_POOLS.get(); }
     public static java.util.List<? extends String> additionalModulePools() { return ADDITIONAL_MODULE_POOLS.get(); }
-    public static java.util.List<? extends String> livestockPools() { return LIVESTOCK_POOLS.get(); }
+    public static java.util.List<? extends String> hostilePools() { return HOSTILE_POOLS.get(); }
+    public static java.util.List<? extends String> livestockPools() {
+        var pools=LIVESTOCK_POOLS.get();
+        return pools.equals(java.util.List.of("minecraft:chicken=livestock_transmission:1",
+                "minecraft:sheep=livestock_transmission:1","minecraft:cow=livestock_transmission:1"))
+                ?LIVESTOCK_DEFAULTS:pools;
+    }
     public static java.util.List<? extends Integer> levelWeights() { return LEVEL_WEIGHTS.get(); }
     public static int symptomChancePercent() { return SYMPTOM_CHANCE.get(); }
     public static java.util.List<? extends Integer> symptomSeverityWeights() {

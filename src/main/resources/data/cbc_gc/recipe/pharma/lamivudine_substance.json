@@ -1,0 +1,24 @@
+{
+  "type": "cbc_gc:pharma_processing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:pyrimidine_core"
+    },
+    {
+      "item": "cbc_gc:nucleoside_fraction"
+    },
+    {
+      "item": "cbc_gc:sterile_vessel"
+    },
+    {
+      "item": "cbc_gc:laboratory_filter"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:lamivudine_substance",
+      "count": 2
+    }
+  ],
+  "processing_time": 540
+}

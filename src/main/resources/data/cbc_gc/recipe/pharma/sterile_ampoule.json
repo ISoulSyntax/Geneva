@@ -1,0 +1,20 @@
+{
+  "type": "cbc_gc:autoclaving",
+  "ingredients": [
+    {
+      "item": "cbc_gc:glass_ampoule"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "cbc_gc:filtered_water",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:sterile_ampoule",
+      "count": 1
+    }
+  ],
+  "processing_time": 120
+}

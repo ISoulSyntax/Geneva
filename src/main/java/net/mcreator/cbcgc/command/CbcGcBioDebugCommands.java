@@ -49,7 +49,6 @@ public final class CbcGcBioDebugCommands {
     private static int status(CommandSourceStack source, Entity target) {
         if (!(target instanceof LivingEntity living)) return invalid(source);
         long now = System.currentTimeMillis();
-        CbcGcInfections.tick(living, now, 0);
         var infections = CbcGcInfections.list(living, now);
         source.sendSuccess(() -> Component.translatable("command.cbc_gc.bio.report.title",target.getDisplayName())
                 .withStyle(ChatFormatting.AQUA,ChatFormatting.BOLD),false);
@@ -69,7 +68,8 @@ public final class CbcGcBioDebugCommands {
             row(source,"command.cbc_gc.bio.report.deaths",infection.deathsWhileInfected());
             heading(source,"command.cbc_gc.bio.report.category.course");
             row(source,"command.cbc_gc.bio.report.phase",
-                    Component.translatable("bio.cbc_gc.phase."+snapshot.phase().name().toLowerCase(Locale.ROOT)));
+                    Component.translatable(infection.recoveryMillis()>0?"debug.cbc_gc.progression.recovery":
+                            "bio.cbc_gc.phase."+snapshot.phase().name().toLowerCase(Locale.ROOT)));
             row(source,"command.cbc_gc.bio.report.load",infection.molecularUnits());
             row(source,"command.cbc_gc.bio.report.clearance",String.format(Locale.ROOT,"%.1f",infection.clearance()*100));
             row(source,"command.cbc_gc.bio.report.active_remaining",infection.cleared()?formatDuration(infection.recoveryMillis())

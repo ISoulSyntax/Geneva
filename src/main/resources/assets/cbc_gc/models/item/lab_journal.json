@@ -1,6 +1,14 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/writable_book"
-  }
+    "layer0": "cbc_gc:item/lab_journal"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "cbc_gc:item/biohazard_tab"
+    }
+  ]
 }

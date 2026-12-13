@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "cbc_gc:flax_fiber",
+    "cbc_gc:linen_fabric",
+    "cbc_gc:filter_cloth"
+  ]
+}

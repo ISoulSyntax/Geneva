@@ -27,14 +27,20 @@ public final class CbcGcOrganRules {
     }
     /** Bounded linear approach to current functional demand; slow injury and independent reversible repair. */
     public static State step(State state,Pressure pressure,long millis) {
+        return step(state,pressure,millis,1,0);
+    }
+    public static State step(State state,Pressure pressure,long millis,double recovery,double overload) {
         if(millis<0 || millis>1000)throw new IllegalArgumentException("Bounded online step required");
+        if(!valid(overload) || !Double.isFinite(recovery) || recovery<0 || recovery>16)
+            throw new IllegalArgumentException("Invalid recovery or overload");
         if(millis==0)return state;
-        double target=pressure.functional(),current=state.disruption();
-        double disruption=current<target?Math.min(target,current+millis/(double)DISRUPTION_RISE)
-                :Math.max(target,current-millis/(double)DISRUPTION_RECOVERY);
+        double target=clamp(pressure.functional()+overload),current=state.disruption();
+        double disruption=current<target?Math.min(target,current+millis/(double)DISRUPTION_RISE+overload*millis/MINUTE)
+                :Math.max(target,current-recovery*millis/DISRUPTION_RECOVERY);
         double damage=state.damage();
-        if(pressure.damaging()>0)damage=clamp(damage+pressure.damaging()*millis/DAMAGE_RISE);
-        else damage=Math.max(0,damage-millis/(double)DAMAGE_RECOVERY);
+        if(pressure.damaging()>0 || overload>0)
+            damage=clamp(damage+pressure.damaging()*millis/DAMAGE_RISE+overload*millis/(20*MINUTE));
+        else damage=Math.max(0,damage-recovery*millis/DAMAGE_RECOVERY);
         return new State(disruption,damage);
     }
     public static double clamp(double value){return Math.max(0,Math.min(1,value));}

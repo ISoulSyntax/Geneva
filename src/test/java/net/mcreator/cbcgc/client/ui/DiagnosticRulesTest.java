@@ -6,6 +6,25 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DiagnosticRulesTest {
+    @Test void listeningObservationsCombineWithoutDisclosingADiagnosis() {
+        assertEquals(0,DiagnosticRules.breathingObservation(0,0));
+        assertEquals(1,DiagnosticRules.breathingObservation(1,0));
+        assertEquals(2,DiagnosticRules.breathingObservation(0,1));
+        assertEquals(3,DiagnosticRules.breathingObservation(5,3));
+        assertEquals(6,DiagnosticRules.breathingObservation(0,4));
+        assertEquals(7,DiagnosticRules.breathingObservation(1,5));
+    }
+    @Test void listeningFadeIsBoundedMonotonicAndSymmetric() {
+        assertEquals(0,DiagnosticRules.listeningGain(-10));
+        assertEquals(1,DiagnosticRules.listeningGain(100));
+        float previous=0;
+        for(int tick=0;tick<=8;tick++) {
+            float gain=DiagnosticRules.listeningGain(tick);
+            assertTrue(gain>=previous && gain<=1);
+            assertEquals(1,gain+DiagnosticRules.listeningGain(8-tick),.00001);
+            previous=gain;
+        }
+    }
     @Test void walkingIsSafeButSprintJumpAndClimbBreakAnUnseatedThermometer() {
         assertFalse(DiagnosticRules.breaksThermometer(false,false,false,false));
         assertTrue(DiagnosticRules.breaksThermometer(false,true,false,false));

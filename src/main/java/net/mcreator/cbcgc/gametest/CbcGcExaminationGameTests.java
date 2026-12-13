@@ -20,6 +20,23 @@ import net.neoforged.neoforge.gametest.*;
 @GameTestHolder(CbcGcMod.MODID)
 @PrefixGameTestTemplate(false)
 public final class CbcGcExaminationGameTests {
+    @GameTest(template="empty",timeoutTicks=40)
+    public static void thermometerNeedsGlassBlankAndCreateSpout(GameTestHelper h) {
+        var level=h.getLevel();
+        var input=CraftingInput.of(3,3,java.util.List.of(ItemStack.EMPTY,ItemStack.EMPTY,new ItemStack(Items.GLASS),
+                ItemStack.EMPTY,new ItemStack(Items.GLASS),ItemStack.EMPTY,new ItemStack(Items.REDSTONE),ItemStack.EMPTY,ItemStack.EMPTY));
+        var recipe=level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING,input,level).orElseThrow().value();
+        var blank=recipe.assemble(input,level.registryAccess());
+        h.assertTrue(blank.is(CbcGcModItems.EMPTY_THERMOMETER) && !(blank.getItem() instanceof CbcGcDiagnosticItem),
+                "crafting only makes an unusable blank");
+        var alcohol=new net.neoforged.neoforge.fluids.FluidStack(net.mcreator.cbcgc.init.CbcGcModFluids.WOOD_ALCOHOL.get(),250);
+        h.assertValueEqual(com.simibubi.create.content.fluids.spout.FillingBySpout.getRequiredAmountForItem(level,blank,alcohol),50,"spout charge");
+        var filled=com.simibubi.create.content.fluids.spout.FillingBySpout.fillItem(level,50,blank,alcohol);
+        h.assertTrue(blank.isEmpty() && filled.is(CbcGcModItems.THERMOMETER) && alcohol.getAmount()==200,
+                "one blank and 50 mB produce the existing functional thermometer");
+        h.succeed();
+    }
+
     private record Fixture(ServerPlayer doctor,ServerPlayer patient) implements AutoCloseable {
         @Override public void close() {
             var s=CbcGcExaminations.current(doctor);
@@ -193,6 +210,36 @@ public final class CbcGcExaminationGameTests {
             var s=CbcGcExaminations.current(f.doctor);
             h.assertTrue(s!=null && s.active(),"self examination starts immediately");
         }h.succeed();
+    }
+    @GameTest(template="empty",timeoutTicks=40)
+    public static void takingTemperatureDoesNotAdvanceTheClock(GameTestHelper h) {
+        try(var f=fixture(h,CbcGcModItems.THERMOMETER.get())) {
+            var p=f.doctor;var tag=p.getPersistentData();
+            tag.putDouble("cbc_gc_temperature",38.2);
+            tag.putInt("cbc_gc_diagnostic_jump",p.tickCount);
+            CbcGcExaminations.fever(p,3,200);
+            for(int i=0;i<3;i++) {
+                CbcGcExaminations.request(p,p,InteractionHand.MAIN_HAND,0);
+                h.assertValueEqual(tag.getCompound(CbcGcUnderarmThermometer.KEY).getInt("Current"),382,"real initial reading");
+                CbcGcUnderarmThermometer.tickPlayer(p);
+                h.assertTrue(CbcGcUnderarmThermometer.retrieve(p),"old jump is ignored");
+            }
+            h.assertValueEqual(tag.getInt("cbc_gc_fever_remaining"),200,"no extra fever ticks");
+        }h.succeed();
+    }
+    @GameTest(template="empty",timeoutTicks=640)
+    public static void pendingConsentCannotBeKeptAliveByExaminer(GameTestHelper h) {
+        var f=fixture(h,CbcGcModItems.STETHOSCOPE.get());
+        var s=request(f,1);
+        for(int i=20;i<600;i+=20)
+            h.runAfterDelay(i,()->CbcGcExaminations.action(f.doctor,new CbcGcExaminationActionPayload(s.id(),5)));
+        h.runAfterDelay(605,()->{
+            try(f) {
+                accept(f,s);
+                h.assertTrue(!s.active() && CbcGcExaminations.current(f.doctor)==null,"expired request frees both players");
+                h.assertTrue(request(f,1)!=null,"new request accepted");
+            }h.succeed();
+        });
     }
     @GameTest(template="empty",timeoutTicks=40)
     public static void repeatedThermometerRetrievalCannotDuplicateInstrument(GameTestHelper h) {

@@ -2,6 +2,7 @@ package net.mcreator.cbcgc.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.mcreator.cbcgc.CbcGcMod;
+import net.mcreator.cbcgc.bio.CbcGcSensorySymptoms;
 import net.mcreator.cbcgc.init.CbcGcModSounds;
 import net.mcreator.cbcgc.network.CbcGcSymptomActivePayload;
 import net.minecraft.client.Minecraft;
@@ -37,6 +38,12 @@ public final class CbcGcSymptomClient {
     }
 
     public static void accept(CbcGcSymptomActivePayload payload) {
+        if((payload.symptom().equals("headache") || payload.symptom().equals("cough"))
+                && payload.level()==0 && payload.ticks()==0) {
+            var old=ACTIVE.remove(payload.symptom());
+            if(old!=null)stop(old);
+            return;
+        }
         if(!java.util.Set.of("cough","headache","dizziness","chills","tinnitus","coordination_loss","confusion","paralysis","neurological_syndrome").contains(payload.symptom())
                 || payload.level()<1 || payload.level()>5 || payload.ticks()<1 || payload.ticks()>2400) return;
         var mc=Minecraft.getInstance();
@@ -58,8 +65,15 @@ public final class CbcGcSymptomClient {
         if(a.sound!=null) Minecraft.getInstance().getSoundManager().stop(a.sound);
     }
     private static void play(String id,Attack a) {
+        if(id.equals("cough")) {
+            var cue=a.total==a.remaining?CbcGcSensorySymptoms.CoughCue.FIRST:CbcGcSensorySymptoms.coughFollowUp(a.remaining);
+            if(cue!=null) {
+                a.sound=SimpleSoundInstance.forUI(cue.sound.get(),cue.pitch,cue.volume);
+                Minecraft.getInstance().getSoundManager().play(a.sound);
+            }
+            return;
+        }
         SoundEvent sound=switch(id) {
-            case "cough" -> CbcGcModSounds.SYMPTOM_COUGH.get();
             case "headache" -> CbcGcModSounds.SYMPTOM_HEADACHE.get();
             case "chills" -> CbcGcModSounds.SYMPTOM_CHILLS.get();
             case "tinnitus" -> CbcGcModSounds.SYMPTOM_TINNITUS.get();
@@ -100,7 +114,7 @@ public final class CbcGcSymptomClient {
             if(--a.remaining==0) { stop(a); iterator.remove(); continue; }
             int elapsed=a.total-a.remaining;
             if(entry.getKey().equals("tinnitus") && elapsed>=(a.level+1)*20) stop(a);
-            if(entry.getKey().equals("cough") && elapsed%20==0
+            if(entry.getKey().equals("cough")
                     || entry.getKey().equals("chills") && elapsed%68==0
                     || entry.getKey().equals("headache") && elapsed%30==0) play(entry.getKey(),a);
         }

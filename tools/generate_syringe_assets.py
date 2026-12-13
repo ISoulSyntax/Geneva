@@ -56,6 +56,19 @@ def assets():
             if y >= 22 and base in ((60, 78, 84, 255), (68, 90, 98, 255),
                                      (102, 124, 135, 255), (190, 206, 210, 255)):
                 base = (0, 0, 0, 0)
+            # Recolour only opaque fittings, retaining all glass highlights and openings.
+            original = base
+            if 3 < u < 20 and 3.05 <= a < 4:
+                base = (59, 136, 133, 255) if v < 0 else (36, 66, 75, 255)
+            if (3 < u < 5 and a < 5.5) or (18.6 < u < 20.25 and a < 4.25):
+                base = ((255, 227, 151, 255) if v < -1 else
+                        (215, 151, 70, 255) if v < 2 else (122, 74, 46, 255))
+            if 5 < u < 18.5 and 2.2 < v < 3 and int(u/1.5)%2 == 0:
+                base = (44, 80, 85, 255)
+            if 20.25 < u < 22 and a < 2:
+                base = (72, 179, 161, 255) if v < 0 else (32, 90, 91, 255)
+            if original[3] != 255:
+                base = original
             fill = (0, 0, 0, 0)
             if 6 < u < 18.5 and a < 2.15:
                 shade = 255 if -.7 < v < .7 else 195 if v < 0 else 110

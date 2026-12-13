@@ -1,0 +1,5 @@
+{
+  "parent":"minecraft:recipes/root",
+  "criteria":{"material":{"trigger":"minecraft:inventory_changed","conditions":{"items":[{"items":["minecraft:paper"]}]}}},
+  "rewards":{"recipes":["cbc_gc:medical_card"]}
+}

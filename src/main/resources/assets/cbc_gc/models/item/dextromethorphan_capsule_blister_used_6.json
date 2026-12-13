@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "cbc_gc:item/dextromethorphan_capsule_blister_used_6"
+  }
+}

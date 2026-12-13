@@ -1,0 +1,1 @@
+{"type":"create:filling","ingredients":[{"item":"minecraft:bucket"},{"type":"neoforge:single","fluid":"cbc_gc:filtered_water","amount":1000}],"results":[{"id":"cbc_gc:filtered_water_bucket","count":1}]}

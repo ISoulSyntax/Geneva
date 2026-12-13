@@ -27,9 +27,9 @@ public final class CbcGcBioWorkbenchLayout {
         return bounds(layout).playerSlots().get(index);
     }
 
-    /** Four tubes, two kits and output; the rectangles are 16 by 16 pixels. */
+    /** Empty tube, two kits and output; the rectangles are 16 by 16 pixels. */
     public static Point operationSlot(Layout layout,int index) {
-        if(index<0 || index>=7)throw new IllegalArgumentException("Invalid operation slot");
+        if(index<0 || index>=4)throw new IllegalArgumentException("Invalid operation slot");
         return bounds(layout).operationSlots().get(index);
     }
 
@@ -43,7 +43,7 @@ public final class CbcGcBioWorkbenchLayout {
         return ResponsiveLayoutEngine.calculate(width,height).panels();
     }
 
-    private static ResponsiveLayoutEngine.LayoutBounds bounds(Layout layout) {
+    static ResponsiveLayoutEngine.LayoutBounds bounds(Layout layout) {
         return ResponsiveLayoutEngine.calculate(layout.header().right()+6,layout.inventory().bottom()+6);
     }
 

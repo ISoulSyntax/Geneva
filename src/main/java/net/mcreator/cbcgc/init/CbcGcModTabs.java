@@ -6,22 +6,62 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.PotionItem;
+import net.minecraft.world.item.component.CustomModelData;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 
 public class CbcGcModTabs {
+    // Keep old saved stacks readable, but don't let vanilla enumerate our legacy bottles.
+    public static void hideLegacyPotions(net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent event) {
+        var visibility=CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS;
+        event.getSearchEntries().stream().filter(stack->stack.getItem() instanceof PotionItem)
+                .filter(stack->stack.getOrDefault(DataComponents.POTION_CONTENTS,net.minecraft.world.item.alchemy.PotionContents.EMPTY)
+                        .potion().flatMap(holder->holder.unwrapKey())
+                        .map(key->key.location().getNamespace().equals(CbcGcMod.MODID)).orElse(false))
+                .toList().forEach(stack->event.remove(stack,visibility));
+    }
     public static final DeferredRegister<CreativeModeTab> REGISTRY = 
         DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CbcGcMod.MODID);
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CBC_GENEVA_CONVENTION_TAB = REGISTRY.register("cbc_geneva_convention_tab", () ->
         CreativeModeTab.builder()
             .title(Component.translatable("item_group.cbc_gc.cbc_geneva_convention_tab"))
-            .icon(() -> new ItemStack(CbcGcModBlocks.DUST.get()))
+            .icon(() -> {
+                var icon=new ItemStack(CbcGcModItems.LAB_JOURNAL.get());
+                icon.set(DataComponents.CUSTOM_MODEL_DATA,new CustomModelData(1));
+                return icon;
+            })
             .displayItems((parameters, output) -> {
                 // 1. Блоки мода
+                output.accept(CbcGcModItems.ALUMINUM_CASING.get());
+                output.accept(CbcGcModItems.FILTER_BASIN.get());
+                output.accept(CbcGcModItems.AUTOCLAVE.get());
+                output.accept(CbcGcModItems.PHARMA_REACTOR.get());
+                output.accept(CbcGcModItems.TABLET_PRESS.get());
+                output.accept(CbcGcModItems.PHARMA_PACKER.get());
+                output.accept(CbcGcModItems.MEDICAL_COUCH.get());
+                output.accept(CbcGcModItems.IV_DRIP.get());
+                output.accept(CbcGcModItems.SALINE_BAG.get());
+                output.accept(CbcGcModItems.STERILE_DRESSING.get());
+                output.accept(CbcGcModItems.STERILE_VESSEL.get());
+                output.accept(CbcGcModItems.TABLET_BLEND.get());
+                CbcGcModItems.PHARMACY.values().forEach(item->output.accept(item.get()));
+                output.accept(CbcGcModItems.RESPIRATORY_KIT.get());
+                output.accept(CbcGcModItems.CARDIAC_KIT.get());
+                output.accept(CbcGcModItems.FILTERED_WATER_BUCKET.get());
+                output.accept(CbcGcModItems.STARCH_PASTE_BUCKET.get());
+                output.accept(CbcGcModItems.COATING_SOLUTION_BUCKET.get());
+                output.accept(CbcGcModItems.TRANEXAMIC_ACID_SOLUTION_BUCKET.get());
+                output.accept(CbcGcModItems.ONDANSETRON_SOLUTION_BUCKET.get());
+                output.accept(CbcGcModItems.PARACETAMOL_SOLUTION_BUCKET.get());
+                output.accept(CbcGcModItems.FILTERED_WATER_BOTTLE.get());
+                output.accept(CbcGcModItems.FILTERED_BOTANICAL_BASE.get());
+                output.accept(CbcGcModItems.SPENT_LABORATORY_FILTER.get());
+                output.accept(CbcGcModItems.ROCK_SALT_ORE.get());
+                output.accept(CbcGcModItems.DEEPSLATE_ROCK_SALT_ORE.get());
+                CbcGcFoundationMaterials.ITEM_ENTRIES.values().forEach(item->output.accept(item.get()));
                 output.accept(CbcGcModItems.UV_LAMP.get());
                 output.accept(CbcGcModBlocks.DUST.get());
                 output.accept(CbcGcModBlocks.BAUXITE_ORE.get());
@@ -33,16 +73,17 @@ public class CbcGcModTabs {
                 output.accept(CbcGcModItems.BLOOD_ANALYZER.get());
                 output.accept(CbcGcModItems.MEDICAL_ANALYZER.get());
                 output.accept(CbcGcModItems.REFERENCE_STATION.get());
+                output.accept(CbcGcModItems.IMMUNE_STATION.get());
                 output.accept(CbcGcModItems.MOLECULAR_ANALYZER.get());
                 output.accept(CbcGcModItems.SAFE_REFERENCE.get());
                 output.accept(CbcGcModItems.MEDICAL_CARD.get());
                 output.accept(CbcGcModItems.LAB_JOURNAL.get());
+                output.accept(CbcGcModItems.EMPTY_THERMOMETER.get());
                 output.accept(CbcGcModItems.THERMOMETER.get());
                 output.accept(CbcGcModItems.RAPID_TEST.get());
                 output.accept(CbcGcModItems.STETHOSCOPE.get());
                 output.accept(CbcGcModItems.REFLEX_HAMMER.get());
                 output.accept(CbcGcModItems.THERMOMETER_SHARDS.get());
-                output.accept(CbcGcModBlocks.BIO_WORKBENCH_WIDE.get());
                 output.accept(CbcGcModItems.GENOME_DSDNA.get());
                 output.accept(CbcGcModItems.GENOME_SSDNA.get());
                 output.accept(CbcGcModItems.GENOME_DSRNA.get());
@@ -107,6 +148,14 @@ public class CbcGcModTabs {
                 output.accept(CbcGcModItems.SULFUR_DUST.get());
                 output.accept(CbcGcModItems.BAUXITE_DUST.get());
                 output.accept(CbcGcModItems.ALUMINUM_DUST.get());
+                output.accept(CbcGcModItems.WASHED_BAUXITE.get());
+                output.accept(CbcGcModItems.ALUMINA.get());
+                output.accept(CbcGcModItems.ALUMINUM_PLATE.get());
+                output.accept(CbcGcModItems.ROCK_SALT.get());
+                output.accept(CbcGcModItems.PURIFIED_SALT.get());
+                output.accept(CbcGcModItems.STARCH.get());
+                output.accept(CbcGcModItems.CELLULOSE.get());
+                output.accept(CbcGcModItems.GLUCOSE.get());
 
                 // 2a. Сменные фильтры противогаза
                 output.accept(CbcGcModItems.FILTER_BLOOD.get());
@@ -187,23 +236,6 @@ public class CbcGcModTabs {
                 output.accept(CbcGcModItems.NITROGLYCERIN_BUCKET.get());
                 output.accept(CbcGcModItems.PERACETIC_ACID_BUCKET.get());
 
-                // 3. Динамическая генерация предметов зелий (Обычное, Взрывное, Оседающее)
-                CbcGcModPotions.REGISTRY.getEntries().forEach(potionHolder -> {
-                    // Обычная колба зелья
-                    ItemStack potionStack = new ItemStack(Items.POTION);
-                    potionStack.set(DataComponents.POTION_CONTENTS, new PotionContents(potionHolder));
-                    output.accept(potionStack);
-
-                    // Всплесковое (взрывное) зелье
-                    ItemStack splashStack = new ItemStack(Items.SPLASH_POTION);
-                    splashStack.set(DataComponents.POTION_CONTENTS, new PotionContents(potionHolder));
-                    output.accept(splashStack);
-
-                    // Оседающее зелье
-                    ItemStack lingeringStack = new ItemStack(Items.LINGERING_POTION);
-                    lingeringStack.set(DataComponents.POTION_CONTENTS, new PotionContents(potionHolder));
-                    output.accept(lingeringStack);
-                });
             })
             .build()
     );

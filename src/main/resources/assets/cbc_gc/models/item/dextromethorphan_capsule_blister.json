@@ -1,0 +1,50 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "cbc_gc:item/dextromethorphan_capsule_blister"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "cbc_gc:used_tablets": 1
+      },
+      "model": "cbc_gc:item/dextromethorphan_capsule_blister_used_1"
+    },
+    {
+      "predicate": {
+        "cbc_gc:used_tablets": 2
+      },
+      "model": "cbc_gc:item/dextromethorphan_capsule_blister_used_2"
+    },
+    {
+      "predicate": {
+        "cbc_gc:used_tablets": 3
+      },
+      "model": "cbc_gc:item/dextromethorphan_capsule_blister_used_3"
+    },
+    {
+      "predicate": {
+        "cbc_gc:used_tablets": 4
+      },
+      "model": "cbc_gc:item/dextromethorphan_capsule_blister_used_4"
+    },
+    {
+      "predicate": {
+        "cbc_gc:used_tablets": 5
+      },
+      "model": "cbc_gc:item/dextromethorphan_capsule_blister_used_5"
+    },
+    {
+      "predicate": {
+        "cbc_gc:used_tablets": 6
+      },
+      "model": "cbc_gc:item/dextromethorphan_capsule_blister_used_6"
+    },
+    {
+      "predicate": {
+        "cbc_gc:used_tablets": 7
+      },
+      "model": "cbc_gc:item/dextromethorphan_capsule_blister_used_7"
+    }
+  ]
+}

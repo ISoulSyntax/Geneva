@@ -1,0 +1,19 @@
+{
+  "type": "create:filling",
+  "ingredients": [
+    {
+      "item": "minecraft:bucket"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "cbc_gc:starch_paste",
+      "amount": 1000
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:starch_paste_bucket",
+      "count": 1
+    }
+  ]
+}

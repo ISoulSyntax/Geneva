@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Меню био-верстака: корпус, результат, четыре пробирки и инвентарь игрока.
+ * Меню биоверстака: корпус, результат, пустая пробирка, наборы и инвентарь.
  *
  * <p>Physical module transfers use a separate button range; legacy level-changing requests are rejected.
  */
@@ -104,34 +104,21 @@ public class CbcGcBioWorkbenchMenu extends AbstractContainerMenu {
             }
         });
 
-        for (int i = 0; i < 4; i++) {
-            final int tubeIndex = i;
-            addSlot(new Slot(container, CbcGcBioWorkbenchBlockEntity.REAGENT_FIRST + i, 330 + i * 42, 452) {
-                @Override
-                public boolean mayPlace(ItemStack stack) {
-                    return !working() && stack.is(net.mcreator.cbcgc.init.CbcGcModItems.TEST_TUBE.get())
-                            && (tubeIndex < 3 || (net.mcreator.cbcgc.item.CbcGcTestTubeItem.fluid(stack).isEmpty()
-                            && !net.mcreator.cbcgc.bio.CbcGcTubePathogens.filled(stack)));
+        for(int i=0;i<CbcGcBioWorkbenchBlockEntity.REAGENT_COUNT;i++) {
+            int arm=i;
+            addSlot(new Slot(container,CbcGcBioWorkbenchBlockEntity.REAGENT_FIRST+i,330+i*42,452) {
+                @Override public boolean mayPlace(ItemStack stack) {
+                    return !working() && reagents().get(arm).accepts(stack);
                 }
-
-                @Override
-                public boolean mayPickup(Player player) { return !working(); }
-
-                @Override
-                public int getMaxStackSize() { return 1; }
+                @Override public boolean mayPickup(Player player) {return !working();}
+                @Override public int getMaxStackSize() {return 1;}
             });
         }
-
-        for (int i = 0; i < 2; i++) {
-            final var kind = i == 0 ? net.mcreator.cbcgc.item.CbcGcBioKitItem.Kind.AMINO
-                    : net.mcreator.cbcgc.item.CbcGcBioKitItem.Kind.NUCLEOTIDE;
-            addSlot(new Slot(container,CbcGcBioWorkbenchBlockEntity.AMINO_SLOT+i,530+i*50,452) {
-                @Override
-                public boolean mayPlace(ItemStack stack) {
-                    return !working() && net.mcreator.cbcgc.item.CbcGcBioKitItem.kit(stack,kind) != null;
-                }
-                @Override
-                public boolean mayPickup(Player player) { return !working(); }
+        for(var supply:WorkbenchSupply.values()) {
+            addSlot(new Slot(container,supply.slot,456+supply.ordinal()*62,452) {
+                @Override public boolean mayPlace(ItemStack stack) {return !working() && supply.accepts(stack);}
+                @Override public boolean mayPickup(Player player) {return !working();}
+                @Override public int getMaxStackSize() {return supply==WorkbenchSupply.TUBE?1:64;}
             });
         }
         for (int i = CbcGcBioWorkbenchBlockEntity.MODULE_FIRST; i < CbcGcBioWorkbenchBlockEntity.CONTAINER_SIZE; i++) {
@@ -174,7 +161,15 @@ public class CbcGcBioWorkbenchMenu extends AbstractContainerMenu {
         return index >= 0 && index < data.getCount() ? data.get(index) : 0;
     }
 
-    private boolean working() {
+    public int required(WorkbenchSupply supply) {return supply.required(data);}
+    public java.util.List<WorkbenchReagent> reagents() {
+        return WorkbenchReagent.forType(net.mcreator.cbcgc.bio.CbcGcPathogenType.byIndex(data(CbcGcBioWorkbenchBlockEntity.DATA_TYPE)));
+    }
+    public boolean armReady(int arm) {
+        return reagents().get(arm).accepts(getSlot(CbcGcBioWorkbenchBlockEntity.REAGENT_FIRST+arm).getItem());
+    }
+    public boolean supplied(WorkbenchSupply supply) {return supply.satisfied(getSlot(supply.slot).getItem(),data);}
+    public boolean working() {
         return data(CbcGcBioWorkbenchBlockEntity.DATA_PROGRESS_TOTAL) > 0
                 && data(CbcGcBioWorkbenchBlockEntity.DATA_PROGRESS) < data(CbcGcBioWorkbenchBlockEntity.DATA_PROGRESS_TOTAL);
     }
@@ -204,10 +199,11 @@ public class CbcGcBioWorkbenchMenu extends AbstractContainerMenu {
                 + net.mcreator.cbcgc.bio.CbcGcPathogenModules.MVP.size()) {
             return blockEntity.installCarriedModule(player,id-BUTTON_CARRIED_MODULE_BASE);
         }
+        // Keep the paid physical-item action for the legacy card UI.
         if (id >= BUTTON_UPGRADE_BASE && id < BUTTON_UPGRADE_BASE + net.mcreator.cbcgc.bio.CbcGcPathogenModules.MVP.size()) {
-            if(blockEntity.workspace().owner(id-BUTTON_UPGRADE_BASE)!=null)return false;
+            if(blockEntity.workspace().owner(id-BUTTON_UPGRADE_BASE)!=null || player.isSpectator())return false;
             if (player instanceof ServerPlayer serverPlayer) blockEntity.startUpgrade(serverPlayer,id-BUTTON_UPGRADE_BASE);
-            return true;
+            return blockEntity.isCrafting();
         }
         if (id >= BUTTON_TYPE_BASE && id < BUTTON_TYPE_BASE + net.mcreator.cbcgc.bio.CbcGcPathogenType.values().length) {
             blockEntity.setPathogenType(id - BUTTON_TYPE_BASE);
@@ -305,7 +301,7 @@ public class CbcGcBioWorkbenchMenu extends AbstractContainerMenu {
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        if (index < 0 || index >= slots.size()) return ItemStack.EMPTY;
+        if (working() || index < 0 || index >= slots.size()) return ItemStack.EMPTY;
         ItemStack result = ItemStack.EMPTY;
         Slot slot = slots.get(index);
         if (slot != null && slot.hasItem()) {
@@ -318,8 +314,11 @@ public class CbcGcBioWorkbenchMenu extends AbstractContainerMenu {
                 }
             } else {
                 if (stack.is(net.mcreator.cbcgc.init.CbcGcModItems.TEST_TUBE.get())) {
-                    if (!moveItemStackTo(stack, CbcGcBioWorkbenchBlockEntity.REAGENT_FIRST,
-                            CbcGcBioWorkbenchBlockEntity.PATHOGEN_TUBE_SLOT+1, false)) return ItemStack.EMPTY;
+                    int receiver=CbcGcBioWorkbenchBlockEntity.PATHOGEN_TUBE_SLOT;
+                    // Reserve the first empty tube for the result. Filled tubes only fit the arms.
+                    if(!moveItemStackTo(stack,receiver,receiver+1,false)
+                            && !moveItemStackTo(stack,CbcGcBioWorkbenchBlockEntity.REAGENT_FIRST,receiver,false))
+                        return ItemStack.EMPTY;
                 } else if (stack.getItem() instanceof net.mcreator.cbcgc.item.CbcGcBioKitItem) {
                     if (!moveItemStackTo(stack,CbcGcBioWorkbenchBlockEntity.AMINO_SLOT,
                             CbcGcBioWorkbenchBlockEntity.NUCLEOTIDE_SLOT+1,false)) return ItemStack.EMPTY;

@@ -13,8 +13,10 @@ import net.minecraft.world.item.ItemStack;
 public final class CbcGcSyringePathogens {
     public static java.util.List<CbcGcBioTrace> contents(ItemStack syringe){return syringe.getOrDefault(CbcGcModDataComponents.SYRINGE_CONTENTS,java.util.List.of());}
     public static java.util.List<CbcGcBioTrace> needle(ItemStack syringe){return syringe.getOrDefault(CbcGcModDataComponents.DIRTY_NEEDLE,java.util.List.of());}
-    public static boolean filled(ItemStack syringe){return CbcGcSyringeItem.sample(syringe)!=null || !contents(syringe).isEmpty();}
+    public static boolean filled(ItemStack syringe){return CbcGcInjection.loaded(syringe) || CbcGcSyringeItem.sample(syringe)!=null || !contents(syringe).isEmpty();}
     public static void empty(ItemStack syringe) {
+        syringe.remove(CbcGcModDataComponents.INJECTION);
+        syringe.remove(CbcGcModDataComponents.IMMUNE_DOSE);
         syringe.remove(CbcGcModDataComponents.BLOOD_SAMPLE);syringe.remove(CbcGcModDataComponents.SYRINGE_CONTENTS);
         syringe.set(DataComponents.MAX_STACK_SIZE,1);
     }
@@ -36,7 +38,7 @@ public final class CbcGcSyringePathogens {
     }
     public static InteractionResult inject(Player user,LivingEntity target,InteractionHand hand) {
         var syringe=user.getItemInHand(hand);
-        if(!filled(syringe) || target.level()!=user.level() || !target.isAlive() || target.isSpectator() || !user.isAlive() || user.isSpectator()
+        if(CbcGcInjection.loaded(syringe) || !filled(syringe) || target.level()!=user.level() || !target.isAlive() || target.isSpectator() || !user.isAlive() || user.isSpectator()
                 || target!=user && !user.canInteractWithEntity(target,0) || user.getCooldowns().isOnCooldown(syringe.getItem()))return InteractionResult.FAIL;
         if(user.level() instanceof ServerLevel world) {
             if(!CbcGcTransmission.recipient(target) || !world.mayInteract(user,target.blockPosition())
@@ -73,7 +75,7 @@ public final class CbcGcSyringePathogens {
     public static boolean pourIntoTube(Player user,InteractionHand hand) {
         var syringe=user.getItemInHand(hand);var other=hand==InteractionHand.MAIN_HAND?InteractionHand.OFF_HAND:InteractionHand.MAIN_HAND;
         var tube=user.getItemInHand(other);
-        if(!syringe.is(CbcGcModItems.SYRINGE) || !filled(syringe) || syringe.getCount()!=1 || !tube.is(CbcGcModItems.TEST_TUBE)
+        if(!syringe.is(CbcGcModItems.SYRINGE) || CbcGcInjection.loaded(syringe) || !filled(syringe) || syringe.getCount()!=1 || !tube.is(CbcGcModItems.TEST_TUBE)
                 || CbcGcTubePathogens.filled(tube) || !user.isAlive() || user.isSpectator() || user.getCooldowns().isOnCooldown(syringe.getItem()))return false;
         if(!CbcGcTubePathogens.compatible(contents(syringe),CbcGcTubePathogens.residue(tube)))return false;
         if(!user.level().isClientSide) {

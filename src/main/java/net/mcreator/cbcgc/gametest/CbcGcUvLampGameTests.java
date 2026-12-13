@@ -2,6 +2,9 @@ package net.mcreator.cbcgc.gametest;
 
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPoint;
+import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import net.mcreator.cbcgc.CbcGcMod;
 import net.mcreator.cbcgc.bio.*;
@@ -17,14 +20,88 @@ import net.minecraft.world.*;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.*;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.gametest.*;
+import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
+import net.minecraft.world.entity.MobSpawnType;
 import java.util.*;
 
 @GameTestHolder(CbcGcMod.MODID)
 @PrefixGameTestTemplate(false)
 public final class CbcGcUvLampGameTests {
+    @GameTest(template="empty",timeoutTicks=40)
+    public static void createArmRefillsOnlySpentLampAndDoesNotConsumeOnSimulation(GameTestHelper h) {
+        var level=h.getLevel();
+        var lamp=lamp(h,new BlockPos(3,4,3),AttachFace.CEILING,Direction.NORTH,0);
+        var point=ArmInteractionPoint.create(level,lamp.getBlockPos(),lamp.getBlockState());
+        var tubes=new ItemStack(AllItems.ELECTRON_TUBE.get(),3);
+        h.assertTrue(point!=null && point.isValid() && point.getSlotCount(null)==0,"lamp is a deposit-only Create target");
+        h.assertTrue(!point.insert(null,new ItemStack(Items.STONE),false).isEmpty(),"wrong item not consumed");
+        h.assertTrue(point.insert(null,tubes,true).getCount()==2 && !lamp.active(System.currentTimeMillis())
+                && tubes.getCount()==3,"simulation reports exact capacity without charging");
+        var rest=point.insert(null,tubes,false);
+        h.assertTrue(rest.getCount()==2 && lamp.active(System.currentTimeMillis()),"one tube charges lamp");
+        h.assertTrue(point.isValid() && point.insert(null,rest,true).getCount()==2
+                && point.insert(null,rest,false).getCount()==2,"active lamp still selected but no double charge");
+        lamp.refreshCharge(System.currentTimeMillis()+CbcGcUvLampBlockEntity.CHARGE_MILLIS+1);
+        h.assertTrue(point.insert(null,rest,false).getCount()==1 && lamp.active(System.currentTimeMillis()),"same arm can recharge");
+        h.succeed();
+    }
+
+    @GameTest(template="empty",timeoutTicks=120)
+    public static void createArmTransfersOneTubeFromDepotPerChargeAfterLoadingTargets(GameTestHelper h) {
+        var level=h.getLevel();
+        var pos=new BlockPos(3,2,3);
+        h.setBlock(pos,AllBlocks.MECHANICAL_ARM.getDefaultState());
+        var arm=(ArmBlockEntity)level.getBlockEntity(h.absolutePos(pos));
+        var source=depot(h,pos.west(2),new ItemStack(AllItems.ELECTRON_TUBE.get(),3));
+        var lamp=lamp(h,pos.east(2).above(2),AttachFace.CEILING,Direction.NORTH,0);
+        var take=ArmInteractionPoint.create(level,source.getBlockPos(),source.getBlockState());
+        take.cycleMode();
+        var deposit=ArmInteractionPoint.create(level,lamp.getBlockPos(),lamp.getBlockState());
+        var points=new net.minecraft.nbt.ListTag();
+        points.add(take.serialize(arm.getBlockPos()));
+        points.add(deposit.serialize(arm.getBlockPos()));
+        var tag=arm.saveWithoutMetadata(level.registryAccess());
+        tag.put("InteractionPoints",points);
+        arm.loadWithComponents(tag,level.registryAccess());
+        var gear=pos.north();
+        h.setBlock(gear,AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS,Direction.Axis.Y));
+        h.setBlock(gear.below(),AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING,Direction.UP));
+        ((CreativeMotorBlockEntity)level.getBlockEntity(h.absolutePos(gear.below()))).generatedSpeed.setValue(256);
+        for(int remaining:new int[]{2,1})h.runAfterDelay(remaining==2?50:100,()->{
+            h.assertTrue(arm.getSpeed()!=0,"arm connected to motor");
+            h.assertTrue(lamp.active(System.currentTimeMillis()),"lamp must charge from depot: "+arm.saveWithoutMetadata(level.registryAccess()));
+            h.assertTrue(source.getHeldItem().getCount()==remaining,"no extra tube picked up while charged");
+            if(remaining==2)lamp.refreshCharge(System.currentTimeMillis()+CbcGcUvLampBlockEntity.CHARGE_MILLIS+1);
+            else h.succeed();
+        });
+    }
+
+    @GameTest(template="empty",timeoutTicks=40)
+    public static void uvSuppressesSpawnsOnlyInDirectActiveField(GameTestHelper h) {
+        var level=h.getLevel();
+        var lamp=lamp(h,new BlockPos(3,5,3),AttachFace.CEILING,Direction.NORTH,0);
+        var mob=net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+        mob.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3,1,3))));
+        java.util.function.Predicate<MobSpawnType> denied=reason->{
+            var event=new MobSpawnEvent.PositionCheck(mob,level,reason,null);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
+            return event.getResult()==MobSpawnEvent.PositionCheck.Result.FAIL;
+        };
+        h.assertFalse(denied.test(MobSpawnType.NATURAL),"inactive");
+        lamp.charge(System.currentTimeMillis());
+        h.assertTrue(denied.test(MobSpawnType.NATURAL) && denied.test(MobSpawnType.SPAWNER),"lit spawn blocked");
+        h.assertFalse(denied.test(MobSpawnType.SPAWN_EGG),"manual placement allowed");
+        h.setBlock(new BlockPos(3,3,3),Blocks.STONE);
+        h.assertFalse(denied.test(MobSpawnType.NATURAL),"solid wall blocks UV");
+        lamp(h,new BlockPos(5,1,3),AttachFace.FLOOR,Direction.NORTH,System.currentTimeMillis());
+        h.assertTrue(denied.test(MobSpawnType.NATURAL),"floor lamp covers nearby spawn spaces too");
+        h.succeed();
+    }
+
     private static final String BODY="chassis=genome:dsdna,capsid:brick,envelope:naked,surface:classic;modules=";
     public static CbcGcUvLampBlockEntity lamp(GameTestHelper h,BlockPos pos,AttachFace face,Direction facing,long now) {
         var state=CbcGcModBlocks.UV_LAMP.get().defaultBlockState().setValue(CbcGcUvLampBlock.FACE,face).setValue(CbcGcUvLampBlock.FACING,facing);

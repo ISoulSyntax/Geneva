@@ -16,7 +16,8 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-public final class CbcGcMedicalAnalyzerMenu extends AbstractContainerMenu {
+public final class CbcGcMedicalAnalyzerMenu extends AbstractContainerMenu implements CbcGcLabMenu {
+    @Override public int[] slotPositions(){return new int[]{21,67,113,196};}
     private final CbcGcMedicalAnalyzerBlockEntity be;
     private final ContainerData data;
     public CbcGcMedicalAnalyzerMenu(int id,Inventory inventory,FriendlyByteBuf buf) {
@@ -25,23 +26,23 @@ public final class CbcGcMedicalAnalyzerMenu extends AbstractContainerMenu {
     public CbcGcMedicalAnalyzerMenu(int id,Inventory inventory,CbcGcMedicalAnalyzerBlockEntity be) {
         super(CbcGcModMenus.MEDICAL_ANALYZER.get(),id);this.be=be;
         Container container=be==null || inventory.player.level().isClientSide?new SimpleContainer(4):be;
-        data=be==null || inventory.player.level().isClientSide?new SimpleContainerData(6):be.data;
+        data=be==null || inventory.player.level().isClientSide?new SimpleContainerData(7):be.data;
+        int[] xs=slotPositions();
         for(int i=0;i<4;i++) {
             final int index=i;
-            addSlot(new Slot(container,i,25+i*48,44) {
+            addSlot(new Slot(container,i,xs[i],SAMPLE_Y) {
                 @Override public boolean mayPlace(ItemStack stack) {
                     if(working())return false;
                     return index==0?stack.is(CbcGcModItems.TEST_TUBE) && CbcGcSyringeItem.sample(stack)!=null
                             :index==1?CbcGcBioKitItem.kit(stack,CbcGcBioKitItem.Kind.NUCLEOTIDE)!=null
-                            :index==2 && stack.is(net.minecraft.world.item.Items.PAPER)
-                                && !net.mcreator.cbcgc.bio.CbcGcMedicalReport.get(stack).contains("Snapshot");
+                            :index==2 && CbcGcMedicalAnalyzerBlockEntity.blankPaper(stack);
                 }
                 @Override public boolean mayPickup(Player player){return !working();}
                 @Override public int getMaxStackSize(){return index==0 || index==3?1:64;}
             });
         }
-        for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(inventory,9+row*9+col,25+col*18,115+row*18));
-        for(int col=0;col<9;col++)addSlot(new Slot(inventory,col,25+col*18,173));
+        for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(inventory,9+row*9+col,PLAYER_X+col*18,PLAYER_Y+row*18));
+        for(int col=0;col<9;col++)addSlot(new Slot(inventory,col,PLAYER_X+col*18,HOTBAR_Y));
         addDataSlots(data);
     }
     public int data(int index){return data.get(index);}

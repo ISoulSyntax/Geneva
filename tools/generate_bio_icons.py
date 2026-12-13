@@ -275,24 +275,6 @@ def module_icon(name):
     return c
 
 
-def kit_icon(amino, tier):
-    c = Canvas()
-    c.poly([(12, 3), (20, 3), (20, 10), (29, 26), (28, 29), (4, 29), (3, 26), (12, 10)], (45, 65, 77))
-    c.poly([(14, 5), (18, 5), (18, 11), (27, 26), (26, 27), (6, 27), (5, 26), (14, 11)], (154, 203, 218, 180))
-    fluid = (13, 77, 46) if amino else (28, 91, 194)
-    c.poly([(11, 16), (21, 16), (26, 26), (6, 26)], fluid)
-    c.line((11, 16), (21, 16), (40, 141, 85) if amino else (79, 175, 250), 1)
-    c.rect(11, 2, 10, 3, (207, 227, 231)); c.line((13, 6), (13, 11), (226, 248, 255))
-    c.line((11, 13), (6, 24), (226, 248, 255)); c.dot(21, 20, (104, 183, 139) if amino else (130, 201, 255))
-    # Roman numerals sit on the dark liquid for contrast, not on the glass rim.
-    start = 16-(tier*3-1)//2
-    for i in range(tier):
-        c.rect(start+i*3-1, 19, 3, 1, (248, 232, 181))
-        c.rect(start+i*3, 19, 1, 6, (248, 232, 181))
-        c.rect(start+i*3-1, 24, 3, 1, (248, 232, 181))
-    return c
-
-
 def model(name, texture):
     (MODELS / (name+'.json')).write_text(json.dumps({'parent': 'minecraft:item/generated',
             'textures': {'layer0': 'cbc_gc:item/'+texture}}, indent=2)+'\n', encoding='utf-8')
@@ -309,11 +291,6 @@ def main():
             'overrides': [{'predicate': {'cbc_gc:module_icon': i+1}, 'model': 'cbc_gc:item/module_'+name}
                           for i, name in enumerate(MODULES)]}
     (MODELS / 'pathogen_module.json').write_text(json.dumps(base, indent=2)+'\n', encoding='utf-8')
-    for kind in ('amino_acid', 'nucleotide'):
-        for tier, quality in enumerate(('basic', 'purified', 'precision'), 1):
-            name = quality+'_'+kind+'_kit'
-            icon = kit_icon(kind == 'amino_acid', tier); icons.append(icon)
-            icon.save(TEXTURES / (name+'.png')); model(name, name)
     preview = Canvas(256)
     for i, icon in enumerate(icons):
         x0, y0 = (i%8)*32, (i//8)*32
@@ -330,15 +307,8 @@ def main():
     back = Canvas(); back.rect(0, 0, 32, 32, (60, 51, 58)); back.rect(7, 7, 18, 18, (28, 24, 31))
     back.rect(10, 10, 12, 12, (135, 121, 106)); back.rect(13, 13, 6, 6, (40, 34, 39))
     back.save(ASSETS / 'textures/block/blood_analyzer_back.png')
-    concentrate = Canvas()
-    concentrate.poly([(8, 5), (23, 5), (26, 9), (25, 27), (7, 27), (6, 9)], (56, 71, 61))
-    concentrate.rect(9, 8, 14, 16, (34, 107, 65))
-    concentrate.rect(8, 4, 16, 4, (179, 185, 146))
-    concentrate.line((10, 10), (10, 21), (110, 173, 113), 2)
-    concentrate.rect(12, 13, 8, 8, (206, 203, 153))
-    concentrate.poly([(14, 19), (14, 16), (19, 14), (18, 18)], (27, 92, 49))
-    concentrate.save(TEXTURES / 'organic_concentrate.png')
-    print(f'Generated {len(MODULES)} module pictograms, invalid-module icon, 6 flasks and item models.')
+    # Kits and concentrate now belong to generate_diagnostic_assets.py.
+    print(f'Generated {len(MODULES)} module pictograms, invalid-module icon and item models.')
 
 
 if __name__ == '__main__':

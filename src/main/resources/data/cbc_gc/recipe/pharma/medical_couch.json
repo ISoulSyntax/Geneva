@@ -1,0 +1,27 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "pattern": [
+    "WLL",
+    "AAA",
+    "I I"
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:white_wool"
+    },
+    "L": {
+      "item": "cbc_gc:linen_fabric"
+    },
+    "A": {
+      "item": "cbc_gc:aluminum_plate"
+    },
+    "I": {
+      "item": "create:andesite_alloy"
+    }
+  },
+  "result": {
+    "id": "cbc_gc:medical_couch",
+    "count": 1
+  }
+}

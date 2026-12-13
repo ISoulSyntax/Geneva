@@ -1,0 +1,30 @@
+{
+  "textures": {
+    "shaft": "create:block/axis_top"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        6,
+        16.01
+      ],
+      "to": [
+        10,
+        10,
+        16.01
+      ],
+      "faces": {
+        "south": {
+          "texture": "#shaft",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

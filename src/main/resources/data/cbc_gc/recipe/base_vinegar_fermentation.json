@@ -1,0 +1,8 @@
+{
+  "type":"create:mixing","processing_time":1200,
+  "ingredients":[
+    {"type":"neoforge:single","fluid":"cbc_gc:apple_juice","amount":500},
+    {"item":"minecraft:brown_mushroom"}
+  ],
+  "results":[{"id":"cbc_gc:vinegar","amount":250}]
+}

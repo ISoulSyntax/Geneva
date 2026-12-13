@@ -1,0 +1,22 @@
+{
+  "parent": "cbc_gc:block/iv_drip_4",
+  "display": {
+    "gui": {
+      "rotation": [
+        20,
+        70,
+        0
+      ],
+      "translation": [
+        -0.6,
+        2,
+        0
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    }
+  }
+}

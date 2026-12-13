@@ -92,6 +92,15 @@ public final class CbcGcAnimatedSymptoms {
         }
         if(states.isEmpty()) ACTIVE.remove(entity);
     }
+    public static void stopVomiting(LivingEntity entity) {
+        var states=ACTIVE.get(entity);
+        if(states==null)return;
+        var attack=states.remove("vomiting");
+        if(attack==null)return;
+        if(states.isEmpty())ACTIVE.remove(entity);
+        attack.remaining=0;
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity,state(entity,attack));
+    }
     public static void clear(LivingEntity entity) {
         var states=ACTIVE.remove(entity); if(states==null) return;
         for(var a:states.values()) { a.remaining=0; PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity,state(entity,a)); }

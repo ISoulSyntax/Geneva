@@ -24,23 +24,15 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** Лабораторный станок: один контроллер, задний привод Create и занимающие место части.
- * Компактный вариант занимает 1×1×2.3, широкий — 3×3×2.3 блока.
+ * Биоверстак занимает 1×1×2.3 блока.
  * Части без инвентаря перенаправляют взаимодействие контроллеру: дублирования лута нет.
  */
 public class CbcGcBioWorkbenchBlock extends KineticBlock implements EntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    private final boolean wide;
-
-    public CbcGcBioWorkbenchBlock(Properties properties) { this(properties, false); }
-
-    public CbcGcBioWorkbenchBlock(Properties properties, boolean wide) {
+    public CbcGcBioWorkbenchBlock(Properties properties) {
         super(properties);
-        this.wide = wide;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
-
-    public boolean isWide() { return wide; }
-    public int radius() { return wide ? 1 : 0; }
 
     /** Поворот готового многоблочного корпуса не должен оставлять старые части.
      * Направление выбирается при установке; для смены направления станок переставляют.
@@ -53,16 +45,8 @@ public class CbcGcBioWorkbenchBlock extends KineticBlock implements EntityBlock 
         return net.minecraft.world.level.material.PushReaction.BLOCK;
     }
 
-    /** У широкого станка контроллер сзади, чтобы вал был доступен извне 3×3. */
-    public java.util.List<BlockPos> occupied(BlockPos root, Direction front) {
-        java.util.List<BlockPos> result = new java.util.ArrayList<>();
-        for (int x = -radius(); x <= radius(); x++)
-            for (int depth = 0; depth <= (wide ? 2 : 0); depth++)
-                for (int y = 0; y < 3; y++) {
-                    BlockPos at = root.relative(front.getClockWise(), x).relative(front, depth).above(y);
-                    if (!at.equals(root)) result.add(at);
-                }
-        return result;
+    public java.util.List<BlockPos> occupied(BlockPos root) {
+        return java.util.List.of(root.above(),root.above(2));
     }
 
     @Override
@@ -73,9 +57,9 @@ public class CbcGcBioWorkbenchBlock extends KineticBlock implements EntityBlock 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockPos pos = context.getClickedPos();
-        for (BlockPos part : occupied(pos, context.getHorizontalDirection().getOpposite())) {
-                    if (context.getLevel().isOutsideBuildHeight(part)
-                            || !context.getLevel().getBlockState(part).canBeReplaced()) return null;
+        for (BlockPos part : occupied(pos)) {
+            if (context.getLevel().isOutsideBuildHeight(part)
+                    || !context.getLevel().getBlockState(part).canBeReplaced()) return null;
         }
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
@@ -84,12 +68,12 @@ public class CbcGcBioWorkbenchBlock extends KineticBlock implements EntityBlock 
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
         super.onPlace(state, level, pos, old, moved);
         if (level.isClientSide || old.is(state.getBlock())) return;
-        for (BlockPos at : occupied(pos, state.getValue(FACING))) {
-                    // Прямые команды/структуры не должны затирать чужие блоки.
-                    if (level.getBlockState(at).canBeReplaced())
-                        level.setBlock(at, CbcGcModBlocks.BIO_WORKBENCH_PART.get().defaultBlockState()
-                                .setValue(CbcGcBioWorkbenchPartBlock.OFFSET,
-                                        (at.getX()-pos.getX()+2)*15 + (at.getY()-pos.getY())*5 + at.getZ()-pos.getZ()+2), 3);
+        for (BlockPos at : occupied(pos)) {
+            // Прямые команды/структуры не должны затирать чужие блоки.
+            if (level.getBlockState(at).canBeReplaced())
+                level.setBlock(at, CbcGcModBlocks.BIO_WORKBENCH_PART.get().defaultBlockState()
+                        .setValue(CbcGcBioWorkbenchPartBlock.OFFSET,
+                                CbcGcBioWorkbenchPartBlock.verticalOffset(at.getY()-pos.getY())), 3);
         }
     }
 
@@ -124,11 +108,11 @@ public class CbcGcBioWorkbenchBlock extends KineticBlock implements EntityBlock 
         if (!state.is(next.getBlock())) {
             if (level.getBlockEntity(pos) instanceof CbcGcBioWorkbenchBlockEntity workbench)
                 Containers.dropContents(level, pos, workbench);
-            for (BlockPos at : occupied(pos, state.getValue(FACING))) {
-                        BlockState part = level.getBlockState(at);
-                        if (part.getBlock() instanceof CbcGcBioWorkbenchPartBlock
-                                && CbcGcBioWorkbenchPartBlock.controller(at, part).equals(pos))
-                            level.removeBlock(at, false);
+            for (BlockPos at : occupied(pos)) {
+                BlockState part = level.getBlockState(at);
+                if (part.getBlock() instanceof CbcGcBioWorkbenchPartBlock
+                        && CbcGcBioWorkbenchPartBlock.controller(at, part).equals(pos))
+                    level.removeBlock(at, false);
             }
         }
         super.onRemove(state, level, pos, next, moved);

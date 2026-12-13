@@ -16,7 +16,7 @@ public final class CbcGcThermometerReportRecipe extends CustomRecipe {
         for(int i=0;i<input.size();i++) {
             var stack=input.getItem(i);if(stack.isEmpty())continue;
             if(stack.is(CbcGcModItems.THERMOMETER) && tool.isEmpty())tool=stack;
-            else if(stack.is(Items.PAPER) && stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA)==null && !paper)paper=true;
+            else if(!paper && net.mcreator.cbcgc.diagnostic.CbcGcDiagnosticReports.blankPaper(stack))paper=true;
             else return ItemStack.EMPTY;
         }
         var data=CbcGcDiagnosticItem.data(tool);

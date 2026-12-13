@@ -28,6 +28,8 @@ public class CbcGcModParticles {
 
     public static final DeferredHolder<ParticleType<?>, CbcGcVaporParticleType> VAPOR =
             REGISTRY.register("vapor", CbcGcVaporParticleType::new);
+    public static final DeferredHolder<ParticleType<?>,net.minecraft.core.particles.SimpleParticleType> EXPERIMENTAL_FOG =
+            REGISTRY.register("experimental_fog",()->new net.minecraft.core.particles.SimpleParticleType(false));
     public static final DeferredHolder<ParticleType<?>,net.minecraft.core.particles.SimpleParticleType> FIRE_CORE =
             REGISTRY.register("fire_core",()->new net.minecraft.core.particles.SimpleParticleType(false));
     public static final DeferredHolder<ParticleType<?>,net.minecraft.core.particles.SimpleParticleType> FIRE_WISP =

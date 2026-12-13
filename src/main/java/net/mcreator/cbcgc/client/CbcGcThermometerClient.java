@@ -48,8 +48,9 @@ public final class CbcGcThermometerClient {
         if(wearing(mc.player)) {
             if(!useLatched)PacketDistributor.sendToServer(new CbcGcThermometerRemovePayload());
             event.setCanceled(true);event.setSwingHand(false);
-        } else if(useLatched && (mc.player.getMainHandItem().is(CbcGcModItems.THERMOMETER)
-                || mc.player.getOffhandItem().is(CbcGcModItems.THERMOMETER))) {
+        } else if(!mc.player.getItemInHand(event.getHand()).is(CbcGcModItems.THERMOMETER)) {
+            return;
+        } else if(useLatched) {
             // Holding RMB after retrieval must not place the just-returned instrument back under the arm.
             event.setCanceled(true);event.setSwingHand(false);
         }
@@ -61,17 +62,31 @@ public final class CbcGcThermometerClient {
         if(event.getHand()!=InteractionHand.MAIN_HAND || !wearing(mc.player) || mc.player.isInvisible())return;
         var pose=event.getPoseStack();pose.pushPose();
         int side=mc.player.getMainArm()==HumanoidArm.RIGHT?1:-1;
-        pose.translate(side*.48,-.60,-.85);
-        // Stand the sprite on its edge, aligning its diagonal stem with forward (-Z).
-        pose.mulPose(Axis.YP.rotationDegrees(90));pose.mulPose(Axis.ZP.rotationDegrees(-51));
-        pose.scale(.32f,.32f,.32f);
+        pose.translate(side*.355,-.536,-.85);
+        pose.mulPose(Axis.ZP.rotationDegrees(-side*10));
+        pose.scale(-.27f*side,.27f,.27f);
         draw(pose,event.getMultiBufferSource(),event.getPackedLight(),mc.player.getId());
         pose.popPose();
     }
     private static void draw(PoseStack pose,MultiBufferSource buffers,int light,int seed) {
         var mc=Minecraft.getInstance();
-        mc.getItemRenderer().renderStatic(new ItemStack(CbcGcModItems.THERMOMETER.get()),ItemDisplayContext.FIXED,
+        mc.getItemRenderer().renderStatic(new ItemStack(CbcGcModItems.THERMOMETER.get()),ItemDisplayContext.NONE,
                 light,OverlayTexture.NO_OVERLAY,pose,buffers,mc.level,seed);
+    }
+    /** Both the ordinary player layer and the couch's headless first-person model use this seam. */
+    static void underarm(PlayerModel<AbstractClientPlayer> model,AbstractClientPlayer player,
+                         PoseStack pose,MultiBufferSource buffers,int light) {
+        if(!wearing(player) || player.isInvisible())return;
+        int side=player.getMainArm()==HumanoidArm.RIGHT?-1:1;
+        pose.pushPose();
+        model.body.translateAndRotate(pose);
+        // The red tip is tucked under the sleeve; the scale faces the patient.
+        pose.translate(side*.293,.326,-.213);
+        pose.mulPose(Axis.YP.rotationDegrees(75*side));
+        pose.mulPose(Axis.ZP.rotationDegrees(-18*side));
+        pose.scale(.265f*side,.265f,.265f);
+        draw(pose,buffers,light,player.getId());
+        pose.popPose();
     }
     public static void layers(EntityRenderersEvent.AddLayers event) {
         for(var skin:event.getSkins()) {
@@ -83,12 +98,7 @@ public final class CbcGcThermometerClient {
         UnderarmLayer(PlayerRenderer renderer){super(renderer);}
         @Override public void render(PoseStack pose,MultiBufferSource buffers,int light,AbstractClientPlayer player,
                 float swing,float swingAmount,float partial,float age,float yaw,float pitch) {
-            if(!wearing(player) || player.isInvisible())return;
-            pose.pushPose();getParentModel().body.translateAndRotate(pose);
-            int side=player.getMainArm()==HumanoidArm.RIGHT?-1:1;
-            pose.translate(side*.22,.37,-.14);
-            pose.mulPose(Axis.YP.rotationDegrees(90));pose.mulPose(Axis.ZP.rotationDegrees(-51));
-            pose.scale(.28f,.28f,.28f);draw(pose,buffers,light,player.getId());pose.popPose();
+            underarm(getParentModel(),player,pose,buffers,light);
         }
     }
     private CbcGcThermometerClient(){}

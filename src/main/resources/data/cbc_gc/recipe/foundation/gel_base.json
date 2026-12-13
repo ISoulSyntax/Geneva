@@ -1,0 +1,23 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:aloe_leaf"
+    },
+    {
+      "item": "cbc_gc:starch"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "cbc_gc:distilled_water",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:gel_base",
+      "count": 2
+    }
+  ],
+  "processing_time": 200
+}

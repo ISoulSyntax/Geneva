@@ -46,12 +46,14 @@ public final class CbcGcOrganFailure {
         var options=new java.util.ArrayList<>(pool(level));
         while(!options.isEmpty()) {
             String selected=options.remove(entity.getRandom().nextInt(options.size()));
+            int treated=CbcGcTreatment.symptomLevel(entity,selected,level);
+            if(treated==0)return false; // A prevented attack must not reroll into another symptom.
             boolean applied;
             INVOKING.set(true);
             try { applied=CbcGcSimpleSymptoms.debugApply(entity,selected,level); }
             finally { INVOKING.remove(); }
             if(!applied) continue; // unavailable target/cooldown: retry remaining equally likely eligible symptoms
-            int ticks=duration(selected,level);
+            int ticks=duration(selected,treated);
             ACTIVE.put(entity,new Attack(selected,ticks));
             entity.addEffect(new MobEffectInstance(CbcGcModMobEffects.ORGAN_FAILURE,ticks,level-1,false,false,true));
             return true;

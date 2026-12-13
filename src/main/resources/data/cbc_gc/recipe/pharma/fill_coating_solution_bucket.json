@@ -1,0 +1,19 @@
+{
+  "type": "create:filling",
+  "ingredients": [
+    {
+      "item": "minecraft:bucket"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "cbc_gc:coating_solution",
+      "amount": 1000
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:coating_solution_bucket",
+      "count": 1
+    }
+  ]
+}

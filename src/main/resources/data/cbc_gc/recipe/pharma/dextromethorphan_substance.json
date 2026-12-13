@@ -1,0 +1,21 @@
+{
+  "type": "cbc_gc:pharma_processing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:aromatic_fraction"
+    },
+    {
+      "item": "cbc_gc:chiral_resin"
+    },
+    {
+      "item": "cbc_gc:heterocyclic_fraction"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:dextromethorphan_substance",
+      "count": 2
+    }
+  ],
+  "processing_time": 420
+}

@@ -1,0 +1,11 @@
+{
+  "type":"create:mechanical_crafting","accept_mirrored":false,
+  "pattern":[" B ","ACA"," S "],
+  "key":{
+    "B":{"item":"create:brass_hand"},
+    "A":{"item":"cbc_gc:aluminum_plate"},
+    "C":{"item":"cbc_gc:aluminum_casing"},
+    "S":{"item":"create:shaft"}
+  },
+  "result":{"id":"cbc_gc:pharma_packer","count":1}
+}

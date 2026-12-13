@@ -3,6 +3,7 @@ package net.mcreator.cbcgc.init;
 import net.mcreator.cbcgc.gasmask.CbcGcFilterGroup;
 import net.mcreator.cbcgc.gasmask.CbcGcGasMaskFilters;
 import net.mcreator.cbcgc.item.*;
+import net.mcreator.cbcgc.bio.CbcGcTreatment.Aid;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -13,13 +14,56 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class CbcGcModItems {
     public static final DeferredRegister.Items REGISTRY = DeferredRegister.createItems("cbc_gc");
+    public static final DeferredItem<Item> FILTER_BASIN=block(CbcGcModBlocks.FILTER_BASIN);
+    public static final DeferredItem<Item> MEDICAL_COUCH=block(CbcGcModBlocks.MEDICAL_COUCH);
+    public static final DeferredItem<Item> IV_DRIP=block(CbcGcModBlocks.IV_DRIP);
+    public static final DeferredItem<Item> SALINE_BAG=REGISTRY.registerSimpleItem("saline_bag");
+    public static final DeferredItem<Item> AUTOCLAVE=block(CbcGcModBlocks.AUTOCLAVE);
+    public static final DeferredItem<Item> PHARMA_REACTOR=block(CbcGcModBlocks.PHARMA_REACTOR);
+    public static final DeferredItem<Item> TABLET_PRESS=block(CbcGcModBlocks.TABLET_PRESS);
+    public static final DeferredItem<Item> PHARMA_PACKER=block(CbcGcModBlocks.PHARMA_PACKER);
+    public static final DeferredItem<Item> STERILE_DRESSING=REGISTRY.registerSimpleItem("sterile_dressing");
+    public static final DeferredItem<Item> STERILE_VESSEL=REGISTRY.registerSimpleItem("sterile_vessel");
+    public static final DeferredItem<Item> TABLET_BLEND=REGISTRY.registerSimpleItem("tablet_blend");
+    public static final DeferredItem<Item> STABILIZER_TABLET=REGISTRY.registerSimpleItem("stabilizer_tablet");
+    public static final DeferredItem<Item> FILTERED_WATER_BUCKET=REGISTRY.register("filtered_water_bucket",CbcGcFilteredWaterBucketItem::new);
+    private static DeferredItem<Item> pharmaBucket(DeferredHolder<net.minecraft.world.level.material.Fluid,net.minecraft.world.level.material.FlowingFluid> fluid) {
+        return REGISTRY.register(fluid.getId().getPath()+"_bucket",()->new net.minecraft.world.item.BucketItem(fluid.get(),
+                new Item.Properties().stacksTo(1).craftRemainder(net.minecraft.world.item.Items.BUCKET)));
+    }
+    public static final DeferredItem<Item> STARCH_PASTE_BUCKET=pharmaBucket(CbcGcModFluids.STARCH_PASTE);
+    public static final DeferredItem<Item> COATING_SOLUTION_BUCKET=pharmaBucket(CbcGcModFluids.COATING_SOLUTION);
+    public static final DeferredItem<Item> TRANEXAMIC_ACID_SOLUTION_BUCKET=pharmaBucket(CbcGcModFluids.TRANEXAMIC_ACID_SOLUTION);
+    public static final DeferredItem<Item> ONDANSETRON_SOLUTION_BUCKET=pharmaBucket(CbcGcModFluids.ONDANSETRON_SOLUTION);
+    public static final DeferredItem<Item> PARACETAMOL_SOLUTION_BUCKET=pharmaBucket(CbcGcModFluids.PARACETAMOL_SOLUTION);
+    public static final DeferredItem<Item> FILTERED_WATER_BOTTLE=REGISTRY.register("filtered_water_bottle",
+            CbcGcFilteredWaterBottleItem::new);
+    public static final DeferredItem<Item> FILTERED_BOTANICAL_BASE=REGISTRY.register("filtered_botanical_base",
+            ()->new CbcGcFiltrationBaseItem(new Item.Properties()));
+    public static final DeferredItem<Item> SPENT_LABORATORY_FILTER=REGISTRY.register("spent_laboratory_filter",
+            ()->new Item(new Item.Properties()));
+    public static final DeferredItem<Item> ALUMINUM_CASING=block(CbcGcModBlocks.ALUMINUM_CASING);
+    public static final DeferredItem<Item> ROCK_SALT_ORE=block(CbcGcModBlocks.ROCK_SALT_ORE);
+    public static final DeferredItem<Item> DEEPSLATE_ROCK_SALT_ORE=block(CbcGcModBlocks.DEEPSLATE_ROCK_SALT_ORE);
+    public static final DeferredItem<Item> WASHED_BAUXITE=REGISTRY.register("washed_bauxite",()->new Item(new Item.Properties()));
+    public static final DeferredItem<Item> ALUMINA=REGISTRY.register("alumina",()->new Item(new Item.Properties()));
+    public static final DeferredItem<Item> ALUMINUM_PLATE=REGISTRY.register("aluminum_plate",()->new Item(new Item.Properties()));
+    public static final DeferredItem<Item> ROCK_SALT=REGISTRY.register("rock_salt",()->new Item(new Item.Properties()));
+    public static final DeferredItem<Item> PURIFIED_SALT=REGISTRY.register("purified_salt",()->new Item(new Item.Properties()));
+    public static final DeferredItem<Item> STARCH=REGISTRY.register("starch",()->new Item(new Item.Properties()));
+    public static final DeferredItem<Item> CELLULOSE=REGISTRY.register("cellulose",()->new Item(new Item.Properties()));
+    public static final DeferredItem<Item> GLUCOSE=REGISTRY.register("glucose",()->new Item(new Item.Properties()));
     public static final DeferredItem<Item> MOLECULAR_ANALYZER=block(CbcGcModBlocks.MOLECULAR_ANALYZER);
     public static final DeferredItem<Item> REFERENCE_STATION=block(CbcGcModBlocks.REFERENCE_STATION);
+    public static final DeferredItem<Item> IMMUNE_STATION=block(CbcGcModBlocks.IMMUNE_STATION);
+    public static final DeferredItem<Item> SERUM_AMPOULE=REGISTRY.register("serum_ampoule",CbcGcImmuneAmpouleItem::new);
+    public static final DeferredItem<Item> VACCINE_AMPOULE=REGISTRY.register("vaccine_ampoule",CbcGcImmuneAmpouleItem::new);
     public static final DeferredItem<Item> SAFE_REFERENCE=REGISTRY.register("safe_reference",CbcGcSafeReferenceItem::new);
     public static final DeferredItem<Item> UV_LAMP=block(CbcGcModBlocks.UV_LAMP);
     public static final DeferredItem<Item> SYRINGE = REGISTRY.register("syringe",CbcGcSyringeItem::new);
     public static final DeferredItem<Item> MEDICAL_CARD = REGISTRY.register("medical_card",CbcGcMedicalCardItem::new);
     public static final DeferredItem<Item> LAB_JOURNAL = REGISTRY.register("lab_journal",CbcGcLabJournalItem::new);
+    public static final DeferredItem<Item> EMPTY_THERMOMETER=REGISTRY.register("empty_thermometer",()->new Item(new Item.Properties()));
     public static final DeferredItem<Item> THERMOMETER=REGISTRY.register("thermometer",()->new CbcGcDiagnosticItem(0));
     public static final DeferredItem<Item> STETHOSCOPE=REGISTRY.register("stethoscope",()->new CbcGcDiagnosticItem(1));
     public static final DeferredItem<Item> REFLEX_HAMMER=REGISTRY.register("reflex_hammer",()->new CbcGcDiagnosticItem(2));
@@ -30,7 +74,35 @@ public class CbcGcModItems {
     public static final DeferredItem<Item> SYMPTOM_DEBUG = REGISTRY.register("symptom_debug",CbcGcSymptomDebugItem::new);
     public static final DeferredItem<Item> TRANSMISSION_DEBUG = REGISTRY.register("transmission_debug",CbcGcTransmissionDebugItem::new);
     public static final DeferredItem<Item> PROGRESSION_DEBUG = REGISTRY.register("progression_debug",CbcGcProgressionDebugItem::new);
-    public static final DeferredItem<Item> EMERGENCY_STABILIZER=REGISTRY.register("emergency_stabilizer",CbcGcEmergencyStabilizerItem::new);
+    private static DeferredItem<Item> aid(Aid aid) {
+        return REGISTRY.register(aid.id,()->new CbcGcTreatmentItem(aid,aid.tablet()));
+    }
+    public static final DeferredItem<Item> EMERGENCY_STABILIZER=aid(Aid.DRESSING);
+    public static final DeferredItem<Item> RESPIRATORY_KIT=aid(Aid.RESPIRATORY);
+    public static final DeferredItem<Item> CARDIAC_KIT=aid(Aid.CARDIAC);
+    public static final java.util.Map<String,DeferredItem<Item>> PHARMACY=new java.util.LinkedHashMap<>();
+    static {
+        for(String id:java.util.List.of("blister_stock","salicylate_fraction","acetyl_cartridge","biosynthesis_cassette",
+                "heterocyclic_fraction","amino_fraction","empty_oxygen_cartridge","oxygen_cartridge","electrode_pair",
+                "aromatic_fraction","aminophenol_fraction","chiral_resin","nucleoside_fraction","pyrimidine_core",
+                "pyrazine_core","dry_binder","coated_pellets","glass_ampoule","sterile_ampoule","capsule_shell","empty_iv_bag"))
+            PHARMACY.put(id,REGISTRY.registerSimpleItem(id));
+        for(var medicine:net.mcreator.cbcgc.bio.CbcGcInjection.values()) {
+            String id=medicine.id+"_ampoule";
+            PHARMACY.put(id,REGISTRY.register(id,()->new CbcGcAmpouleItem(medicine)));
+        }
+        for(var drug:Aid.values())if(drug.tablet()) {
+            for(String suffix:java.util.List.of("_substance","_granules"))
+                PHARMACY.put(drug.id+suffix,REGISTRY.registerSimpleItem(drug.id+suffix));
+            PHARMACY.put(drug.id+"_tablet",REGISTRY.register(drug.id+"_tablet",()->new CbcGcTreatmentItem(drug,false)));
+            PHARMACY.put(drug.id,aid(drug));
+            if(drug==Aid.DEXTROMETHORPHAN || drug==Aid.TRANEXAMIC) {
+                String capsule=drug.id+"_capsule";
+                PHARMACY.put(capsule,REGISTRY.register(capsule,()->new CbcGcTreatmentItem(drug,false)));
+                PHARMACY.put(capsule+"_blister",REGISTRY.register(capsule+"_blister",()->new CbcGcTreatmentItem(drug,true)));
+            }
+        }
+    }
     public static final DeferredItem<Item> FLAME_STAND = block(CbcGcModBlocks.FLAME_STAND);
     public static final DeferredItem<Item> CHARRED_LOG = block(CbcGcModBlocks.CHARRED_LOG);
     public static final DeferredItem<Item> CHARRED_PLANKS = block(CbcGcModBlocks.CHARRED_PLANKS);
@@ -44,7 +116,9 @@ public class CbcGcModItems {
     public static final DeferredItem<Item> BIO_WORKBENCH = block(CbcGcModBlocks.BIO_WORKBENCH);
     public static final DeferredItem<Item> BLOOD_ANALYZER = block(CbcGcModBlocks.BLOOD_ANALYZER);
     public static final DeferredItem<Item> MEDICAL_ANALYZER = block(CbcGcModBlocks.MEDICAL_ANALYZER);
-    public static final DeferredItem<Item> BIO_WORKBENCH_WIDE = block(CbcGcModBlocks.BIO_WORKBENCH_WIDE);
+    static {
+        REGISTRY.addAlias(net.minecraft.resources.ResourceLocation.parse("cbc_gc:bio_workbench_wide"), BIO_WORKBENCH.getId());
+    }
     public static final DeferredItem<Item> TEST_TUBE = REGISTRY.register("test_tube",
             () -> new CbcGcTestTubeItem(new Item.Properties().stacksTo(1).fireResistant()));
 

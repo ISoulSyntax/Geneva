@@ -1,0 +1,5 @@
+{
+  "type":"create:mixing",
+  "ingredients":[{"type":"neoforge:single","fluid":"cbc_gc:filtered_water","amount":250},{"item":"cbc_gc:aloe_leaf"},{"item":"cbc_gc:starch"}],
+  "results":[{"id":"cbc_gc:gel_base","count":2}]
+}

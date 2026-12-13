@@ -1,0 +1,16 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:unfired_lab_vessel"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:ceramic_lab_vessel",
+      "count": 1
+    }
+  ],
+  "processing_time": 200,
+  "heat_requirement": "heated"
+}

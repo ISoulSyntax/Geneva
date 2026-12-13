@@ -1,0 +1,23 @@
+{
+  "type": "cbc_gc:aluminum_mixing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:ceramic_lab_vessel"
+    },
+    {
+      "item": "cbc_gc:porous_ceramic_insert"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "cbc_gc:vinegar",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:acetyl_cartridge",
+      "count": 2
+    }
+  ],
+  "processing_time": 320
+}

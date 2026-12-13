@@ -30,19 +30,39 @@ def png(path,pixels):
                     +chunk(b'IDAT',zlib.compress(raw,9))+chunk(b'IEND',b''))
 
 
-def assets():
+def assets(body_only=False):
     rng=random.Random(240915)
-    palette={'steel':(64,69,68),'edge':(126,137,132),'copper':(151,143,106),
-             'paint':(72,80,76),'rubber':(24,30,29),'red':(142,42,31),'hot':(240,144,35),
-             'barrel':(51,57,56),'needle':(255,255,255)}
+    palette={'steel':(87,95,61),'edge':(129,134,115),'copper':(186,126,60),
+             'paint':(164,57,33),'rubber':(34,31,34),'red':(211,72,36),'hot':(255,171,46),
+             'barrel':(53,54,58),'needle':(255,255,255)}
     for name,color in palette.items():
         px=[]
         for y in range(32):
             row=[]
             for x in range(32):
-                shade=0 if name=='needle' else rng.randint(-4,4)+(8 if x%16==0 else -8 if x%16==15 else 0)
-                row.append(tuple(max(0,min(255,c+shade)) for c in color)+(255,))
+                shade=rng.choice((-7,-3,0,0,0,3,7))
+                if name=='rubber': shade+=(-12,10,0,0)[y%4]
+                elif name in ('steel','paint','barrel','edge','copper'):
+                    shade+=(18,6,0,-6,-12,0,0,5)[y%8]
+                    if (x+y*3)%23==0:shade+=24
+                row.append(tuple(max(0,min(255,c+shade)) for c in color)+(255,) if name!='needle' else (*color,255))
             px.append(row)
+        if name=='steel':
+            # Faded enamel side panel. Its 28x8 crop maps to both long sides.
+            for y in range(8):
+                for x in range(28):
+                    if y in (0,7) or x in (0,27): c=(42,43,38)
+                    elif x in (1,26) or y==1:c=(153,153,100)
+                    elif x in (3,5,7,9) and 2<=y<=5:c=(38,38,35)
+                    elif x in (13,14,16,19,20,21) and y in (3,4):c=(210,201,156)
+                    elif x in (23,24):c=(217,148,55)
+                    else:continue
+                    px[y+4][x+4]=(*c,255)
+        if name=='paint':
+            for y,c in ((6,(82,40,29)),(7,(252,190,75)),(8,(212,134,40)),(9,(86,41,28)),(14,(91,37,29))):
+                for x in range(32):
+                    if x%13!=0:px[y][x]=(*c,255)
+        if body_only and name=='needle':continue
         png(A/f'textures/item/flamethrower_{name}.png',px)
     gauge=[]
     for y in range(64):
@@ -71,7 +91,7 @@ def assets():
             for yy,line in enumerate(glyphs[char]):
                 for xx,pixel in enumerate(line):
                     if pixel=='1': gauge[top+yy][24+i*4+xx]=(37,47,42,255)
-    png(A/'textures/item/flamethrower_gauge.png',gauge)
+    if not body_only:png(A/'textures/item/flamethrower_gauge.png',gauge)
     elements=[]
     def box(a,b,tex,faces=None):
         size=[b[i]-a[i] for i in range(3)]
@@ -102,11 +122,11 @@ def assets():
     box((8.45,9.3,-13.8),(9.55,10.8,3),'barrel')
     box((7.65,8.5,-14),(8.35,9.2,3),'edge')
     # Хомуты не заполняют промежуток между трубками.
-    for z in (-8.8,-3.8,.6):
-        box((6.1,8.8,z),(6.6,11.3,z+.45),'edge')
-        box((9.4,8.8,z),(9.9,11.3,z+.45),'edge')
-        box((6.1,10.9,z),(9.9,11.4,z+.45),'edge')
-        box((6.1,8.6,z),(9.9,9.05,z+.45),'edge')
+    for z,band in ((-8.8,'copper'),(-3.8,'edge'),(.6,'copper')):
+        box((6.1,8.8,z),(6.6,11.3,z+.45),band)
+        box((9.4,8.8,z),(9.9,11.3,z+.45),band)
+        box((6.1,10.9,z),(9.9,11.4,z+.45),band)
+        box((6.1,8.6,z),(9.9,9.05,z+.45),band)
     # Перфорированный кожух: реальные просветы, а не чёрные нарисованные точки.
     for x in (5.9,9.65):
         for y in (8.5,11.45): box((x,y,-15.6),(x+.45,y+.4,-10.2),'edge')
@@ -150,9 +170,9 @@ def assets():
         e=box(a,b,tex,{'south':'gauge'} if tex=='barrel' else None)
         e['rotation']={'origin':[8,11.8,9.5],'axis':'x','angle':-45}
     textures={key:'cbc_gc:item/flamethrower_'+key for key in (*palette,'gauge')}
-    textures['steel']='create:block/industrial_iron_block'
     textures['particle']=textures['steel']
     write(A/'models/item/flamethrower_body.json',{'textures':textures,'elements':elements,'ambientocclusion':False})
+    if body_only:return
     needle=box((-.055,-.12,-.015),(.055,1.12,.015),'needle')
     pivot=box((-.10,-.10,-.025),(.10,.10,.025),'needle')
     write(A/'models/item/flamethrower_needle.json',{'textures':textures,'elements':[needle,pivot],'ambientocclusion':False})

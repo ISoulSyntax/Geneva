@@ -152,6 +152,40 @@ public final class CbcGcHostProgressionGameTests {
         h.succeed();
     }
     @GameTest(template="empty",timeoutTicks=40)
+    public static void liveMemoryPersistsWithoutRewritingSampleArchive(GameTestHelper h) throws java.io.IOException {
+        var folder=java.nio.file.Files.createTempDirectory(java.nio.file.Path.of("."),"cbc-gc-memory-");
+        try {
+            var lookup=h.getLevel().registryAccess();
+            var fixer=net.minecraft.util.datafix.DataFixers.getDataFixer();
+            var storage=new net.minecraft.world.level.storage.DimensionDataStorage(folder.toFile(),fixer,lookup);
+            var patient=UUID.randomUUID();
+            var legacy=CbcGcImmuneData.load(new CompoundTag(),lookup);
+            var innate=legacy.playerCode(patient);
+            int pair=java.util.stream.IntStream.range(0,CbcGcImmuneCodes.PAIR_COUNT).filter(i->!innate.contains(i)).findFirst().orElseThrow();
+            legacy.acquired(patient).tick(innate,List.of(new CbcGcAcquiredImmunity.Exposure(UUID.randomUUID(),1,List.of(pair),0,1)),3*HOUR);
+            var sample=legacy.capture(patient,List.of());
+            storage.set("cbc_gc_immune_codes",legacy);
+            storage.save();
+            // NeoForge queues compressed SavedData writes. Reopen only after the atomic rename.
+            net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete();
+            storage=new net.minecraft.world.level.storage.DimensionDataStorage(folder.toFile(),fixer,lookup);
+            var store=CbcGcImmuneData.open(storage);
+            double previous=store.acquired(patient).strengths().get(pair);
+            store.death(patient);
+            h.assertFalse(store.isDirty(),"memory-only change leaves the archive clean");
+            storage.save();
+            net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete();
+            var reopened=CbcGcImmuneData.open(new net.minecraft.world.level.storage.DimensionDataStorage(folder.toFile(),fixer,lookup));
+            near(h,reopened.acquired(patient).strengths().get(pair),previous*.55,"latest memory overrides the legacy copy");
+            h.assertTrue(reopened.snapshot(sample).orElseThrow().donor().equals(patient),"old specimen still resolves");
+        } finally {
+            java.nio.file.Files.deleteIfExists(folder.resolve("cbc_gc_live_memory.dat"));
+            java.nio.file.Files.deleteIfExists(folder.resolve("cbc_gc_immune_codes.dat"));
+            java.nio.file.Files.deleteIfExists(folder);
+        }
+        h.succeed();
+    }
+    @GameTest(template="empty",timeoutTicks=40)
     public static void acquiredWorldDataAndFrozenBloodSurviveReloadWithoutRetroactiveChanges(GameTestHelper h) {
         UUID patient=UUID.randomUUID(),strain=UUID.randomUUID();
         var root=new CompoundTag();var people=new ListTag();var person=new CompoundTag();

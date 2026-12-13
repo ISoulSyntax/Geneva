@@ -34,7 +34,7 @@ public final class CbcGcRapidTestItem extends Item {
             var report=state.getCompound("Result");
             if(!CbcGcDiagnosticReports.get(server.serverLevel()).validRapid(report))message="rapid.cbc_gc.invalid";
             else if(state.getBoolean("Printed"))message="rapid.cbc_gc.printed";
-            else if(!other.is(Items.PAPER) || other.has(DataComponents.CUSTOM_DATA))message="rapid.cbc_gc.paper";
+            else if(!net.mcreator.cbcgc.diagnostic.CbcGcDiagnosticReports.blankPaper(other))message="rapid.cbc_gc.paper";
             else {
                 var paper=CbcGcDiagnosticReports.paper(report);
                 other.shrink(1);state.putBoolean("Printed",true);write(kit,state);

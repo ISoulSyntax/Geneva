@@ -1,0 +1,15 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "item": "cbc_gc:raw_gypsum"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:gypsum_powder",
+      "count": 2
+    }
+  ],
+  "processing_time": 200
+}

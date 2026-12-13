@@ -28,6 +28,11 @@ public final class CbcGcNetwork {
 
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
+        registrar.playToServer(CbcGcFormulaPayload.TYPE,CbcGcFormulaPayload.STREAM_CODEC,(payload,context)->
+                context.enqueueWork(()->{
+                    if(context.player().containerMenu instanceof net.mcreator.cbcgc.menu.CbcGcImmuneStationMenu menu)
+                        menu.start(context.player(),payload);
+                }));
         registrar.playToClient(CbcGcOrganStatePayload.TYPE,CbcGcOrganStatePayload.STREAM_CODEC,(payload,context)->
                 context.enqueueWork(()->{
                     if(FMLEnvironment.dist==Dist.CLIENT)net.mcreator.cbcgc.client.CbcGcOrganClient.accept(payload);
@@ -48,6 +53,10 @@ public final class CbcGcNetwork {
                 context.enqueueWork(()->{
                     if(context.player() instanceof net.minecraft.server.level.ServerPlayer player)
                         net.mcreator.cbcgc.diagnostic.CbcGcExaminations.action(player,payload);
+                }));
+        registrar.playToClient(CbcGcMedicalCardPayload.TYPE,CbcGcMedicalCardPayload.STREAM_CODEC,(payload,context)->
+                context.enqueueWork(()->{
+                    if(FMLEnvironment.dist==Dist.CLIENT)net.mcreator.cbcgc.client.CbcGcMedicalCardScreen.open(payload);
                 }));
         registrar.playToClient(CbcGcExaminationStatePayload.TYPE,CbcGcExaminationStatePayload.STREAM_CODEC,(payload,context)->
                 context.enqueueWork(()->{
@@ -156,7 +165,13 @@ public final class CbcGcNetwork {
                     if(FMLEnvironment.dist==Dist.CLIENT) net.mcreator.cbcgc.client.CbcGcFlameClient.accept(payload);
                 }));
 
-        registrar.playToClient(
+        var overlay=registrar.versioned("2");
+        overlay.playToServer(CbcGcOverlaySubscription.TYPE,CbcGcOverlaySubscription.STREAM_CODEC,(payload,context)->
+                context.enqueueWork(()->{
+                    if(context.player() instanceof net.minecraft.server.level.ServerPlayer player)
+                        CbcGcGasDebugServer.subscribe(player,payload.generation());
+                }));
+        overlay.playToClient(
                 CbcGcGasDebugPayload.TYPE,
                 CbcGcGasDebugPayload.STREAM_CODEC,
                 CbcGcNetwork::handleGasDebug);

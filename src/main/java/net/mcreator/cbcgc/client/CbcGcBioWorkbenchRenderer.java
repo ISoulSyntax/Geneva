@@ -8,6 +8,7 @@ import net.mcreator.cbcgc.block.CbcGcBioWorkbenchBlock;
 import net.mcreator.cbcgc.block.entity.CbcGcBioWorkbenchBlockEntity;
 import net.mcreator.cbcgc.create.CbcGcPartialModels;
 import net.mcreator.cbcgc.bio.CbcGcBioArmKinematics;
+import net.mcreator.cbcgc.menu.WorkbenchReagent;
 import net.mcreator.cbcgc.bio.CbcGcBioMixture;
 import net.mcreator.cbcgc.init.CbcGcModDataComponents;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -27,9 +28,12 @@ import org.joml.Vector3f;
  * Каждая треть цикла: поднести колбу → наклонить → перелить → вернуть.
  * Вся кинематика привязана к серверному прогрессу, а не к gameTime: при остановке
  * вала застывают стойки, руки, захваты и струя. Балки строятся между шарнирами,
- * поэтому не отрываются при движении. Пробирки — реальные предметы из слотов.
+ * поэтому не отрываются при движении. Установленные пробирки видны и в покое.
  */
 public class CbcGcBioWorkbenchRenderer implements BlockEntityRenderer<CbcGcBioWorkbenchBlockEntity> {
+    private static final int[] DOSE_COLORS={0xfff6c553,0xff51b6fa,0xff85d94b};
+    private final ItemStack emptyGlass=new ItemStack(net.mcreator.cbcgc.init.CbcGcModItems.TEST_TUBE.get());
+    private final java.util.Map<WorkbenchReagent,ItemStack> visuals=new java.util.EnumMap<>(WorkbenchReagent.class);
     private final java.util.Map<CbcGcBioWorkbenchBlockEntity,CbcGcBioMixture.Mixture> finishedMixtures = new java.util.WeakHashMap<>();
 
     public CbcGcBioWorkbenchRenderer(BlockEntityRendererProvider.Context context) { }
@@ -37,9 +41,7 @@ public class CbcGcBioWorkbenchRenderer implements BlockEntityRenderer<CbcGcBioWo
     @Override
     public void render(CbcGcBioWorkbenchBlockEntity be, float partialTick, PoseStack pose,
                        MultiBufferSource buffers, int light, int overlay) {
-        if (!(be.getBlockState().getBlock() instanceof CbcGcBioWorkbenchBlock block)) return;
-        boolean wide = block.isWide();
-        float cz = wide ? -8 : 8;
+        if (!(be.getBlockState().getBlock() instanceof CbcGcBioWorkbenchBlock)) return;
         float progress = be.getAnimationProgress(partialTick);
         pose.pushPose();
         pose.translate(.5,0,.5);
@@ -48,23 +50,21 @@ public class CbcGcBioWorkbenchRenderer implements BlockEntityRenderer<CbcGcBioWo
         // Храним источник, не VertexConsumer: переключение RenderType может завершить
         // общий BufferBuilder. Старый consumer после этого кидает «Not building!».
         MultiBufferSource solid = buffers;
-        for (var tile : wide ? CbcGcPartialModels.BIO_WIDE : CbcGcPartialModels.BIO_COMPACT) {
-            pose.pushPose();
-            pose.translate(tile.x(),tile.y(),tile.z());
-            part(be,pose,solid,light,tile.model());
-            pose.popPose();
-        }
+        part(be,pose,solid,light,CbcGcPartialModels.BIO_BODY);
         // Настоящее вращение заднего вала от скорости сети Create, без накопления
         // угла по FPS. При нулевой скорости угол сохраняется на BE клиентским тикером.
         pose.pushPose();
-        pose.translate(.5,.5,15.95/16);
+        pose.translate(.5,.5,15.51/16);
         pose.mulPose(Axis.ZP.rotationDegrees(be.getShaftAngle(partialTick)));
         part(be,pose,solid,light,CbcGcPartialModels.BIO_SHAFT);
         pose.popPose();
 
+        boolean automatic=noArmTubes(be);
         for (int i=0; i<3; i++) {
-            var arm = CbcGcBioArmKinematics.pose(wide,i,progress,be.isCrafting());
-            ItemStack tube = be.getItem(CbcGcBioWorkbenchBlockEntity.REAGENT_FIRST+i);
+            var arm = CbcGcBioArmKinematics.pose(i,progress,be.isCrafting());
+            ItemStack tube = be.isCrafting()?sourceTube(be,i):be.getItem(CbcGcBioWorkbenchBlockEntity.REAGENT_FIRST+i);
+            boolean assembling=be.isCrafting() && !be.getItem(CbcGcBioWorkbenchBlockEntity.PATHOGEN_TUBE_SLOT).isEmpty();
+            boolean pouring=assembling && (automatic || !net.mcreator.cbcgc.item.CbcGcTestTubeItem.fluid(tube).isEmpty());
             beam(be,pose,solid,light,arm.base(),arm.shoulder(),CbcGcPartialModels.BIO_SUPPORT);
             beam(be,pose,solid,light,arm.shoulder(),arm.elbow(),CbcGcPartialModels.BIO_BEAM);
             beam(be,pose,solid,light,arm.elbow(),arm.wrist(),CbcGcPartialModels.BIO_BEAM);
@@ -81,21 +81,25 @@ public class CbcGcBioWorkbenchRenderer implements BlockEntityRenderer<CbcGcBioWo
             pose.pushPose(); translate(pose,arm.center());
             pose.mulPose(Axis.ZP.rotationDegrees(arm.tilt()));
             part(be,pose,solid,light,CbcGcPartialModels.BIO_GRIP);
-            tube(be,tube,pose,buffers,light,overlay);
+            tube(be,pouring?emptyGlass:tube,pose,buffers,light,overlay);
+            int color=0;
+            if(pouring) {
+                color=automatic?DOSE_COLORS[i]:CbcGcTestTubeClient.liquidColor(tube);
+                float fill=1-CbcGcBioMixture.poured(progress,i);
+                if(fill>0)mixtureContents(pose,buffers,light,overlay,color,fill,true);
+            }
             pose.popPose();
             // Струя — геометрия, не частицы из render(): количество не зависит от FPS.
-            if (arm.pouring()
-                    && !net.mcreator.cbcgc.item.CbcGcTestTubeItem.fluid(tube).isEmpty()) {
+            if (arm.pouring() && pouring) {
                 float receiverMouth = CbcGcBioArmKinematics.RECEIVER_CENTER_Y+CbcGcBioArmKinematics.TUBE_MOUTH;
                 float height = arm.mouth().y-receiverMouth;
-                liquid(be,pose,solid,light,arm.mouth().x,receiverMouth+height/2,arm.mouth().z,.18F,height,.18F,
-                        CbcGcTestTubeClient.liquidColor(tube));
+                liquid(be,pose,solid,light,arm.mouth().x,receiverMouth+height/2,arm.mouth().z,.3F,height,.3F,color);
             }
         }
-        pose.pushPose(); pose.translate(.5,CbcGcBioArmKinematics.RECEIVER_CENTER_Y/16,cz/16);
+        pose.pushPose(); pose.translate(.5,CbcGcBioArmKinematics.RECEIVER_CENTER_Y/16,.5);
         ItemStack receiver = be.getItem(CbcGcBioWorkbenchBlockEntity.OUTPUT_SLOT);
         if (receiver.isEmpty()) receiver = be.getItem(CbcGcBioWorkbenchBlockEntity.PATHOGEN_TUBE_SLOT);
-        if (!receiver.isEmpty() && progress>0) {
+        if (!receiver.isEmpty() && progress>0 && (be.isCrafting() || !be.getItem(CbcGcBioWorkbenchBlockEntity.OUTPUT_SLOT).isEmpty())) {
             CbcGcBioMixture.Mixture mixture;
             if (be.isCrafting()) {
                 finishedMixtures.remove(be);
@@ -106,7 +110,7 @@ public class CbcGcBioWorkbenchRenderer implements BlockEntityRenderer<CbcGcBioWo
             glass.remove(CbcGcModDataComponents.TUBE_FLUID.get());
             glass.remove(CbcGcModDataComponents.STRAIN_ID.get());
             tube(be,glass,pose,buffers,light,overlay);
-            if (mixture.fill()>0) mixtureContents(pose,buffers,light,overlay,mixture);
+            if (mixture.fill()>0) mixtureContents(pose,buffers,light,overlay,mixture.color(),mixture.fill(),false);
         } else {
             finishedMixtures.remove(be);
             tube(be,receiver,pose,buffers,light,overlay);
@@ -115,11 +119,27 @@ public class CbcGcBioWorkbenchRenderer implements BlockEntityRenderer<CbcGcBioWo
         pose.popPose();
     }
 
-    private static CbcGcBioMixture.Mixture mixture(CbcGcBioWorkbenchBlockEntity be,float progress) {
+    private static boolean noArmTubes(CbcGcBioWorkbenchBlockEntity be) {
+        // Taking the empty glass out after completion must not recolour a paid result.
+        if(be.paidArmType()!=null)return false;
+        for(int i=0;i<CbcGcBioWorkbenchBlockEntity.REAGENT_COUNT;i++)
+            if(!be.getItem(CbcGcBioWorkbenchBlockEntity.REAGENT_FIRST+i).isEmpty())return false;
+        return true;
+    }
+
+    private ItemStack sourceTube(CbcGcBioWorkbenchBlockEntity be,int arm) {
+        if(be.paidArmType()==null)return be.getItem(CbcGcBioWorkbenchBlockEntity.REAGENT_FIRST+arm);
+        var reagent=WorkbenchReagent.forType(be.paidArmType()).get(arm);
+        return visuals.computeIfAbsent(reagent,WorkbenchReagent::displayTube);
+    }
+
+    private CbcGcBioMixture.Mixture mixture(CbcGcBioWorkbenchBlockEntity be,float progress) {
+        if(noArmTubes(be))return CbcGcBioMixture.at(progress,DOSE_COLORS,new float[]{1,1,1});
         int[] colors=new int[3];
         float[] volumes=new float[3];
         for(int i=0;i<3;i++) {
-            ItemStack tube=be.getItem(CbcGcBioWorkbenchBlockEntity.REAGENT_FIRST+i);
+            ItemStack tube=sourceTube(be,i);
+            if(tube.isEmpty())continue;
             volumes[i]=net.mcreator.cbcgc.item.CbcGcTestTubeItem.fluid(tube).getAmount();
             colors[i]=CbcGcTestTubeClient.liquidColor(tube);
         }
@@ -132,9 +152,9 @@ public class CbcGcBioWorkbenchRenderer implements BlockEntityRenderer<CbcGcBioWo
         }
     }
 
-    /** Та же 2D-маска пробирки, но горизонтально обрезанная по уровню смеси. */
+    /** При переливании остаток у горлышка, в приёмнике жидкость поднимается со дна. */
     private static void mixtureContents(PoseStack pose,MultiBufferSource buffers,int light,int overlay,
-                                        CbcGcBioMixture.Mixture mixture) {
+                                        int color,float fill,boolean inverted) {
         var sprite=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
                 .apply(ResourceLocation.fromNamespaceAndPath("cbc_gc","item/test_tube_liquid"));
         float radius=(float)(Math.sqrt(.5)*.55);
@@ -143,11 +163,11 @@ public class CbcGcBioWorkbenchRenderer implements BlockEntityRenderer<CbcGcBioWo
                 new LiquidVertex(radius,0,sprite.getU1(),sprite.getV1()),
                 new LiquidVertex(0,radius,sprite.getU1(),sprite.getV0()),
                 new LiquidVertex(-radius,0,sprite.getU0(),sprite.getV0()));
-        float cutoff=(-5.65F+8.45F*mixture.fill())/16*.55F;
+        float cutoff=(-5.65F+8.45F*(inverted?1-fill:fill))/16*.55F;
         var clipped=new java.util.ArrayList<LiquidVertex>();
         for(int i=0;i<square.size();i++) {
             LiquidVertex a=square.get(i), b=square.get((i+1)%square.size());
-            boolean inside=a.y<=cutoff, nextInside=b.y<=cutoff;
+            boolean inside=(a.y<=cutoff)!=inverted, nextInside=(b.y<=cutoff)!=inverted;
             if(inside) clipped.add(a);
             if(inside!=nextInside) clipped.add(a.interpolate(b,(cutoff-a.y)/(b.y-a.y)));
         }
@@ -158,7 +178,7 @@ public class CbcGcBioWorkbenchRenderer implements BlockEntityRenderer<CbcGcBioWo
             for(int i=1;i<clipped.size()-1;i++) {
                 for(LiquidVertex vertex : new LiquidVertex[]{clipped.get(0),clipped.get(i),clipped.get(i+1),clipped.get(i+1)}) {
                     consumer.addVertex(pose.last(),vertex.x,vertex.y,side*.0175F)
-                            .setColor(mixture.color()).setUv(vertex.u,vertex.v)
+                            .setColor(color).setUv(vertex.u,vertex.v)
                             .setOverlay(overlay).setLight(light).setNormal(pose.last(),0,0,side);
                 }
             }

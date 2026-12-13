@@ -1,0 +1,15 @@
+{
+  "type": "create:cutting",
+  "ingredients": [
+    {
+      "item": "cbc_gc:flax_stalk"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:flax_fiber",
+      "count": 2
+    }
+  ],
+  "processing_time": 200
+}

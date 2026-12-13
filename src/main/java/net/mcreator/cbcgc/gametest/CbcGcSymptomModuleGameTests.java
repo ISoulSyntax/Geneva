@@ -40,13 +40,14 @@ public final class CbcGcSymptomModuleGameTests {
         be.setItem(2, new ItemStack(CbcGcModItems.ENVELOPE_NAKED.get()));
         be.setItem(3, new ItemStack(CbcGcModItems.SURFACE_CLASSIC.get()));
         be.setItem(8, new ItemStack(CbcGcModItems.TEST_TUBE.get()));
+        CbcGcBioTubeGameTests.supplyArms(be);
         be.setItem(9, new ItemStack(CbcGcModItems.BASIC_AMINO_ACID_KIT.get(), 16));
         be.setItem(10, new ItemStack(CbcGcModItems.BASIC_NUCLEOTIDE_KIT.get(), 16));
         return new Fixture(be, player);
     }
 
     private static void complete(GameTestHelper h, CbcGcBioWorkbenchBlockEntity be) {
-        be.setSpeed(32);
+        be.setSpeed(256);
         for (int i = 0; i < CbcGcBioWorkbenchBlockEntity.CRAFT_TICKS; i++)
             CbcGcBioWorkbenchBlockEntity.serverTick(h.getLevel(), be.getBlockPos(), be.getBlockState(), be);
     }

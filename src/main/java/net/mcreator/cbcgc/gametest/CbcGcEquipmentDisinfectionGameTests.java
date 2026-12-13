@@ -161,9 +161,10 @@ public final class CbcGcEquipmentDisinfectionGameTests {
         var be=(CbcGcBioWorkbenchBlockEntity)h.getLevel().getBlockEntity(h.absolutePos(pos));p.setPos(be.getBlockPos().getX()+.5,be.getBlockPos().getY()+1,be.getBlockPos().getZ()+.5);
         be.setItem(0,new ItemStack(CbcGcModItems.GENOME_DSDNA.get()));be.setItem(1,new ItemStack(CbcGcModItems.CAPSID_BRICK.get()));be.setItem(2,new ItemStack(CbcGcModItems.ENVELOPE_NAKED.get()));be.setItem(3,new ItemStack(CbcGcModItems.SURFACE_CLASSIC.get()));
         var trace=trace(5);var tube=equipment(true,trace);be.setItem(8,tube);be.setItem(9,new ItemStack(CbcGcModItems.BASIC_AMINO_ACID_KIT.get(),16));be.setItem(10,new ItemStack(CbcGcModItems.BASIC_NUCLEOTIDE_KIT.get(),16));
+        CbcGcBioTubeGameTests.supplyArms(be);
         be.setItem(11+CbcGcPathogenModules.indexOf("cough"),CbcGcModuleItem.create(new CbcGcModuleData("cough",1,ResourceLocation.withDefaultNamespace("cow"),false,1)));
         var menu=new CbcGcBioWorkbenchMenu(1,p.getInventory(),be);h.assertTrue(menu.getSlot(8).mayPlace(tube),"empty used tube is not rejected as a hidden cleanliness test");be.startCreate(p);
-        h.assertTrue(be.isCrafting(),"server also accepts it without exposing residue");var saved=be.saveWithoutMetadata(h.getLevel().registryAccess());saved.putBoolean("PlannedSuccess",true);be.loadWithComponents(saved,h.getLevel().registryAccess());be.setSpeed(32);
+        h.assertTrue(be.isCrafting(),"server also accepts it without exposing residue");var saved=be.saveWithoutMetadata(h.getLevel().registryAccess());saved.putBoolean("PlannedSuccess",true);be.loadWithComponents(saved,h.getLevel().registryAccess());be.setSpeed(256);
         for(int n=0;n<200;n++)CbcGcBioWorkbenchBlockEntity.serverTick(h.getLevel(),be.getBlockPos(),be.getBlockState(),be);
         h.assertTrue(CbcGcTubePathogens.residue(be.getItem(4)).equals(List.of(trace)) && CbcGcTubePathogens.contents(be.getItem(4)).size()==2,"synthesis does not secretly sterilize original vessel");h.succeed();
     }

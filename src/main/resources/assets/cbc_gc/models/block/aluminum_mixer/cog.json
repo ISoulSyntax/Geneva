@@ -1,5 +1,5 @@
 {
-	"credit": "Zinc shaftless cogwheel, opaque texture with real geometric gaps",
+	"credit": "Aluminium shaftless cogwheel, opaque texture with real geometric gaps",
 	"parent": "block/block",
 	"ambientocclusion": false,
 	"textures": {

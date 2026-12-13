@@ -1,0 +1,21 @@
+{
+  "type": "cbc_gc:aluminum_mixing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:ondansetron_substance"
+    },
+    {
+      "item": "cbc_gc:glucose"
+    },
+    {
+      "item": "cbc_gc:coated_pellets"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:ondansetron_granules",
+      "count": 4
+    }
+  ],
+  "processing_time": 160
+}

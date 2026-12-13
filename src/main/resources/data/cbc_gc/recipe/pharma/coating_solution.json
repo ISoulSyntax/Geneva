@@ -1,0 +1,26 @@
+{
+  "type": "cbc_gc:aluminum_mixing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:cellulose"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "cbc_gc:distilled_water",
+      "amount": 750
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "cbc_gc:glycerol",
+      "amount": 250
+    }
+  ],
+  "heat_requirement": "none",
+  "processing_time": 200,
+  "results": [
+    {
+      "id": "cbc_gc:coating_solution",
+      "amount": 1000
+    }
+  ]
+}

@@ -2,6 +2,8 @@ package net.mcreator.cbcgc.bio;
 
 import net.mcreator.cbcgc.CbcGcMod;
 import net.mcreator.cbcgc.damage.CbcGcDamageTypes;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -16,18 +18,26 @@ public final class CbcGcThinSkin {
     public static final String NEXT_HIT="cbc_gc_thin_skin_next_hit";
     public static final String LEVEL="cbc_gc_thin_skin_level";
     public static final String COOLDOWN="cbc_gc_thin_skin_cooldown";
+    private static final String SHORTENED="cbc_gc_thin_skin_shortened";
     private static final double[] HEARTS={0,.25,.25,.5,.5,.75};
     private static final int[] SECONDS={0,4,4,5,5,6};
 
     @SubscribeEvent
     public static void onActualDamage(LivingDamageEvent.Post event) {
         if(event.getSource().is(CbcGcDamageTypes.BLEEDING)) return;
+        var source=event.getSource();
+        boolean trauma=source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypeTags.IS_PROJECTILE)
+                || source.is(DamageTypeTags.IS_EXPLOSION) || source.is(DamageTypes.PLAYER_ATTACK)
+                || source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO);
         processAppliedDamage(event.getEntity(),event.getNewDamage(),
-                event.getReduction(DamageContainer.Reduction.ABSORPTION),event.getEntity().getRandom().nextDouble());
+                event.getReduction(DamageContainer.Reduction.ABSORPTION),event.getEntity().getRandom().nextDouble(),trauma);
     }
 
     /** Rolls only after applied health/absorption damage; the explicit roll makes the event seam testable. */
     public static void processAppliedDamage(LivingEntity entity,float healthDamage,float absorbedDamage,double roll) {
+        processAppliedDamage(entity,healthDamage,absorbedDamage,roll,false);
+    }
+    public static void processAppliedDamage(LivingEntity entity,float healthDamage,float absorbedDamage,double roll,boolean trauma) {
         if(entity.level().isClientSide || (healthDamage<=0 && absorbedDamage<=0)) return;
         long gameTime=entity.level().getGameTime();
         if(entity.getPersistentData().getLong(UNTIL)>gameTime || entity.getPersistentData().getLong(COOLDOWN)>gameTime) return;
@@ -38,17 +48,37 @@ public final class CbcGcThinSkin {
             var check=new CbcGcSymptomCheckEvent(entity,infection,infection.snapshot(now));
             if(check.effectiveChance("bleeding")>roll) {
                 start(entity,level,gameTime);
-                break;
+                return;
             }
         }
+        // A single wound per hit. Absorption, starvation and disease pulses cannot start a liver bleed.
+        int liver=CbcGcOrganEffects.tier(entity,CbcGcOrganRules.System.LIVER);
+        if(trauma && healthDamage>=2 && roll<CbcGcOrganEffectRules.traumaBleedChance(liver))
+            start(entity,liver,gameTime);
     }
 
     private static void start(LivingEntity entity,int level,long now) {
         var data=entity.getPersistentData();
+        data.remove(SHORTENED);
         data.putInt(LEVEL,level);
-        data.putLong(UNTIL,now+SECONDS[level]*20L);
+        int duration=(SECONDS[level]+CbcGcOrganEffectRules.bleedExtraSeconds(
+                CbcGcOrganEffects.tier(entity,CbcGcOrganRules.System.LIVER)))*20;
+        if(CbcGcTreatment.active(entity,CbcGcTreatment.Aid.ASPIRIN))duration+=40;
+        if(CbcGcTreatment.active(entity,CbcGcTreatment.Aid.TRANEXAMIC))duration/=2;
+        data.putLong(UNTIL,now+duration);
         data.putLong(NEXT_HIT,now+10);
-        data.putLong(COOLDOWN,now+SECONDS[level]*20L+600); // thirty seconds between the end and next attack
+        data.putLong(COOLDOWN,now+duration+600);
+    }
+
+    /** Injection only: shorten the current episode once, without shielding the next. */
+    public static void shorten(LivingEntity entity) {
+        var data=entity.getPersistentData();
+        long now=entity.level().getGameTime(),left=data.getLong(UNTIL)-now;
+        if(left<=0 || data.getBoolean(SHORTENED))return;
+        long end=now+left/2;
+        data.putBoolean(SHORTENED,true);
+        data.putLong(UNTIL,end);
+        data.putLong(COOLDOWN,end+600);
     }
 
     public static boolean debugStart(LivingEntity entity,int level) {
@@ -94,7 +124,7 @@ public final class CbcGcThinSkin {
 
     public static void clear(LivingEntity entity) {
         var data=entity.getPersistentData();
-        data.remove(UNTIL); data.remove(NEXT_HIT); data.remove(LEVEL);
+        data.remove(UNTIL); data.remove(NEXT_HIT); data.remove(LEVEL); data.remove(SHORTENED);
     }
 
     private CbcGcThinSkin() { }

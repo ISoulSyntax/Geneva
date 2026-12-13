@@ -4,11 +4,51 @@ import net.mcreator.cbcgc.fluid.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class CbcGcModFluids {
     public static final DeferredRegister<Fluid> REGISTRY = DeferredRegister.create(Registries.FLUID, "cbc_gc");
+    public static final DeferredHolder<Fluid,FlowingFluid> FILTERED_WATER=REGISTRY.register("filtered_water",FilteredWaterFluid.Source::new);
+    public static final DeferredHolder<Fluid,FlowingFluid> FLOWING_FILTERED_WATER=REGISTRY.register("flowing_filtered_water",FilteredWaterFluid.Flowing::new);
+    public static final DeferredHolder<Fluid,FlowingFluid> STARCH_PASTE=REGISTRY.register("starch_paste",()->new BaseFlowingFluid.Source(starchPaste()));
+    public static final DeferredHolder<Fluid,FlowingFluid> FLOWING_STARCH_PASTE=REGISTRY.register("flowing_starch_paste",()->new BaseFlowingFluid.Flowing(starchPaste()));
+    public static final DeferredHolder<Fluid,FlowingFluid> COATING_SOLUTION=REGISTRY.register("coating_solution",()->new BaseFlowingFluid.Source(coatingSolution()));
+    public static final DeferredHolder<Fluid,FlowingFluid> FLOWING_COATING_SOLUTION=REGISTRY.register("flowing_coating_solution",()->new BaseFlowingFluid.Flowing(coatingSolution()));
+    public static final DeferredHolder<Fluid,FlowingFluid> TRANEXAMIC_ACID_SOLUTION=REGISTRY.register("tranexamic_acid_solution",()->new BaseFlowingFluid.Source(tranexamic()));
+    public static final DeferredHolder<Fluid,FlowingFluid> FLOWING_TRANEXAMIC_ACID_SOLUTION=REGISTRY.register("flowing_tranexamic_acid_solution",()->new BaseFlowingFluid.Flowing(tranexamic()));
+    public static final DeferredHolder<Fluid,FlowingFluid> ONDANSETRON_SOLUTION=REGISTRY.register("ondansetron_solution",()->new BaseFlowingFluid.Source(ondansetron()));
+    public static final DeferredHolder<Fluid,FlowingFluid> FLOWING_ONDANSETRON_SOLUTION=REGISTRY.register("flowing_ondansetron_solution",()->new BaseFlowingFluid.Flowing(ondansetron()));
+    public static final DeferredHolder<Fluid,FlowingFluid> PARACETAMOL_SOLUTION=REGISTRY.register("paracetamol_solution",()->new BaseFlowingFluid.Source(paracetamol()));
+    public static final DeferredHolder<Fluid,FlowingFluid> FLOWING_PARACETAMOL_SOLUTION=REGISTRY.register("flowing_paracetamol_solution",()->new BaseFlowingFluid.Flowing(paracetamol()));
+
+    private static BaseFlowingFluid.Properties tranexamic() {
+        return new BaseFlowingFluid.Properties(CbcGcModFluidTypes.TRANEXAMIC_ACID_SOLUTION_TYPE,TRANEXAMIC_ACID_SOLUTION,FLOWING_TRANEXAMIC_ACID_SOLUTION)
+                .bucket(CbcGcModItems.TRANEXAMIC_ACID_SOLUTION_BUCKET).block(()->(net.minecraft.world.level.block.LiquidBlock)CbcGcModBlocks.TRANEXAMIC_ACID_SOLUTION.get())
+                .tickRate(5).explosionResistance(100F);
+    }
+    private static BaseFlowingFluid.Properties ondansetron() {
+        return new BaseFlowingFluid.Properties(CbcGcModFluidTypes.ONDANSETRON_SOLUTION_TYPE,ONDANSETRON_SOLUTION,FLOWING_ONDANSETRON_SOLUTION)
+                .bucket(CbcGcModItems.ONDANSETRON_SOLUTION_BUCKET).block(()->(net.minecraft.world.level.block.LiquidBlock)CbcGcModBlocks.ONDANSETRON_SOLUTION.get())
+                .tickRate(5).explosionResistance(100F);
+    }
+    private static BaseFlowingFluid.Properties paracetamol() {
+        return new BaseFlowingFluid.Properties(CbcGcModFluidTypes.PARACETAMOL_SOLUTION_TYPE,PARACETAMOL_SOLUTION,FLOWING_PARACETAMOL_SOLUTION)
+                .bucket(CbcGcModItems.PARACETAMOL_SOLUTION_BUCKET).block(()->(net.minecraft.world.level.block.LiquidBlock)CbcGcModBlocks.PARACETAMOL_SOLUTION.get())
+                .tickRate(5).explosionResistance(100F);
+    }
+
+    private static BaseFlowingFluid.Properties starchPaste() {
+        return new BaseFlowingFluid.Properties(CbcGcModFluidTypes.STARCH_PASTE_TYPE,STARCH_PASTE,FLOWING_STARCH_PASTE)
+                .bucket(CbcGcModItems.STARCH_PASTE_BUCKET).block(()->(net.minecraft.world.level.block.LiquidBlock)CbcGcModBlocks.STARCH_PASTE.get())
+                .tickRate(15).levelDecreasePerBlock(2).explosionResistance(100F);
+    }
+    private static BaseFlowingFluid.Properties coatingSolution() {
+        return new BaseFlowingFluid.Properties(CbcGcModFluidTypes.COATING_SOLUTION_TYPE,COATING_SOLUTION,FLOWING_COATING_SOLUTION)
+                .bucket(CbcGcModItems.COATING_SOLUTION_BUCKET).block(()->(net.minecraft.world.level.block.LiquidBlock)CbcGcModBlocks.COATING_SOLUTION.get())
+                .tickRate(7).explosionResistance(100F);
+    }
 
     public static final DeferredHolder<Fluid, FlowingFluid> HYDROGEN = REGISTRY.register("hydrogen", HydrogenFluid.Source::new);
     public static final DeferredHolder<Fluid, FlowingFluid> FLOWING_HYDROGEN = REGISTRY.register("flowing_hydrogen", HydrogenFluid.Flowing::new);

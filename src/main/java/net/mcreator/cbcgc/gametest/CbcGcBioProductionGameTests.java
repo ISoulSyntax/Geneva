@@ -16,6 +16,19 @@ import java.util.*;
 @GameTestHolder(CbcGcMod.MODID)
 @PrefixGameTestTemplate(false)
 public final class CbcGcBioProductionGameTests {
+    @GameTest(template="empty",timeoutTicks=40)
+    public static void aluminumMixerSharesOrdinaryStressButNotSpeed(GameTestHelper h) {
+        var a=new BlockPos(2,2,2);var b=new BlockPos(6,2,6);
+        h.setBlock(a,CbcGcModBlocks.ALUMINUM_MIXER.get().defaultBlockState());
+        h.setBlock(b,com.simibubi.create.AllBlocks.MECHANICAL_MIXER.getDefaultState());
+        var aluminum=(AluminumMixerBlockEntity)h.getLevel().getBlockEntity(h.absolutePos(a));
+        var ordinary=(com.simibubi.create.content.kinetics.base.KineticBlockEntity)h.getLevel().getBlockEntity(h.absolutePos(b));
+        aluminum.setSpeed(120);ordinary.setSpeed(120);
+        h.assertTrue(ordinary.calculateStressApplied()>0 && ordinary.calculateStressApplied()==aluminum.calculateStressApplied(),
+                "same stress impact as installed Create mixer");
+        h.assertTrue(aluminum.getSpeed()==20 && ordinary.getSpeed()==120,"existing sixfold slowdown retained");
+        h.succeed();
+    }
     private static final List<String> MIXING=List.of("organic_concentrate_from_crops","organic_concentrate_from_scraps",
             "basic_amino_acid_kit","basic_nucleotide_kit","purified_amino_acid_kit","purified_nucleotide_kit",
             "precision_amino_acid_kit","precision_nucleotide_kit");
@@ -54,7 +67,7 @@ public final class CbcGcBioProductionGameTests {
             for(var ingredient:r.getIngredients()) h.assertTrue(ingredient.getItems().length>0,"no invented ingredient IDs");
         }
         for(String id:CHASSIS) h.assertTrue(recipe(h,id) instanceof CraftingRecipe,"all eight chassis parts have crafting recipes");
-        h.assertTrue(recipe(h,"bio_workbench") instanceof CraftingRecipe && recipe(h,"bio_workbench_wide") instanceof CraftingRecipe,"both workbenches have survival recipes");
+        h.assertTrue(recipe(h,"bio_workbench") instanceof CraftingRecipe,"workbench has a survival recipe");
         h.succeed();
     }
     @GameTest(template="empty",timeoutTicks=40)
@@ -111,16 +124,14 @@ public final class CbcGcBioProductionGameTests {
     }
     @GameTest(template="empty",timeoutTicks=40)
     public static void workbenchRecipesCraftAndRecipeBookUnlocksLoad(GameTestHelper h) {
-        for(String id:List.of("bio_workbench","bio_workbench_wide")) {
-            var r=(CraftingRecipe)recipe(h,id);
-            var ingredients=new ArrayList<ItemStack>();
-            for(var ingredient:r.getIngredients()) ingredients.add(ingredient.getItems()[0].copyWithCount(1));
-            var input=grid(ingredients);
-            h.assertTrue(r.matches(input,h.getLevel()),"shaped workbench recipe matches its real crafting grid");
-            var output=r.assemble(input,h.getLevel().registryAccess());
-            h.assertTrue(output.is(id.equals("bio_workbench")?CbcGcModItems.BIO_WORKBENCH.get():CbcGcModItems.BIO_WORKBENCH_WIDE.get()),"correct laboratory variant crafted");
-        }
-        var unlocks=new ArrayList<>(CHASSIS); unlocks.addAll(List.of("bio_workbench","bio_workbench_wide"));
+        var r=(CraftingRecipe)recipe(h,"bio_workbench");
+        var ingredients=new ArrayList<ItemStack>();
+        for(var ingredient:r.getIngredients()) ingredients.add(ingredient.getItems()[0].copyWithCount(1));
+        var input=grid(ingredients);
+        h.assertTrue(r.matches(input,h.getLevel()),"shaped workbench recipe matches its real crafting grid");
+        var output=r.assemble(input,h.getLevel().registryAccess());
+        h.assertTrue(output.is(CbcGcModItems.BIO_WORKBENCH.get()),"correct laboratory variant crafted");
+        var unlocks=new ArrayList<>(CHASSIS); unlocks.add("bio_workbench");
         for(String id:unlocks) h.assertTrue(h.getLevel().getServer().getAdvancements()
                 .get(ResourceLocation.fromNamespaceAndPath("cbc_gc","recipes/bio/"+id))!=null,"recipe-book advancement loads for "+id);
         h.succeed();

@@ -1,0 +1,11 @@
+{
+  "type":"create:mechanical_crafting","accept_mirrored":false,
+  "pattern":[" P ","ACA"," D "],
+  "key":{
+    "P":{"item":"create:mechanical_press"},
+    "A":{"item":"cbc_gc:aluminum_plate"},
+    "C":{"item":"cbc_gc:aluminum_casing"},
+    "D":{"item":"create:depot"}
+  },
+  "result":{"id":"cbc_gc:tablet_press","count":1}
+}

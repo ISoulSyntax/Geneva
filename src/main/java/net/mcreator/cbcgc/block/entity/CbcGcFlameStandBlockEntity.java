@@ -38,9 +38,15 @@ public final class CbcGcFlameStandBlockEntity extends BlockEntity {
     public ItemStack weapon() { return weapon; }
     public int cooldown() { return cooldown; }
     public boolean firing() { return firing; }
-    public Vec3 root() { return Vec3.atBottomCenterOf(worldPosition).add(0,1.15,0); }
-    public Vec3 direction() { return Vec3.atLowerCornerOf(getBlockState().getValue(CbcGcFlameStandBlock.FACING).getNormal()); }
-    public Vec3 muzzle() { return root().add(direction().scale(.95)); }
+    // The block and its redstone neighbours live in the plot. A visual path and its
+    // audience always live in world space, including when the plot turns or moves.
+    private Vec3 localRoot() { return Vec3.atBottomCenterOf(worldPosition).add(0,1.15,0); }
+    private Vec3 localTip() {
+        return localRoot().relative(getBlockState().getValue(CbcGcFlameStandBlock.FACING),.95);
+    }
+    public Vec3 root() { return net.mcreator.cbcgc.bio.CbcGcBioSpace.world(level,localRoot()); }
+    public Vec3 muzzle() { return net.mcreator.cbcgc.bio.CbcGcBioSpace.world(level,localTip()); }
+    public Vec3 direction() { return muzzle().subtract(root()).normalize(); }
     public boolean install(Player player,ItemStack held) {
         if(!weapon.isEmpty() || !held.is(CbcGcModItems.FLAMETHROWER.get())) return false;
         weapon=held.split(1); owner=player.getUUID(); ownerName=player.getGameProfile().getName(); actor=null;
@@ -82,8 +88,8 @@ public final class CbcGcFlameStandBlockEntity extends BlockEntity {
         int heat=CbcGcFlamethrowerItem.heat(weapon);
         if(heat>=CbcGcFlamethrowerItem.MAX_HEAT && cooldown==0) { cooldown=60; sound(CbcGcModSounds.FT_OVERHEAT.get()); }
         boolean powered=world.hasNeighborSignal(worldPosition);
-        boolean blocked=!world.getFluidState(BlockPos.containing(root())).isEmpty()
-                || !world.getFluidState(BlockPos.containing(muzzle())).isEmpty();
+        boolean blocked=!world.getFluidState(BlockPos.containing(localRoot())).isEmpty()
+                || !world.getFluidState(BlockPos.containing(localTip())).isEmpty();
         if(owner==null || !powered || cooldown>0 || CbcGcFlamethrowerItem.fuel(weapon)<CbcGcFlamethrowerItem.COST_PER_TICK
                 || blocked || warmup==0 && heat>120) { idle(heat); return; }
         var actor=actor(world);
@@ -94,10 +100,12 @@ public final class CbcGcFlameStandBlockEntity extends BlockEntity {
         float pressure=Math.min(1,(warmup-CbcGcFlamethrowerItem.WARMUP+1)/12F);
         Vec3 start=muzzle(),end=start.add(direction().scale(2+(CbcGcFlamethrower.RANGE-2)*pressure));
         var hit=world.clip(new ClipContext(start,end,ClipContext.Block.COLLIDER,ClipContext.Fluid.ANY,actor));
+        Vec3 contact=net.mcreator.cbcgc.weapon.CbcGcFlameServerFlow.worldHit(actor,hit);
+        if(!(start.distanceToSqr(contact)<=CbcGcFlamethrower.RANGE*CbcGcFlamethrower.RANGE+.1)) { idle(heat); return; }
         CbcGcFlamethrowerItem.handler(weapon).drain(CbcGcFlamethrowerItem.COST_PER_TICK,FluidAction.EXECUTE);
         weapon.set(CbcGcModDataComponents.FLAMETHROWER_HEAT,Math.min(CbcGcFlamethrowerItem.MAX_HEAT,heat+1));
-        CbcGcFlamethrower.firePath(actor,weapon,pressure,CbcGcFlamethrower.straightPath(start,hit.getLocation(),hit));
-        if(!firing || world.getGameTime()%2==0) packet(start,hit.getLocation(),pressure,true);
+        CbcGcFlamethrower.firePath(actor,weapon,pressure,CbcGcFlamethrower.straightPath(start,contact,hit));
+        if(!firing || world.getGameTime()%2==0) packet(start,contact,pressure,true);
         firing=true; setChanged();
         if(world.getGameTime()%10==0) sync();
     }

@@ -1,0 +1,24 @@
+{
+  "type": "cbc_gc:pharma_packing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:electrode_pair"
+    },
+    {
+      "item": "create:electron_tube"
+    },
+    {
+      "item": "create:precision_mechanism"
+    },
+    {
+      "item": "cbc_gc:linen_fabric"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:cardiac_kit",
+      "count": 1
+    }
+  ],
+  "processing_time": 120
+}

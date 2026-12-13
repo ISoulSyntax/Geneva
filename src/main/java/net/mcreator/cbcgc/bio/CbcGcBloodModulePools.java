@@ -8,13 +8,19 @@ import java.util.*;
 /** Supported mob loot plus tier-gated global symptoms. Group rarity is independent of group size and module level. */
 public final class CbcGcBloodModulePools {
     private record Entry(String id, int weight) { }
+    /** A sample records the donor type, not temporary aggression towards a player. */
+    public static boolean hostile(ResourceLocation source) {
+        return source!=null && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(source)
+                .filter(type->type.getCategory()==net.minecraft.world.entity.MobCategory.MONSTER).isPresent();
+    }
+
     public static CbcGcModuleData roll(ResourceLocation source, CbcGcBioQuality quality, RandomSource random) {
-        if (source == null || quality == null || source.equals(ResourceLocation.withDefaultNamespace("player"))
-                || !net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(source)) return null;
+        if (quality == null || !hostile(source)) return null;
         var entries = new ArrayList<Entry>();
         int configuredEntries = 0;
         var rows=new ArrayList<String>(CbcGcBioConfig.bloodPools()); rows.addAll(CbcGcBioConfig.additionalRoutePools());
         rows.addAll(CbcGcBioConfig.additionalModulePools());
+        rows.addAll(CbcGcBioConfig.hostilePools());
         rows.addAll(CbcGcBioConfig.livestockPools());
         for (String row : rows) {
             String[] parts = row.split("=",-1);

@@ -1,0 +1,18 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "cbc_gc:penicillin_v_substance"
+    },
+    {
+      "item": "cbc_gc:dry_binder"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:penicillin_v_granules",
+      "count": 4
+    }
+  ],
+  "processing_time": 160
+}

@@ -10,6 +10,17 @@ import shutil
 import subprocess
 
 
+def cough_singles(ffmpeg, output):
+    """Split the two real coughs at the quiet gap; keep the pair for longer bursts."""
+    for name, start, end in (("first", 0, .48), ("last", .52, .99)):
+        subprocess.run([ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+                        "-i", str(output / "symptom_cough.ogg"), "-map_metadata", "-1",
+                        "-af", f"atrim=start={start}:end={end},asetpts=PTS-STARTPTS,"
+                               f"afade=t=in:d=0.003,afade=t=out:st={end-start-.05}:d=0.04",
+                        "-c:a", "libvorbis", "-q:a", "5",
+                        str(output / f"symptom_cough_{name}.ogg")], check=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
@@ -33,6 +44,7 @@ def main():
                         "-ac", "1", "-ar", "44100", *filters,
                         "-c:a", "libvorbis", "-q:a", "4", str(output / target)], check=True)
         print(target)
+    cough_singles(ffmpeg, output)
 
 
 if __name__ == "__main__":

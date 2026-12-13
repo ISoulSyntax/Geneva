@@ -1,0 +1,19 @@
+{
+  "type": "create:filling",
+  "ingredients": [
+    {
+      "item": "minecraft:bucket"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "cbc_gc:tranexamic_acid_solution",
+      "amount": 1000
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:tranexamic_acid_solution_bucket",
+      "count": 1
+    }
+  ]
+}

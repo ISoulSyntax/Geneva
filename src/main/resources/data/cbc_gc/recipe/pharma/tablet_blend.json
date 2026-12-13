@@ -1,0 +1,8 @@
+{
+  "type":"cbc_gc:aluminum_mixing","processing_time":240,"heat_requirement":"none",
+  "ingredients":[
+    {"item":"cbc_gc:starch"},
+    {"item":"cbc_gc:cellulose"}
+  ],
+  "results":[{"id":"cbc_gc:tablet_blend","count":4}]
+}

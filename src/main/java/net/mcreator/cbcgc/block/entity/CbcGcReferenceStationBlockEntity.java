@@ -1,8 +1,10 @@
 package net.mcreator.cbcgc.block.entity;
 
-import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import net.mcreator.cbcgc.bio.*;
 import net.mcreator.cbcgc.create.CbcGcBlockEntities;
+import net.mcreator.cbcgc.create.CbcGcLabDrive;
+import net.mcreator.cbcgc.create.CbcGcRearDrive;
+import net.minecraft.core.particles.ParticleTypes;
 import net.mcreator.cbcgc.diagnostic.CbcGcSafeReferences;
 import net.mcreator.cbcgc.init.CbcGcModItems;
 import net.mcreator.cbcgc.item.CbcGcBioKitItem;
@@ -17,19 +19,29 @@ import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Fixed-cost, fixed-duration work. No diagnostic status, candidate count, names or target in ContainerData. */
-public final class CbcGcReferenceStationBlockEntity extends KineticBlockEntity implements Container,MenuProvider {
+/** Fixed cost and shaft work. No diagnostic status, candidate count, names or target in ContainerData. */
+public final class CbcGcReferenceStationBlockEntity extends CbcGcLabBlockEntity {
     public static final int SAMPLE=0,KIT=1,VESSEL=2,OUTPUT=3,SIZE=4,WORK_TICKS=1200;
     private final NonNullList<ItemStack> items=NonNullList.withSize(SIZE,ItemStack.EMPTY);
     private ItemStack pending=ItemStack.EMPTY;
     private int progress;
     public final ContainerData data=new ContainerData() {
-        public int get(int i){return i==0?progress:i==1?WORK_TICKS:i==2?(working()?1:0):i==3 && getSpeed()!=0?1:0;}
+        public int get(int i){return i==0?progress:i==1?WORK_TICKS:i==2?(working()?1:0):i==3?driveSignal():0;}
         public void set(int i,int value){if(i==0)progress=value;}
         public int getCount(){return 4;}
     };
     public CbcGcReferenceStationBlockEntity(BlockPos pos,BlockState state) {
-        super(CbcGcBlockEntities.REFERENCE_STATION.get(),pos,state);
+        super(CbcGcBlockEntities.REFERENCE_STATION.get(),pos,state,SIZE,CbcGcLabDrive.REFERENCE);
+    }
+    @Override protected void clientTick() {
+        if(!running() || level.getGameTime()%4!=0)return;
+        // Wick centre (7,15,17) on the station's 32-texel grid, in the same frame as the rear shaft.
+        var rear=CbcGcRearDrive.side(getBlockState());
+        var left=rear.getClockWise();
+        level.addParticle(ParticleTypes.SMALL_FLAME,
+                worldPosition.getX()+.5+(9*left.getStepX()+rear.getStepX())/32d,
+                worldPosition.getY()+.51,
+                worldPosition.getZ()+.5+(9*left.getStepZ()+rear.getStepZ())/32d,0,.001,0);
     }
     public boolean working(){return !pending.isEmpty();}
     public static boolean accepts(int slot,ItemStack stack) {
@@ -46,7 +58,7 @@ public final class CbcGcReferenceStationBlockEntity extends KineticBlockEntity i
         if(!accepts(VESSEL,items.get(VESSEL)))return reject(player,"tube");
         var result=CbcGcSafeReferences.get(server).prepare(server,items.get(SAMPLE));
         if(result.isEmpty())return reject(player,"sample");
-        pending=result;progress=0;
+        pending=result;progress=0;beginWork();
         items.get(KIT).shrink(1);items.get(VESSEL).shrink(1);setChanged();
         if(getSpeed()==0)player.displayClientMessage(Component.translatable("reference.cbc_gc.paused"),false);
         return true;
@@ -54,27 +66,26 @@ public final class CbcGcReferenceStationBlockEntity extends KineticBlockEntity i
     private boolean reject(Player player,String reason) {
         player.displayClientMessage(Component.translatable("reference.cbc_gc.missing_"+reason),false);return false;
     }
-    @Override public void tick(){super.tick();serverTick();}
-    public void serverTick() {
-        if(level==null || level.isClientSide || !working() || getSpeed()==0)return;
-        progress=Math.min(WORK_TICKS,progress+1);
+    @Override public void serverTick() {
+        if(level==null || level.isClientSide || !working() || !powered())return;
+        progress=advance(progress,WORK_TICKS);
         if(progress>=WORK_TICKS && items.get(OUTPUT).isEmpty()) {
             items.set(OUTPUT,pending);pending=ItemStack.EMPTY;
         }
         setChanged();
     }
     @Override protected void write(CompoundTag tag,HolderLookup.Provider provider,boolean packet) {
-        super.write(tag,provider,packet);ContainerHelper.saveAllItems(tag,items,provider);
+        super.write(tag,provider,packet);if(packet)return;
+        ContainerHelper.saveAllItems(tag,items,provider);
         tag.putInt("ReferenceProgress",progress);
-        if(!packet && !pending.isEmpty())tag.put("ReferencePending",pending.save(provider));
+        if(!pending.isEmpty())tag.put("ReferencePending",pending.save(provider));
     }
     @Override protected void read(CompoundTag tag,HolderLookup.Provider provider,boolean packet) {
-        super.read(tag,provider,packet);items.clear();ContainerHelper.loadAllItems(tag,items,provider);
+        super.read(tag,provider,packet);if(packet)return;
+        items.clear();ContainerHelper.loadAllItems(tag,items,provider);
         progress=Math.max(0,Math.min(WORK_TICKS,tag.getInt("ReferenceProgress")));
-        if(!packet) {
-            pending=ItemStack.parseOptional(provider,tag.getCompound("ReferencePending"));
-            if(!pending.is(CbcGcModItems.SAFE_REFERENCE))pending=ItemStack.EMPTY;
-        }
+        pending=ItemStack.parseOptional(provider,tag.getCompound("ReferencePending"));
+        if(!pending.is(CbcGcModItems.SAFE_REFERENCE))pending=ItemStack.EMPTY;
     }
     @Override public int getContainerSize(){return SIZE;}
     @Override public boolean isEmpty(){return items.stream().allMatch(ItemStack::isEmpty);}

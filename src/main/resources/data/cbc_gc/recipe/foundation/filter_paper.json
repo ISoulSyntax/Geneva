@@ -1,0 +1,23 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "cbc_gc:cellulose"
+    },
+    {
+      "item": "cbc_gc:diatomite_powder"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "minecraft:water",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:filter_paper",
+      "count": 2
+    }
+  ],
+  "processing_time": 200
+}

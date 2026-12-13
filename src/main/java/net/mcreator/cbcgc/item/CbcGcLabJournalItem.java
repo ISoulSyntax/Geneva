@@ -30,7 +30,7 @@ public final class CbcGcLabJournalItem extends Item {
     }
 
     public static CompoundTag data(ItemStack stack) {
-        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompound("cbc_gc_journal").copy();
+        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompound("cbc_gc_journal");
     }
 
     public static void initialize(ItemStack stack, Player owner) {

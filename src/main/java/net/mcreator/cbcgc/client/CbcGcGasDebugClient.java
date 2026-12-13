@@ -23,26 +23,60 @@ import java.util.List;
  *
  * <p>Сервер присылает непустые ячейки вокруг игрока; клиент рисует каждую ячейку
  * полупрозрачным кубом цвета вещества. Яркость и непрозрачность растут с концентрацией.
- * Это не отладка: газ видно всегда, как дым или воду, и выключить его отдельной
- * клавишей нельзя.
+ * F10 переключает только этот старый кубический слой на клиенте.
+ * Данные ячеек, новые декоративные частицы и серверное воздействие не меняются.
  */
 @EventBusSubscriber(modid = CbcGcMod.MODID, value = Dist.CLIENT)
 public final class CbcGcGasDebugClient {
 
     private static final List<CbcGcGasDebugPayload.Cell> CELLS = new ArrayList<>();
+    private static net.minecraft.client.multiplayer.ClientLevel world;
+    private static net.minecraft.client.player.LocalPlayer viewer;
+    private static int generation;
+    private static boolean subscribed;
+    private static final net.minecraft.client.KeyMapping TOGGLE_BLOCKS=new net.minecraft.client.KeyMapping(
+            "key.cbc_gc.toggle_legacy_fog_blocks",
+            net.neoforged.neoforge.client.settings.KeyConflictContext.IN_GAME,
+            com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,
+            org.lwjgl.glfw.GLFW.GLFW_KEY_F10,"key.categories.cbc_gc");
+
+    public static void registerKeys(net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent event) {
+        event.register(TOGGLE_BLOCKS);
+    }
+
+    @SubscribeEvent
+    public static void keys(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
+        var mc=Minecraft.getInstance();
+        while(TOGGLE_BLOCKS.consumeClick()) {
+            if(mc.level==null || mc.player==null || mc.screen!=null)continue;
+            boolean visible=net.mcreator.cbcgc.config.CbcGcFogClientConfig.toggleLegacyBlocks();
+            mc.player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    visible?"message.cbc_gc.legacy_fog_blocks.shown":"message.cbc_gc.legacy_fog_blocks.hidden"),true);
+        }
+        if(mc.level==null || mc.player==null || mc.getConnection()==null)return;
+        boolean enabled=net.mcreator.cbcgc.config.CbcGcFogClientConfig.legacyBlocksVisible();
+        if(mc.level==world && mc.player==viewer && enabled==subscribed)return;
+        CELLS.clear();
+        world=mc.level;viewer=mc.player;subscribed=enabled;
+        if(++generation==0)generation++;
+        net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                new net.mcreator.cbcgc.network.CbcGcOverlaySubscription(enabled?generation:0));
+    }
 
     private CbcGcGasDebugClient() {
     }
 
     /** Вызывается из общего сетевого обработчика на клиенте. */
     public static void accept(CbcGcGasDebugPayload payload) {
+        if(!subscribed || payload.generation()!=generation || Minecraft.getInstance().level!=world)return;
         CELLS.clear();
         CELLS.addAll(payload.cells());
     }
 
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (CELLS.isEmpty()
+        if (!net.mcreator.cbcgc.config.CbcGcFogClientConfig.legacyBlocksVisible()
+                || Minecraft.getInstance().level!=world || CELLS.isEmpty()
                 || event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS
                 || CbcGcShaderCompat.shadowPass()) {
             return;
@@ -54,6 +88,7 @@ public final class CbcGcGasDebugClient {
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         // При выходе сервер уже не пришлёт обновление; сбрасываем локальное состояние.
+        world=null;viewer=null;subscribed=false;
         CELLS.clear();
     }
 
@@ -76,6 +111,7 @@ public final class CbcGcGasDebugClient {
             VertexConsumer fill = buffers.getBuffer(RenderType.debugQuads());
             for (CbcGcGasDebugPayload.Cell cell : cells) {
                 AABB box = box(cell);
+                if(!event.getFrustum().isVisible(box))continue;
                 int color = cell.color();
                 float brightness = 0.55F + 0.45F * Math.min(1.0F, cell.concentration());
                 float red = ((color >> 16) & 0xFF) / 255.0F * brightness;

@@ -1,5 +1,5 @@
 {
-	"credit": "Zinc mixer item icon: body, shaftless cog and two-blade whisk",
+	"credit": "Aluminium mixer item icon: body, shaftless cog and two-blade whisk",
 	"parent": "create:block/large_wheels",
 	"ambientocclusion": false,
 	"textures": {

@@ -1,0 +1,5 @@
+{
+  "type":"create:milling","processing_time":80,
+  "ingredients":[{"item":"cbc_gc:stabilizer_tablet"}],
+  "results":[{"id":"cbc_gc:tablet_blend","count":1}]
+}

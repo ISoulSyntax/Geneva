@@ -1,0 +1,23 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:paracetamol_substance"
+    },
+    {
+      "item": "cbc_gc:tablet_blend"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "cbc_gc:starch_paste",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:paracetamol_granules",
+      "count": 4
+    }
+  ],
+  "processing_time": 160
+}

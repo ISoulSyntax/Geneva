@@ -1,6 +1,7 @@
 """Original PPE/tool icons, preliminary gameplay recipes, tags and bilingual route texts."""
 import json
-from generate_bio_icons import Canvas, ROOT, ASSETS
+from generate_bio_icons import ROOT, ASSETS
+from generate_equipment_sprites import equipment, cartridges
 
 
 def write(path, data):
@@ -9,22 +10,9 @@ def write(path, data):
 
 
 def main():
-    for name in ('medical_mask', 'filter_biological', 'equipment_antiseptic'):
-        c = Canvas()
-        if name == 'medical_mask':
-            c.ring(6, 16, 5, (193, 218, 220)); c.ring(25, 16, 5, (193, 218, 220))
-            c.rect(7, 9, 19, 14, (36, 70, 74)); c.rect(8, 10, 17, 12, (174, 222, 222))
-            for y in (12, 15, 18): c.rect(9, y, 15, 1, (108, 170, 178))
-        elif name == 'filter_biological':
-            c.rect(8, 8, 16, 19, (33, 40, 38)); c.rect(9, 9, 14, 17, (104, 114, 107))
-            c.rect(10, 5, 12, 5, (162, 171, 158)); c.rect(9, 16, 14, 8, (72, 116, 47))
-            c.ring(16, 20, 3, (215, 231, 172)); c.line((13, 17), (19, 23), (215, 231, 172))
-            c.line((13, 23), (19, 17), (215, 231, 172))
-        else:
-            c.rect(12, 3, 8, 5, (70, 79, 81)); c.rect(11, 8, 10, 3, (188, 214, 217))
-            c.rect(8, 11, 16, 17, (64, 85, 92)); c.rect(9, 12, 14, 15, (105, 168, 186))
-            c.rect(10, 16, 12, 8, (216, 223, 204)); c.line((13, 22), (19, 17), (61, 75, 70), 2)
-        c.save(ASSETS/'textures/item'/f'{name}.png')
+    equipment()
+    cartridges()
+    for name in ('filter_biological', 'equipment_antiseptic'):
         write(ASSETS/'models/item'/f'{name}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'cbc_gc:item/{name}'}})
     data = ROOT/'src/main/resources/data'
     write(data/'cbc_gc/recipe/medical_mask_craft.json', {'type': 'minecraft:crafting_shaped', 'pattern': ['SPS','PWP'],

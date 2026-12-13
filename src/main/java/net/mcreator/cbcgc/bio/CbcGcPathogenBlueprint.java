@@ -26,6 +26,8 @@ public final class CbcGcPathogenBlueprint {
     }
 
     public String config() { return config; }
+    /** Validated first chassis slot, delimited by the mandatory capsid slot. */
+    public String genome() { return config.substring("chassis=genome:".length(),config.indexOf(',')); }
     public int[] levels() { return levels.clone(); }
     public int level(String id) { return CbcGcPathogenStats.level(levels, id); }
     public CbcGcPathogenStats.Stats stats() { return stats; }

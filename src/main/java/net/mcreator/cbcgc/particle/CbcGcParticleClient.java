@@ -24,6 +24,15 @@ public final class CbcGcParticleClient {
 
     public static void registerParticles(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(CbcGcModParticles.vapor(), CbcGcVaporParticleProvider::new);
+        event.registerSpriteSet(CbcGcModParticles.EXPERIMENTAL_FOG.get(),sprites->{
+            net.mcreator.cbcgc.particle.fog.CbcGcFogClient.sprites(sprites);
+            return (type,level,x,y,z,dx,dy,dz)->{
+                if(!net.mcreator.cbcgc.particle.fog.CbcGcFogClient.admit(level,x,y,z,100))return null;
+                return new net.mcreator.cbcgc.particle.fog.CbcGcDecorativeFogParticle(
+                        level,x,y,z,0xF9F7F2,1.5F,sprites,100,
+                        net.mcreator.cbcgc.particle.fog.CbcGcDecorativeFogParticle.Style.HAZE);
+            };
+        });
         event.registerSpriteSet(CbcGcModParticles.FIRE_CORE.get(),sprites->(type,level,x,y,z,dx,dy,dz)->new CbcGcFlameParticle(level,x,y,z,dx,dy,dz,sprites,0));
         event.registerSpriteSet(CbcGcModParticles.FIRE_WISP.get(),sprites->(type,level,x,y,z,dx,dy,dz)->new CbcGcFlameParticle(level,x,y,z,dx,dy,dz,sprites,1));
         event.registerSpriteSet(CbcGcModParticles.FIRE_SMOKE.get(),sprites->(type,level,x,y,z,dx,dy,dz)->new CbcGcFlameParticle(level,x,y,z,dx,dy,dz,sprites,2));

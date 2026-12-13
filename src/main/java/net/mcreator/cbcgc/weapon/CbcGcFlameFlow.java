@@ -10,6 +10,15 @@ public final class CbcGcFlameFlow {
     public static final int MAX_STEPS_PER_FRAME=8, MAX_HISTORY=64;
     public record Pose(double time,Vec3 eye,Vec3 direction,double length) { }
 
+    /** Sable usually provides world positions, but can expose plot-local poses during a move.
+     * Project both points in that case, never rotate a world-space view a second time. */
+    public static Pose worldPose(net.minecraft.world.level.Level level,double time,Vec3 eye,Vec3 direction,double length) {
+        Vec3 world=net.mcreator.cbcgc.bio.CbcGcBioSpace.world(level,eye);
+        if(!eye.equals(world))
+            direction=net.mcreator.cbcgc.bio.CbcGcBioSpace.world(level,eye.add(direction)).subtract(world).normalize();
+        return new Pose(time,world,direction,length);
+    }
+
     public static double travelDelay(double along) {
         double f=Mth.clamp(along,0,1);
         return 6*f*(.35+.65*f);

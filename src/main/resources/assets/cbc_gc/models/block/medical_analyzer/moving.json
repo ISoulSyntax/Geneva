@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "station": "cbc_gc:block/medical_analyzer",
+    "particle": "create:block/copper_casing"
+  },
+  "elements":[
+    {"from": [8.0, 10.5, 6.0], "to": [11.0, 13.5, 9.0], "faces": {"up": {"texture": "#station", "uv": [9.375, 6.375, 10.125, 7.125]}, "down": {"texture": "#station", "uv": [9.375, 6.375, 10.125, 7.125]}, "north": {"texture": "#station", "uv": [9.375, 6.375, 10.125, 7.125]}, "south": {"texture": "#station", "uv": [9.375, 6.375, 10.125, 7.125]}, "west": {"texture": "#station", "uv": [9.375, 6.375, 10.125, 7.125]}, "east": {"texture": "#station", "uv": [9.375, 6.375, 10.125, 7.125]}}},
+    {"from": [8.5, 9.5, 6.5], "to": [10.5, 10.5, 8.5], "faces": {"up": {"texture": "#station", "uv": [1.25, 7.375, 1.75, 7.875]}, "down": {"texture": "#station", "uv": [1.25, 7.375, 1.75, 7.875]}, "north": {"texture": "#station", "uv": [5.25, 8.125, 5.75, 8.375]}, "south": {"texture": "#station", "uv": [5.25, 8.125, 5.75, 8.375]}, "west": {"texture": "#station", "uv": [5.25, 8.125, 5.75, 8.375]}, "east": {"texture": "#station", "uv": [5.25, 8.125, 5.75, 8.375]}}},
+    {"from": [9.0, 9.0, 7.0], "to": [10.0, 9.5, 8.0], "faces": {"up": {"texture": "#station", "uv": [6.0, 8.125, 6.25, 8.375]}, "down": {"texture": "#station", "uv": [6.5, 8.125, 6.75, 8.375]}, "north": {"texture": "#station", "uv": [1.875, 8.625, 2.125, 8.75]}, "south": {"texture": "#station", "uv": [1.875, 8.625, 2.125, 8.75]}, "west": {"texture": "#station", "uv": [1.875, 8.625, 2.125, 8.75]}, "east": {"texture": "#station", "uv": [1.875, 8.625, 2.125, 8.75]}}},
+    {"from": [9.0, 11.0, 9.0], "to": [10.0, 12.5, 10.0], "faces": {"up": {"texture": "#station", "uv": [7.0, 8.125, 7.25, 8.375]}, "down": {"texture": "#station", "uv": [7.0, 8.125, 7.25, 8.375]}, "north": {"texture": "#station", "uv": [6.25, 7.375, 6.5, 7.75]}, "south": {"texture": "#station", "uv": [6.25, 7.375, 6.5, 7.75]}, "west": {"texture": "#station", "uv": [6.25, 7.375, 6.5, 7.75]}, "east": {"texture": "#station", "uv": [6.25, 7.375, 6.5, 7.75]}}},
+    {"from": [8.5, 13.5, 6.5], "to": [10.5, 15.5, 8.5], "faces": {"up": {"texture": "#station", "uv": [1.25, 7.375, 1.75, 7.875]}, "down": {"texture": "#station", "uv": [1.25, 7.375, 1.75, 7.875]}, "north": {"texture": "#station", "uv": [1.25, 7.375, 1.75, 7.875]}, "south": {"texture": "#station", "uv": [1.25, 7.375, 1.75, 7.875]}, "west": {"texture": "#station", "uv": [1.25, 7.375, 1.75, 7.875]}, "east": {"texture": "#station", "uv": [1.25, 7.375, 1.75, 7.875]}}, "rotation": {"axis": "x", "angle": -22.5, "origin": [9.5, 13.5, 7.5]}},
+    {"from": [8.0, 15.5, 6.0], "to": [11.0, 16.5, 9.0], "faces": {"up": {"texture": "#station", "uv": [5.375, 6.375, 6.125, 7.125]}, "down": {"texture": "#station", "uv": [4.375, 6.375, 5.125, 7.125]}, "north": {"texture": "#station", "uv": [7.5, 8.125, 8.25, 8.375]}, "south": {"texture": "#station", "uv": [7.5, 8.125, 8.25, 8.375]}, "west": {"texture": "#station", "uv": [7.5, 8.125, 8.25, 8.375]}, "east": {"texture": "#station", "uv": [7.5, 8.125, 8.25, 8.375]}}, "rotation": {"axis": "x", "angle": -22.5, "origin": [9.5, 13.5, 7.5]}}
+  ]
+}

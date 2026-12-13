@@ -1,0 +1,21 @@
+{
+  "type": "cbc_gc:pharma_processing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:heterocyclic_fraction"
+    },
+    {
+      "item": "cbc_gc:amino_fraction"
+    },
+    {
+      "item": "cbc_gc:sterile_vessel"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:ondansetron_substance",
+      "count": 2
+    }
+  ],
+  "processing_time": 480
+}

@@ -1,0 +1,24 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "cbc_gc:porous_ceramic_insert"
+    },
+    {
+      "item": "cbc_gc:filter_medium"
+    },
+    {
+      "item": "cbc_gc:filter_cloth"
+    },
+    {
+      "item": "cbc_gc:filter_paper"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:laboratory_filter",
+      "count": 1
+    }
+  ],
+  "processing_time": 200
+}

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "cbc_gc:kaolin_powder",
+    "cbc_gc:gypsum_powder",
+    "cbc_gc:diatomite_powder"
+  ]
+}

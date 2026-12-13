@@ -53,9 +53,9 @@ public final class CbcGcFlameClient {
         if(mc.level==null || mc.player==null || !Float.isFinite(packet.pressure()) || packet.pressure()<0 || packet.pressure()>1
                 || !Double.isFinite(packet.start().lengthSqr()) || !Double.isFinite(packet.end().lengthSqr())
                 || packet.start().distanceToSqr(packet.end())>CbcGcFlamethrower.RANGE*CbcGcFlamethrower.RANGE+.1
-                || packet.start().distanceToSqr(Vec3.atCenterOf(packet.pos()))>5
-                || packet.start().distanceToSqr(mc.player.position())>40*40
-                || !(mc.level.getBlockEntity(packet.pos()) instanceof net.mcreator.cbcgc.block.entity.CbcGcFlameStandBlockEntity)) return;
+                || packet.start().distanceToSqr(net.mcreator.cbcgc.bio.CbcGcBioSpace.world(mc.level,mc.player.position()))>40*40
+                || !(mc.level.getBlockEntity(packet.pos()) instanceof net.mcreator.cbcgc.block.entity.CbcGcFlameStandBlockEntity stand)
+                || packet.start().distanceToSqr(stand.muzzle())>5) return;
         Emitter emitter=STANDS.computeIfAbsent(packet.pos(),pos->new Emitter(pos));
         emitter.last=mc.level.getGameTime(); emitter.pressure=packet.pressure(); emitter.standOrigin=packet.start();
         emitter.standDirection=packet.end().subtract(packet.start()).normalize();
@@ -71,7 +71,7 @@ public final class CbcGcFlameClient {
         if(mc.level==null || mc.player==null || !Float.isFinite(packet.pressure())) return;
         var owner=mc.level.getEntity(packet.owner());
         if(owner==null || packet.start().distanceToSqr(packet.end())>Math.pow(CbcGcFlamethrower.RANGE+.5,2)
-                || mc.player.distanceToSqr(owner)>40*40) return;
+                || net.mcreator.cbcgc.bio.CbcGcBioSpace.distanceSquared(mc.player,owner)>40*40) return;
         Emitter emitter=touch(packet.owner(),packet.pressure());
         if(emitter!=null) emitter.serverPath=null;
     }
@@ -88,7 +88,7 @@ public final class CbcGcFlameClient {
     private static Emitter touch(int owner,float pressure) {
         var mc=Minecraft.getInstance();
         if(mc.level==null || mc.player==null || mc.level.getEntity(owner)==null
-                || mc.player.distanceToSqr(mc.level.getEntity(owner))>40*40) return null;
+                || net.mcreator.cbcgc.bio.CbcGcBioSpace.distanceSquared(mc.player,mc.level.getEntity(owner))>40*40) return null;
         JetSound sound=SOUNDS.get(owner);
         if(sound==null || sound.isStopped()) {
             sound=new JetSound(owner); SOUNDS.put(owner,sound);
@@ -247,6 +247,10 @@ public final class CbcGcFlameClient {
             if(previous!=null && now>=previous.time() && next>now+1e-6) return true;
             Vec3 eye=stand==null ? owner.getEyePosition(partial) : standOrigin;
             Vec3 direction=stand==null ? owner==mc.player ? owner.getLookAngle() : owner.getViewVector(partial) : standDirection;
+            if(stand==null && net.mcreator.cbcgc.bio.CbcGcBioSpace.physics()) {
+                var pose=CbcGcFlameFlow.worldPose(level,now,eye,direction,0);
+                eye=pose.eye();direction=pose.direction();
+            }
             double reach=previewOnly ? 8 : 2+(CbcGcFlamethrower.RANGE-2)*Math.max(0,Math.min(1,pressure));
             double length=serverPathLength;
             if(serverPath==null) {
@@ -397,6 +401,10 @@ public final class CbcGcFlameClient {
             gain=running ? Math.min(1,gain+.2F) : gain*.65F;
             volume=gain*.9F; pitch=.72F+pressure*.14F;
             if(stand==null && entity!=null) { x=entity.getX(); y=entity.getEyeY(); z=entity.getZ(); }
+            if(stand!=null && running && STANDS.get(stand) instanceof Emitter emitter) {
+                var at=emitter.standOrigin;
+                x=at.x; y=at.y; z=at.z;
+            }
             if(!running && gain<.015F) stop();
         }
     }

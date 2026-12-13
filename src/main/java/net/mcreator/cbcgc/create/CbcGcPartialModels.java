@@ -43,6 +43,26 @@ import net.minecraft.resources.ResourceLocation;
  * рендером, а обращается к нему мод только под {@code FMLEnvironment.dist == Dist.CLIENT}.
  */
 public final class CbcGcPartialModels {
+    public static final PartialModel FILTER_BASIN_ROTOR=of("block/filter_basin/rotor");
+    public static final PartialModel FILTER_BASIN_SHAFT=of("block/filter_basin/shaft");
+    static final PartialModel MICROSCOPE=of("block/medical_analyzer/moving");
+    static final PartialModel OPTICAL_HEAD=of("block/molecular_analyzer/moving");
+    static final PartialModel CENTRIFUGE=of("block/blood_analyzer/moving");
+    static final PartialModel FLASK=of("block/reference_station/moving");
+    public static final PartialModel AMPOULE_PRESS=of("block/immune_station/moving");
+    static final PartialModel REFERENCE_SHAFT=of("block/reference_station/shaft");
+    private static final PartialModel AUTOCLAVE_VALVE=of("block/autoclave/moving");
+    private static final PartialModel REACTOR_DRUM=of("block/pharma_reactor/moving");
+    private static final PartialModel TABLET_RAM=of("block/tablet_press/moving");
+    private static final PartialModel PACKING_SLIDE=of("block/pharma_packer/moving");
+    public static PartialModel movingPart(CbcGcPharmaStation station) {
+        return switch(station) {
+            case AUTOCLAVE -> AUTOCLAVE_VALVE;
+            case REACTOR -> REACTOR_DRUM;
+            case PRESS -> TABLET_RAM;
+            case PACKER -> PACKING_SLIDE;
+        };
+    }
 
     /**
      * Шестерёнка без вала: ступица, четыре спицы и восемь зубьев, всё непрозрачное.
@@ -66,13 +86,7 @@ public final class CbcGcPartialModels {
     public static final PartialModel CHLORINE_DISPLAY =
             of("block/chlorine_display");
 
-    /** Новая лаборатория. Координаты тайлов соответствуют генератору bio_lab_tiles.json. */
-    public record LabTile(int x, int y, int z, PartialModel model) { }
-    public static final LabTile[] BIO_COMPACT = labTiles("compact", new int[][]{
-            {0,0,0},{0,1,0}});
-    public static final LabTile[] BIO_WIDE = labTiles("wide", new int[][]{
-            {-1,0,-2},{-1,0,-1},{-1,0,0},{0,0,-2},{0,0,-1},{0,0,0},
-            {1,0,-2},{1,0,-1},{1,0,0},{0,1,-1}});
+    public static final PartialModel BIO_BODY = of("block/bio_lab/body");
     public static final PartialModel BIO_BEAM = of("block/bio_lab/beam");
     public static final PartialModel BIO_SUPPORT = of("block/bio_lab/support");
     public static final PartialModel FLAMETHROWER_BODY = of("item/flamethrower_body");
@@ -81,15 +95,6 @@ public final class CbcGcPartialModels {
     public static final PartialModel BIO_GRIP = of("block/bio_lab/grip");
     public static final PartialModel BIO_SHAFT = of("block/bio_lab/shaft");
     public static final PartialModel BIO_LIQUID = of("block/bio_lab/liquid");
-
-    private static LabTile[] labTiles(String name, int[][] positions) {
-        LabTile[] tiles = new LabTile[positions.length];
-        for (int i=0; i<positions.length; i++) {
-            int[] p = positions[i];
-            tiles[i] = new LabTile(p[0],p[1],p[2],of("block/bio_lab/"+name+"_"+p[0]+"_"+p[1]+"_"+p[2]));
-        }
-        return tiles;
-    }
 
     private CbcGcPartialModels() {
     }

@@ -33,6 +33,7 @@ public final class CbcGcBioProgressionGameTests {
         be.setItem(2,new ItemStack(CbcGcModItems.ENVELOPE_NAKED.get()));
         be.setItem(3,new ItemStack(CbcGcModItems.SURFACE_CLASSIC.get()));
         be.setItem(8,new ItemStack(CbcGcModItems.TEST_TUBE.get()));
+        CbcGcBioTubeGameTests.supplyArms(be);
         be.setItem(9,new ItemStack(CbcGcModItems.BASIC_AMINO_ACID_KIT.get(),12));
         be.setItem(10,new ItemStack(CbcGcModItems.PRECISION_NUCLEOTIDE_KIT.get(),12));
         player.getInventory().setItem(9,module("cough",3));
@@ -40,7 +41,7 @@ public final class CbcGcBioProgressionGameTests {
         return new Fixture(be,player,menu);
     }
     private static void complete(GameTestHelper h, CbcGcBioWorkbenchBlockEntity be) {
-        be.setSpeed(32);
+        be.setSpeed(256);
         for (int i=0;i<CbcGcBioWorkbenchBlockEntity.CRAFT_TICKS;i++)
             CbcGcBioWorkbenchBlockEntity.serverTick(h.getLevel(),be.getBlockPos(),be.getBlockState(),be);
     }
@@ -48,6 +49,27 @@ public final class CbcGcBioProgressionGameTests {
         var tag=be.saveWithoutMetadata(h.getLevel().registryAccess());
         tag.putBoolean("PlannedSuccess",success); tag.putInt("PlannedLossMask",mask);
         be.loadWithComponents(tag,h.getLevel().registryAccess());
+    }
+    @GameTest(template="empty",timeoutTicks=40)
+    public static void assemblyChecklistUsesOnlyDesignatedSlots(GameTestHelper h) {
+        var f=fixture(h);
+        var amino=net.mcreator.cbcgc.menu.WorkbenchSupply.AMINO;
+        var nucleotide=net.mcreator.cbcgc.menu.WorkbenchSupply.NUCLEOTIDE;
+        f.be.setItem(9,new ItemStack(CbcGcModItems.BASIC_AMINO_ACID_KIT.get(),3));
+        f.player.getInventory().setItem(10,new ItemStack(CbcGcModItems.BASIC_AMINO_ACID_KIT.get(),32));
+        h.assertTrue(f.menu.required(amino)==4 && f.menu.required(nucleotide)==1 && !f.menu.supplied(amino),
+                "one module, fixed chassis cost, no inventory credit");
+        f.be.startCreate(f.player);
+        h.assertFalse(f.be.isCrafting(),"inventory is not a fallback payment source");
+        h.assertTrue(f.player.getInventory().getItem(10).getCount()==32 && f.be.getItem(10).getCount()==12,
+                "failed preflight leaves both inventory and bench intact");
+        f.be.setItem(9,new ItemStack(CbcGcModItems.BASIC_AMINO_ACID_KIT.get(),4));
+        f.be.setItem(CbcGcBioWorkbenchBlockEntity.MODULE_FIRST+CbcGcPathogenModules.indexOf("fatigue"),module("fatigue",2));
+        h.assertValueEqual(f.menu.required(nucleotide),2,"price follows physical count, not level");
+        f.be.startCreate(f.player);
+        h.assertTrue(f.be.isCrafting() && f.be.getItem(9).isEmpty() && f.be.getItem(10).getCount()==10,
+                "exact displayed amount paid from both input slots");
+        h.succeed();
     }
     @GameTest(template="empty",timeoutTicks=40)
     public static void oneModuleCanAssembleWithoutArtificialSecondModule(GameTestHelper h) {
@@ -259,6 +281,16 @@ public final class CbcGcBioProgressionGameTests {
     @GameTest(template="empty",timeoutTicks=40)
     public static void assemblyValidatesAllCostsBeforeSpendingAndLocksInputs(GameTestHelper h) {
         var f=fixture(h);
+        var third=f.be.removeItem(7,1);
+        f.be.setItem(7,f.be.getItem(5).copy());
+        f.be.startCreate(f.player);
+        h.assertFalse(f.be.isCrafting(),"wrong fluid inserted by old save/API cannot bypass server validation");
+        f.be.setItem(7,ItemStack.EMPTY);
+        f.be.startCreate(f.player);
+        h.assertTrue(!f.be.isCrafting() && f.be.getItem(9).getCount()==12 && f.be.getItem(10).getCount()==12,
+                "incomplete fluid payment does not spend either kit");
+        f.be.setItem(7,third);
+        h.assertTrue(f.menu.armReady(0) && f.menu.armReady(1) && f.menu.armReady(2),"other tubes still full");
         f.be.setItem(10,ItemStack.EMPTY);
         f.be.startCreate(f.player);
         h.assertFalse(f.be.isCrafting(),"missing nucleotide rejects start");
@@ -279,6 +311,9 @@ public final class CbcGcBioProgressionGameTests {
         var saved=f.be.saveWithoutMetadata(h.getLevel().registryAccess());
         f.be.loadWithComponents(saved,h.getLevel().registryAccess());
         h.assertTrue(f.be.isCrafting(),"operation survives reload");
+        h.assertTrue(f.be.paidArmType()==f.be.getPathogenType(),"paid pour survives reload");
+        for(int slot=5;slot<8;slot++)h.assertTrue(f.be.getItem(slot).is(CbcGcModItems.TEST_TUBE)
+                && net.mcreator.cbcgc.item.CbcGcTestTubeItem.fluid(f.be.getItem(slot)).isEmpty(),"fluid spent, actual glass retained");
         var restored=f.be.saveWithoutMetadata(h.getLevel().registryAccess());
         h.assertTrue(saved.getBoolean("PlannedSuccess")==restored.getBoolean("PlannedSuccess")
                 && saved.getInt("PlannedLossMask")==restored.getInt("PlannedLossMask")
@@ -315,6 +350,8 @@ public final class CbcGcBioProgressionGameTests {
         h.assertTrue(f.be.getItem(CbcGcBioWorkbenchBlockEntity.MODULE_FIRST+index).isEmpty(),"selected module lost");
         h.assertTrue(f.be.getItem(8).is(CbcGcModItems.TEST_TUBE.get()) && f.be.getItem(4).isEmpty(),"failure keeps empty tube and produces no strain");
         h.assertValueEqual(f.be.getItem(9).getCount(),8,"reserve kits are untouched after start");
+        for(int slot=5;slot<8;slot++)h.assertTrue(f.be.getItem(slot).is(CbcGcModItems.TEST_TUBE)
+                && net.mcreator.cbcgc.item.CbcGcTestTubeItem.fluid(f.be.getItem(slot)).isEmpty(),"failure cannot refund consumed liquid");
         h.succeed();
     }
 

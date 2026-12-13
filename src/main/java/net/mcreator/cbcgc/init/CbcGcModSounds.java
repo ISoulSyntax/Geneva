@@ -15,6 +15,8 @@ public final class CbcGcModSounds {
             ()->SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(CbcGcMod.MODID,"uv_lamp_hum")));
 
     public static final DeferredHolder<SoundEvent,SoundEvent> SYMPTOM_COUGH=symptom("cough");
+    public static final DeferredHolder<SoundEvent,SoundEvent> COUGH_FIRST=symptom("cough_first");
+    public static final DeferredHolder<SoundEvent,SoundEvent> COUGH_LAST=symptom("cough_last");
     public static final DeferredHolder<SoundEvent,SoundEvent> SYMPTOM_HEADACHE=symptom("headache");
     public static final DeferredHolder<SoundEvent,SoundEvent> SYMPTOM_CHILLS=symptom("chills");
     public static final DeferredHolder<SoundEvent,SoundEvent> SYMPTOM_TINNITUS=symptom("tinnitus");

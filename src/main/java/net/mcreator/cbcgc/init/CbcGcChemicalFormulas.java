@@ -25,6 +25,22 @@ import java.util.Map;
 public class CbcGcChemicalFormulas {
 
     public static final Map<String, String> FORMULAS = Map.ofEntries(
+        Map.entry("aspirin_substance", "C₉H₈O₄"),
+        Map.entry("penicillin_v_substance", "C₁₆H₁₈N₂O₅S"),
+        Map.entry("ondansetron_substance", "C₁₈H₁₉N₃O"),
+        Map.entry("tranexamic_acid_substance", "C₈H₁₅NO₂"),
+        Map.entry("paracetamol_substance", "C₈H₉NO₂"),
+        Map.entry("dextromethorphan_substance", "C₁₈H₂₅NO"),
+        Map.entry("favipiravir_substance", "C₅H₄FN₃O₂"),
+        Map.entry("lamivudine_substance", "C₈H₁₁N₃O₃S"),
+        Map.entry("filtered_water_bucket", "H\u2082O"),
+        Map.entry("alumina", "Al\u2082O\u2083"),
+        Map.entry("aluminum_plate", "Al"),
+        Map.entry("rock_salt", "NaCl"),
+        Map.entry("purified_salt", "NaCl"),
+        Map.entry("starch", "(C\u2086H\u2081\u2080O\u2085)n"),
+        Map.entry("cellulose", "(C\u2086H\u2081\u2080O\u2085)n"),
+        Map.entry("glucose", "C\u2086H\u2081\u2082O\u2086"),
         // ------------------------------------------------------------------ ведра с жидкостями
         Map.entry("hydrogen_bucket", "H\u2082"),
         Map.entry("chlorine_bucket", "Cl\u2082"),

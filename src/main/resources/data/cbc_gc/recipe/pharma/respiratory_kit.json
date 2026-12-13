@@ -1,0 +1,24 @@
+{
+  "type": "cbc_gc:pharma_packing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:oxygen_cartridge"
+    },
+    {
+      "item": "cbc_gc:aluminum_hose"
+    },
+    {
+      "item": "cbc_gc:filter_cloth"
+    },
+    {
+      "item": "cbc_gc:linen_fabric"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:respiratory_kit",
+      "count": 1
+    }
+  ],
+  "processing_time": 120
+}

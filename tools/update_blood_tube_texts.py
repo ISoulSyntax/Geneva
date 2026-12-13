@@ -11,7 +11,7 @@ TEXTS = {
     'tooltip.cbc_gc.equipment_antiseptic': (
         'Для оборудования, не для кожи. ПКМ с пустым шприцем или пробиркой в другой руке — обработать за один флакон. Содержимое не обрабатывается.',
         'Equipment only, not skin. Right-click with an empty syringe or tube in the other hand to treat it, consuming one bottle. Contents cannot be treated.'),
-    'message.cbc_gc.analyzer.sample': ('Нужна одна пробирка с образцом крови, не шприц.', 'Requires one tube with a blood sample, not a syringe.'),
+    'message.cbc_gc.analyzer.sample': ('Вставьте модуль или пробирку с кровью враждебного моба.', 'Insert a module or a tube of hostile mob blood.'),
     'screen.cbc_gc.analyzer.inputs': ('Проба + нуклеотиды ×%s →', 'Sample + nucleotides ×%s →'),
     'screen.cbc_gc.analyzer.hint': ('Выходы: модуль и пустая пробирка', 'Outputs: module and empty tube'),
     'tooltip.cbc_gc.syringe.sealed': ('Образец сохранён. ПКМ с пустой пробиркой в другой руке — перелить для анализа.',

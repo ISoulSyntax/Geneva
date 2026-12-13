@@ -1,0 +1,17 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "cbc_gc:aluminum_plate"
+    },
+    {
+      "item": "create:fluid_pipe"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:empty_oxygen_cartridge",
+      "count": 1
+    }
+  ]
+}

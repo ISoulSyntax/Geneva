@@ -1,0 +1,8 @@
+{
+  "type":"cbc_gc:autoclaving","processing_time":160,
+  "ingredients":[
+    {"item":"cbc_gc:ceramic_lab_vessel"},
+    {"type":"neoforge:single","fluid":"cbc_gc:filtered_water","amount":250}
+  ],
+  "results":[{"id":"cbc_gc:sterile_vessel","count":1}]
+}

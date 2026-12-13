@@ -1,0 +1,24 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "cbc_gc:flax_fiber"
+    },
+    {
+      "item": "cbc_gc:flax_fiber"
+    },
+    {
+      "item": "cbc_gc:flax_fiber"
+    },
+    {
+      "item": "cbc_gc:flax_fiber"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:linen_fabric",
+      "count": 1
+    }
+  ],
+  "processing_time": 200
+}

@@ -1,0 +1,6 @@
+{
+  "type":"minecraft:crafting_shapeless",
+  "category":"misc",
+  "ingredients":[{"item":"minecraft:paper"},{"item":"minecraft:red_dye"},{"item":"minecraft:ink_sac"}],
+  "result":{"id":"cbc_gc:medical_card"}
+}

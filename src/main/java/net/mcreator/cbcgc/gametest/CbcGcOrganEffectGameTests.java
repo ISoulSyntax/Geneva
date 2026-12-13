@@ -69,6 +69,58 @@ public final class CbcGcOrganEffectGameTests {
         h.succeed();
     }
     @GameTest(template="empty",timeoutTicks=40)
+    public static void liverTraumaNeedsAppliedDamageAndDoesNotStack(GameTestHelper h) {
+        var p=player(h);
+        var liver=CbcGcOrganRules.System.LIVER;
+        var mining=p.getAttribute(Attributes.BLOCK_BREAK_SPEED);
+        double before=mining.getValue();
+        set(p,liver,2);
+        CbcGcThinSkin.processAppliedDamage(p,0,4,.1,true);
+        CbcGcThinSkin.processAppliedDamage(p,1,0,.1,true);
+        CbcGcThinSkin.processAppliedDamage(p,4,0,.1,false);
+        CbcGcThinSkin.processAppliedDamage(p,4,0,.3,true);
+        h.assertFalse(p.getPersistentData().contains(CbcGcThinSkin.UNTIL),"no absorption, small wound, internal damage or failed roll");
+        CbcGcThinSkin.processAppliedDamage(p,2,0,.1,true);
+        long end=p.getPersistentData().getLong(CbcGcThinSkin.UNTIL);
+        h.assertTrue(end==p.level().getGameTime()+140 && mining.getValue()==before*.75,"bleed without infection and slower mining");
+        set(p,liver,3);
+        CbcGcThinSkin.processAppliedDamage(p,4,0,.1,true);
+        h.assertTrue(p.getPersistentData().getLong(CbcGcThinSkin.UNTIL)==end,"wound not extended by new hit");
+        h.assertTrue(CbcGcTreatment.use(p,CbcGcTreatment.Aid.DRESSING),"dressing stops liver bleed");
+        CbcGcThinSkin.processAppliedDamage(p,4,0,.1,true);
+        h.assertFalse(p.getPersistentData().contains(CbcGcThinSkin.UNTIL),"wound cooldown retained");
+        set(p,liver,0);
+        h.assertTrue(mining.getValue()==before,"mining returns to normal");
+        h.succeed();
+    }
+    @GameTest(template="empty",timeoutTicks=40)
+    public static void renalPenaltyReversesAndCrisesRespectGrace(GameTestHelper h) {
+        var p=player(h);
+        var kidneys=CbcGcOrganRules.System.KIDNEYS;
+        var speed=p.getAttribute(Attributes.MOVEMENT_SPEED);
+        double before=speed.getValue();
+        set(p,kidneys,3);
+        for(int i=0;i<10;i++)CbcGcOrganEffects.apply(p,1,false);
+        h.assertTrue(Math.abs(speed.getValue()/before-.78)<1e-6 && CbcGcOrganEffects.regeneration(p,1)==.1F,
+                "renal mobility and regeneration penalties do not stack per tick");
+        set(p,kidneys,0);
+        h.assertTrue(speed.getValue()==before && CbcGcOrganEffects.regeneration(p,1)==1,"renal penalties removed");
+        for(var system:List.of(kidneys,CbcGcOrganRules.System.LIVER)) {
+            var host=h.spawn(net.minecraft.world.entity.EntityType.COW,2,2,2);
+            host.getPersistentData().putInt(CbcGcInfections.DEATH_GRACE,20);
+            set(host,system,4);
+            h.assertFalse(CbcGcOrganCrises.active(host,system),"no new crisis during grace");
+            host.getPersistentData().remove(CbcGcInfections.DEATH_GRACE);
+            float hp=host.getHealth();
+            int seconds=system==kidneys?8:10;
+            for(int i=1;i<seconds;i++)CbcGcOrganCrises.tick(host,20);
+            h.assertTrue(host.getHealth()==hp,"no premature damage");
+            CbcGcOrganCrises.tick(host,20);
+            h.assertTrue(host.getHealth()==hp-1 && CbcGcOrganCrises.active(host,system),"timed organ damage "+system);
+        }
+        h.succeed();
+    }
+    @GameTest(template="empty",timeoutTicks=40)
     public static void serverStaminaExhaustionAndRecoveryWorkWithoutAnActiveInfection(GameTestHelper h) {
         var p=player(h);set(p,CbcGcOrganRules.System.RESPIRATORY,3);
         for(int i=0;i<40;i++){p.setSprinting(true);CbcGcOrganEffects.apply(p,1,false);}
@@ -148,12 +200,38 @@ public final class CbcGcOrganEffectGameTests {
         set(host,CbcGcOrganRules.System.RESPIRATORY,4);
         float health=host.getHealth();CbcGcOrganCrises.tick(host,20);
         h.assertTrue(host.getHealth()<health,"periodic respiratory damage");
-        var medicine=new ItemStack(CbcGcModItems.EMERGENCY_STABILIZER.get());p.setItemInHand(InteractionHand.MAIN_HAND,medicine);
+        var medicine=new ItemStack(CbcGcModItems.RESPIRATORY_KIT.get());p.setItemInHand(InteractionHand.MAIN_HAND,medicine);
         medicine.getItem().use(h.getLevel(),p,InteractionHand.MAIN_HAND);
-        h.assertTrue(medicine.isEmpty() && !CbcGcOrganCrises.active(p,CbcGcOrganRules.System.RESPIRATORY),"real test medicine consumed and stops crisis");
+        h.assertTrue(medicine.isEmpty() && !CbcGcOrganCrises.active(p,CbcGcOrganRules.System.RESPIRATORY),"first aid kit consumed and stops crisis");
         var row=CbcGcOrganCrises.snapshot(p).getCompound("respiratory");
         h.assertValueEqual(row.getInt("Cooldown"),12000,"ten online minutes");
         h.assertTrue(CbcGcOrgans.load(p.getPersistentData().getCompound(CbcGcOrgans.KEY)).get(CbcGcOrganRules.System.RESPIRATORY).damage()==.875,"medicine reduces injury");
+        h.succeed();
+    }
+    @GameTest(template="empty",timeoutTicks=40)
+    public static void supportKitsTreatOnlyTheirOwnCrisis(GameTestHelper h) {
+        var p=player(h);
+        var kit=new ItemStack(CbcGcModItems.EMERGENCY_STABILIZER.get());
+        p.setItemInHand(InteractionHand.OFF_HAND,kit);
+        kit.getItem().use(h.getLevel(),p,InteractionHand.OFF_HAND);
+        h.assertFalse(kit.isEmpty(),"healthy player keeps kit");
+        set(p,CbcGcOrganRules.System.NERVOUS,4);
+        kit.getItem().use(h.getLevel(),p,InteractionHand.OFF_HAND);
+        h.assertFalse(kit.isEmpty(),"neural crisis alone does not consume kit");
+        set(p,CbcGcOrganRules.System.CIRCULATORY,4);
+        set(p,CbcGcOrganRules.System.RESPIRATORY,4);
+        kit.getItem().use(h.getLevel(),p,InteractionHand.OFF_HAND);
+        h.assertFalse(kit.isEmpty(),"dressing kit cannot treat organ crises");
+        var cardiac=new ItemStack(CbcGcModItems.CARDIAC_KIT.get());
+        p.setItemInHand(InteractionHand.OFF_HAND,cardiac);
+        cardiac.getItem().use(h.getLevel(),p,InteractionHand.OFF_HAND);
+        h.assertTrue(cardiac.isEmpty() && !CbcGcOrganCrises.active(p,CbcGcOrganRules.System.CIRCULATORY)
+                && CbcGcOrganCrises.active(p,CbcGcOrganRules.System.RESPIRATORY),"cardiac rescue leaves breathing crisis");
+        var breathing=new ItemStack(CbcGcModItems.RESPIRATORY_KIT.get());
+        p.setItemInHand(InteractionHand.OFF_HAND,breathing);
+        breathing.getItem().use(h.getLevel(),p,InteractionHand.OFF_HAND);
+        h.assertTrue(breathing.isEmpty() && !CbcGcOrganCrises.active(p,CbcGcOrganRules.System.RESPIRATORY),"separate respiratory rescue");
+        h.assertTrue(CbcGcOrganCrises.active(p,CbcGcOrganRules.System.NERVOUS),"neural crisis remains");
         h.succeed();
     }
     @GameTest(template="empty",timeoutTicks=40)
@@ -163,7 +241,7 @@ public final class CbcGcOrganEffectGameTests {
         set(host,CbcGcOrganRules.System.CIRCULATORY,4);
         float health=host.getHealth();CbcGcOrganCrises.tick(host,20);
         h.assertTrue(host.getHealth()<health,"cardiac crisis causes damage");
-        h.assertValueEqual(CbcGcOrganCrises.stabilize(p),1,"cardiac rescue");
+        h.assertTrue(CbcGcOrganCrises.stabilize(p,CbcGcOrganRules.System.CIRCULATORY),"cardiac rescue");
         set(p,CbcGcOrganRules.System.CIRCULATORY,4);
         h.assertFalse(CbcGcOrganCrises.active(p,CbcGcOrganRules.System.CIRCULATORY),"full injury cannot bypass rescue cooldown");
         for(int i=0;i<600;i++)CbcGcOrganCrises.tick(p,20);
@@ -176,7 +254,7 @@ public final class CbcGcOrganEffectGameTests {
     public static void terminalNeurologicalAttackFinishesBeforeDeathAndCannotBeStabilized(GameTestHelper h) {
         var p=player(h);set(p,CbcGcOrganRules.System.NERVOUS,4);
         h.assertTrue(CbcGcNeurologicalSymptoms.active(p),"uses neurological symptom attack");
-        h.assertValueEqual(CbcGcOrganCrises.stabilize(p),0,"test rescue not for neural crisis");
+        h.assertFalse(CbcGcOrganCrises.stabilize(p,CbcGcOrganRules.System.NERVOUS),"no neural rescue");
         var host=h.spawn(net.minecraft.world.entity.EntityType.COW,2,2,2);
         set(host,CbcGcOrganRules.System.NERVOUS,4);
         for(int i=0;i<3;i++)CbcGcOrganCrises.tick(host,20);
@@ -190,7 +268,7 @@ public final class CbcGcOrganEffectGameTests {
         CbcGcOrganCrises.tick(p,20);
         h.assertFalse(CbcGcNeurologicalSymptoms.active(p) || CbcGcOrganCrises.active(p,CbcGcOrganRules.System.CIRCULATORY),"respawn protection blocks onset");
         p.getPersistentData().remove(CbcGcInfections.DEATH_GRACE);
-        CbcGcOrganCrises.tick(p,0);CbcGcOrganCrises.stabilize(p);
+        CbcGcOrganCrises.tick(p,0);CbcGcOrganCrises.stabilize(p,CbcGcOrganRules.System.CIRCULATORY);
         var replacement=player(h);CbcGcInfections.transferOnClone(p,replacement,true,System.currentTimeMillis());
         h.assertFalse(CbcGcOrganCrises.active(replacement,CbcGcOrganRules.System.NERVOUS),"death does not replay terminal attack");
         h.assertValueEqual(CbcGcOrganCrises.snapshot(replacement).getCompound("circulatory").getInt("Cooldown"),12000,"cooldown persists across death");

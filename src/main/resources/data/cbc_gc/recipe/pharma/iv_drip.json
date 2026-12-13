@@ -1,0 +1,27 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "pattern": [
+    "IB",
+    "IH",
+    "A "
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_bars"
+    },
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "H": {
+      "item": "cbc_gc:aluminum_hose"
+    },
+    "A": {
+      "item": "cbc_gc:aluminum_plate"
+    }
+  },
+  "result": {
+    "id": "cbc_gc:iv_drip",
+    "count": 1
+  }
+}

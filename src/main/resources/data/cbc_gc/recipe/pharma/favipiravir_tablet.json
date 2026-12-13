@@ -1,0 +1,15 @@
+{
+  "type": "cbc_gc:tablet_pressing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:favipiravir_granules"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:favipiravir_tablet",
+      "count": 1
+    }
+  ],
+  "processing_time": 80
+}

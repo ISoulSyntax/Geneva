@@ -1,0 +1,23 @@
+{
+  "type": "cbc_gc:aluminum_mixing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:favipiravir_substance"
+    },
+    {
+      "item": "cbc_gc:dry_binder"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "cbc_gc:coating_solution",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:favipiravir_granules",
+      "count": 4
+    }
+  ],
+  "processing_time": 160
+}

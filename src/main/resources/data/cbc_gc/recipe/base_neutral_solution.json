@@ -1,0 +1,8 @@
+{
+  "type":"create:mixing","processing_time":800,
+  "ingredients":[
+    {"type":"neoforge:single","fluid":"cbc_gc:vinegar","amount":250},
+    {"item":"minecraft:calcite"}
+  ],
+  "results":[{"id":"cbc_gc:neutralized_acid","amount":250}]
+}

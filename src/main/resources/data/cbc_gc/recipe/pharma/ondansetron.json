@@ -1,0 +1,39 @@
+{
+  "type": "cbc_gc:pharma_packing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:blister_stock"
+    },
+    {
+      "item": "cbc_gc:ondansetron_tablet"
+    },
+    {
+      "item": "cbc_gc:ondansetron_tablet"
+    },
+    {
+      "item": "cbc_gc:ondansetron_tablet"
+    },
+    {
+      "item": "cbc_gc:ondansetron_tablet"
+    },
+    {
+      "item": "cbc_gc:ondansetron_tablet"
+    },
+    {
+      "item": "cbc_gc:ondansetron_tablet"
+    },
+    {
+      "item": "cbc_gc:ondansetron_tablet"
+    },
+    {
+      "item": "cbc_gc:ondansetron_tablet"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:ondansetron",
+      "count": 1
+    }
+  ],
+  "processing_time": 60
+}

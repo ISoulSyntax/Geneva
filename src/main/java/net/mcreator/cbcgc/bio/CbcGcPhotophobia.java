@@ -40,6 +40,7 @@ public final class CbcGcPhotophobia {
         if(!(event.getEntity() instanceof LivingEntity entity) || entity.level().isClientSide) return;
         int level=0;double chance=0;long now=System.currentTimeMillis();
         for(var infection:CbcGcInfections.list(entity,now)) {
+            if(CbcGcImmuneData.symptomsSuppressed(entity,infection.strainId()))continue;
             double protection=CbcGcImmuneData.protection(entity,infection.strainId());
             int candidate=infection.symptomLevel("photophobia",protection);
             double frequency=infection.symptomFrequency("photophobia",protection);

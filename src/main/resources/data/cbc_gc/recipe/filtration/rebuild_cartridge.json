@@ -1,0 +1,7 @@
+{
+  "type":"create:compacting",
+  "ingredients":[
+    {"item":"cbc_gc:spent_laboratory_filter"},{"item":"cbc_gc:filter_medium"},{"item":"cbc_gc:filter_cloth"}
+  ],
+  "results":[{"id":"cbc_gc:laboratory_filter","count":1}]
+}

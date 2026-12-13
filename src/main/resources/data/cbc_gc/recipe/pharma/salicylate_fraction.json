@@ -1,0 +1,27 @@
+{
+  "type": "cbc_gc:aluminum_mixing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:packaged_botanical_base"
+    },
+    {
+      "item": "cbc_gc:filter_cloth"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "cbc_gc:distilled_water",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:salicylate_fraction",
+      "count": 2
+    },
+    {
+      "id": "cbc_gc:ceramic_lab_vessel",
+      "count": 1
+    }
+  ],
+  "processing_time": 240
+}

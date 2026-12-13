@@ -1,1 +1,20 @@
-{"variants":{"facing=north":{"model":"cbc_gc:block/reference_station"},"facing=east":{"model":"cbc_gc:block/reference_station","y":90},"facing=south":{"model":"cbc_gc:block/reference_station","y":180},"facing=west":{"model":"cbc_gc:block/reference_station","y":270}}}
+{
+  "variants": {
+    "facing=north": {
+      "model": "cbc_gc:block/reference_station",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "cbc_gc:block/reference_station",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cbc_gc:block/reference_station",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cbc_gc:block/reference_station",
+      "y": 270
+    }
+  }
+}

@@ -64,17 +64,18 @@ NBT v5 сохраняет расписание; миграция старых в
 
 ## Получение и ограничения
 
-Новый серверный ключ`analysis.additionalModulePools` дополняет существующие
-пулы, не перезаписывая`mobPools`/`additionalRoutePools`:
+Серверные ключи `analysis.additionalModulePools` и `analysis.additionalHostilePools`
+дополняют `mobPools`/`additionalRoutePools`. Второй ключ задаёт замены для
+овцы и летучей мыши в том числе в старых мирах.
 
 | Донор (`minecraft:`) | Новые варианты и относительные веса |
 |---|---|
-|`sheep`|climate_adaptation:1|
+|`stray`|climate_adaptation:1|
 |`drowned`|water_resistance:2,dormancy:1|
 |`witch`|antiseptic_resistance:2,false_signature:1|
 |`husk`|fire_resistance:1,slow_progression:1|
 |`spider`|filtration_resistance:1,symptom_masking:1|
-|`bat`|latency:1,cyclic_activity:1|
+|`cave_spider`|latency:1,cyclic_activity:1|
 |`enderman`|instability:1|
 |`silverfish`|genome_stability:1|
 

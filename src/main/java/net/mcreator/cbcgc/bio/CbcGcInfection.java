@@ -11,9 +11,8 @@ public record CbcGcInfection(UUID strainId,CbcGcPathogenBlueprint blueprint,
                             long onlineAgeMillis,long symptomSeed,double burden,double clearance,
                             long recoveryMillis,List<Integer> symptomLevels,
                             long scheduleStartedAtAge,long symptomAgeMillis) {
-    public static final int VERSION=5;
-    public static final int CHECK_INTERVAL_TICKS=5*60*20;
-    private static final int LEGACY_CHECK_INTERVAL_TICKS=10*60*20;
+    public static final int VERSION=6;
+    public static final int CHECK_INTERVAL_TICKS=3*60*20;
     /** Source compatibility for older fixtures/integrations: only the already-observed age is migrated. */
     public CbcGcInfection(UUID id,CbcGcPathogenBlueprint blueprint,long first,long started,long observed,
                          long incubation,long latency,long active,int check,int deaths) {
@@ -107,6 +106,12 @@ public record CbcGcInfection(UUID strainId,CbcGcPathogenBlueprint blueprint,
     public record Advance(CbcGcInfection state,CbcGcDiseaseCourse.Snapshot snapshot,boolean checkDue) {}
     public Advance advance(long now,int onlineTicks) {return advance(now,onlineTicks,0);}
     public Advance advance(long now,int onlineTicks,double protection) {
+        return advance(now,onlineTicks,protection,false);
+    }
+    double effectiveResistance(boolean suppressed) {
+        return blueprint.hostResponse().resistance()*(suppressed?.35:1);
+    }
+    Advance advance(long now,int onlineTicks,double protection,boolean suppressed) {
         if(onlineTicks<0 || onlineTicks>20)throw new IllegalArgumentException("Bounded online tick step required");
         long millis=onlineTicks*50L;
         long age=onlineAgeMillis>Long.MAX_VALUE-millis?Long.MAX_VALUE:onlineAgeMillis+millis;
@@ -117,7 +122,7 @@ public record CbcGcInfection(UUID strainId,CbcGcPathogenBlueprint blueprint,
         long recovery=recoveryMillis;
         if(recovery>=0)recovery=Math.max(0,recovery-millis);
         else if(age>=incubationMillis) {
-            double resistance=blueprint.hostResponse().resistance();
+            double resistance=effectiveResistance(suppressed);
             double response=CbcGcProgressionRules.clamp(protection*blueprint.hostResponse().immuneResponse());
             work=CbcGcProgressionRules.clearanceStep(work,immuneMillis,response,resistance);
             load=Math.max(.001,CbcGcProgressionRules.clamp(load+(resistance-response)
@@ -195,9 +200,10 @@ public record CbcGcInfection(UUID strainId,CbcGcPathogenBlueprint blueprint,
             var blueprint=CbcGcPathogenBlueprint.parse(tag.getString("Config"));
             if(blueprint.isEmpty())return Optional.empty();
             int remaining=tag.getInt("OnlineTicksUntilCheck");
-            if(version<=2) {
-                if(remaining<1 || remaining>LEGACY_CHECK_INTERVAL_TICKS)return Optional.empty();
-                remaining=Math.max(1,remaining-(LEGACY_CHECK_INTERVAL_TICKS-CHECK_INTERVAL_TICKS));
+            if(version<6) {
+                int oldInterval=(version<=2?10:5)*60*20;
+                if(remaining<1 || remaining>oldInterval)return Optional.empty();
+                remaining=Math.max(1,CHECK_INTERVAL_TICKS-(oldInterval-remaining));
             }
             long first=tag.getLong("FirstInfectedAt"),start=tag.getLong("PhaseStartedAt"),observed=tag.getLong("LastObservedAt");
             long age=version>=4?tag.getLong("OnlineAgeMillis"):Math.max(0,observed-start);

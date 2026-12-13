@@ -44,7 +44,12 @@ public final class CbcGcProgressionDebug {
     }
     private static void send(ServerPlayer player,LivingEntity target,boolean open) {
         player.getPersistentData().putLong(LAST,player.serverLevel().getGameTime());
-        PacketDistributor.sendToPlayer(player,new CbcGcProgressionDebugSnapshot(open,capture(target,System.currentTimeMillis())));
+        var data=capture(target,System.currentTimeMillis());
+        // The debug tool is available to creative players, but /seed may be operator-only.
+        var seed=player.serverLevel().getServer().getCommands().getDispatcher().getRoot().getChild("seed");
+        if(seed!=null && seed.canUse(player.createCommandSourceStack()))
+            data.putLong("WorldSeed",player.serverLevel().getSeed());
+        PacketDistributor.sendToPlayer(player,new CbcGcProgressionDebugSnapshot(open,data));
     }
     public static CompoundTag capture(LivingEntity target,long now) {
         var root=new CompoundTag();root.putInt("TargetId",target.getId());root.putUUID("Target",target.getUUID());
@@ -54,16 +59,22 @@ public final class CbcGcProgressionDebug {
         var store=CbcGcImmuneData.get((net.minecraft.server.level.ServerLevel)target.level());
         List<Integer> innate=target instanceof ServerPlayer?store.playerCode(target.getUUID()):List.of();
         root.putIntArray("Innate",innate);root.putBoolean("PlayerImmunity",target instanceof ServerPlayer);
-        if(target instanceof ServerPlayer)root.put("Memory",store.acquired(target.getUUID()).save());
+        if(target instanceof ServerPlayer player) {
+            root.put("Memory",store.acquired(target.getUUID()).save());
+            root.put("Treatment",CbcGcMedicationLoad.snapshot(player));
+        }
         var infections=new ListTag();var current=CbcGcInfections.list(target,now);
         root.put("Organs",CbcGcOrgans.snapshot(target,current));
         for(var infection:current) {
             double protection=CbcGcImmuneData.protection(target,infection.strainId());
-            infections.add(infectionSnapshot(infection,protection,store.strainCode(infection.strainId()).orElse(List.of()),innate));
+            infections.add(infectionSnapshot(target,infection,protection,store.strainCode(infection.strainId()).orElse(List.of()),innate));
         }
         root.put("Infections",infections);return root;
     }
     public static CompoundTag infectionSnapshot(CbcGcInfection infection,double protection,List<Integer> code,List<Integer> innate) {
+        return infectionSnapshot(null,infection,protection,code,innate);
+    }
+    private static CompoundTag infectionSnapshot(LivingEntity target,CbcGcInfection infection,double protection,List<Integer> code,List<Integer> innate) {
         var row=infection.save();var profile=infection.blueprint().hostResponse();
         row.putString("Phase",infection.cleared()?(infection.recoveryMillis()>0?"recovery":"finished"):
                 infection.snapshot(0).phase().name().toLowerCase(Locale.ROOT));
@@ -72,10 +83,20 @@ public final class CbcGcProgressionDebug {
         row.putDouble("Protection",protection);row.putIntArray("Code",code);
         int innatePercent=code.isEmpty() || innate.isEmpty()?0:CbcGcImmuneCodes.protectionPercent(innate,code);
         row.putInt("InnatePercent",innatePercent);
-        row.putDouble("ImmuneRate",infection.immuneActivityRatio(0));
+        double activity=infection.cleared()?0:infection.immuneActivityRatio(0);
+        double response=CbcGcProgressionRules.clamp(protection*profile.immuneResponse());
+        double resistance=infection.effectiveResistance(target!=null && CbcGcTreatment.suppressed(target,infection));
+        row.putDouble("ImmuneRate",activity);
         row.putDouble("Resistance",profile.resistance());
-        row.putDouble("Response",CbcGcProgressionRules.clamp(protection*profile.immuneResponse()));
-        row.putDouble("LearningRate",profile.recognition()*profile.immuneResponse()*infection.immuneActivityRatio(0)*(innatePercent<20?.25:1));
+        row.putDouble("EffectiveResistance",resistance);
+        row.putDouble("Response",response);
+        row.putDouble("LearningRate",code.isEmpty() || innate.isEmpty()?0:
+                profile.recognition()*profile.immuneResponse()*activity*(innatePercent<20?.25:1));
+        // Same bounds as the online step. This is a direction, never a predicted cure time.
+        double work=infection.clearance();
+        double next=CbcGcProgressionRules.clearanceStep(work,1000*activity,response,resistance);
+        row.putString("ClearanceTrend",infection.cleared()?"complete":infection.onlineAgeMillis()<infection.incubationMillis()?"pending":
+                next>work?"rising":next<work?"falling":"idle");
         row.putLong("InitialRest",profile.initialRestMillis());row.putLong("CyclePhase",profile.cyclicPhaseMillis());
         row.putInt("MolecularUnits",infection.molecularUnits());row.putBoolean("Contagious",CbcGcTransmission.contagious(infection,0));
         var symptoms=new ListTag();
@@ -83,8 +104,10 @@ public final class CbcGcProgressionDebug {
             var symptom=CbcGcSymptomModules.ALL.get(index);int maximum=infection.blueprint().level(symptom.id());
             if(maximum==0)continue;
             var detail=new CompoundTag();detail.putString("Id",symptom.id());detail.putInt("Maximum",maximum);
-            detail.putInt("Level",infection.symptomLevel(symptom.id(),protection));
-            detail.putInt("StoredLevel",infection.symptomLevels().isEmpty()?infection.symptomLevel(symptom.id(),protection):infection.symptomLevels().get(index));
+            int level=infection.symptomLevel(symptom.id(),protection);
+            detail.putInt("Level",level);
+            detail.putInt("TreatedLevel",target==null?level:CbcGcTreatment.symptomLevel(target,symptom.id(),level));
+            detail.putInt("StoredLevel",infection.symptomLevels().isEmpty()?level:infection.symptomLevels().get(index));
             long delay=CbcGcProgressionRules.delay(infection.symptomSeed(),index,symptom.severity().ordinal(),profile.rapidOnset());
             long rise=CbcGcProgressionRules.rise(infection.symptomSeed(),index,profile.slowProgression());
             long adjustedRise=Math.max(1,Math.round(rise*(1+.75*protection)));

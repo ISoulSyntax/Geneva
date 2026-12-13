@@ -30,7 +30,7 @@ public final class CbcGcUnderarmThermometer {
         CbcGcDiagnosticItem.write(tool,reading);
         var state=new CompoundTag();state.put("Tool",tool.save(patient.registryAccess()));
         state.putUUID("Examiner",examiner.getUUID());state.putString("ExaminerName",examiner.getGameProfile().getName());
-        state.putInt("Elapsed",0);state.putInt("Current",366);
+        state.putInt("Elapsed",0);state.putInt("Current",CbcGcExaminations.temperatureReading(patient));
         state.putLong("MeasuredAt",patient.server.overworld().getDayTime());
         source.shrink(1);patient.getPersistentData().put(KEY,state);
         examiner.getInventory().setChanged();sync(patient);return true;
@@ -72,10 +72,8 @@ public final class CbcGcUnderarmThermometer {
         if(!wearing(p))return;
         if(!p.isAlive()){retrieve(p);return;}
         var persistent=p.getPersistentData();
-        boolean jumping=persistent.contains("cbc_gc_diagnostic_jump")
-                && p.tickCount-persistent.getInt("cbc_gc_diagnostic_jump")>=0
-                && p.tickCount-persistent.getInt("cbc_gc_diagnostic_jump")<=1;
-        if(DiagnosticRules.dislodgesThermometer(p.isPassenger(),p.isSprinting(),jumping,p.onClimbable() && Math.abs(p.getDeltaMovement().y)>.005)) {
+        // Jumps are handled by LivingJumpEvent, never by a persisted entity age.
+        if(DiagnosticRules.dislodgesThermometer(p.isPassenger(),p.isSprinting(),false,p.onClimbable() && Math.abs(p.getDeltaMovement().y)>.005)) {
             drop(p);
             return;
         }

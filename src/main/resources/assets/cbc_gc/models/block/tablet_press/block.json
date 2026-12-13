@@ -1,0 +1,14 @@
+{
+  "parent":"minecraft:block/block",
+  "textures":{"particle": "cbc_gc:block/aluminum_casing", "casing": "cbc_gc:block/aluminum_casing", "metal": "cbc_gc:block/aluminum_block", "hub": "create:block/gearbox", "rim": "create:block/brass_block", "foot": "create:block/depot_side", "deck": "create:block/depot_top", "press": "create:block/mechanical_press_side", "crown": "create:block/mechanical_press_top", "seal": "minecraft:block/oxidized_copper"},
+  "elements":[
+    {"from": [0, 0, 0], "to": [16, 3, 16], "faces": {"up": {"texture": "#deck"}, "down": {"texture": "#foot"}, "north": {"texture": "#foot"}, "south": {"texture": "#foot"}, "west": {"texture": "#foot"}, "east": {"texture": "#foot"}}},
+    {"from": [0, 3, 12], "to": [16, 14, 16], "faces": {"up": {"texture": "#casing"}, "down": {"texture": "#casing"}, "north": {"texture": "#casing"}, "south": {"texture": "#hub"}, "west": {"texture": "#casing"}, "east": {"texture": "#casing"}}},
+    {"from": [0, 3, 1], "to": [2, 14, 12], "faces": {"up": {"texture": "#metal"}, "down": {"texture": "#metal"}, "north": {"texture": "#metal"}, "south": {"texture": "#metal"}, "west": {"texture": "#metal"}, "east": {"texture": "#metal"}}},
+    {"from": [14, 3, 1], "to": [16, 14, 12], "faces": {"up": {"texture": "#metal"}, "down": {"texture": "#metal"}, "north": {"texture": "#metal"}, "south": {"texture": "#metal"}, "west": {"texture": "#metal"}, "east": {"texture": "#metal"}}},
+    {"from": [2, 10, 1], "to": [14, 14, 12], "faces": {"up": {"texture": "#press"}, "down": {"texture": "#press"}, "north": {"texture": "#press"}, "south": {"texture": "#press"}, "west": {"texture": "#press"}, "east": {"texture": "#press"}}},
+    {"from": [0, 14, 0], "to": [16, 16, 16], "faces": {"up": {"texture": "#crown"}, "down": {"texture": "#metal"}, "north": {"texture": "#metal"}, "south": {"texture": "#metal"}, "west": {"texture": "#metal"}, "east": {"texture": "#metal"}}},
+    {"from": [3, 3, 2], "to": [13, 4, 11], "faces": {"up": {"texture": "#deck"}, "down": {"texture": "#seal"}, "north": {"texture": "#seal"}, "south": {"texture": "#seal"}, "west": {"texture": "#seal"}, "east": {"texture": "#seal"}}},
+    {"from": [5, 4, 4], "to": [11, 5, 9], "faces": {"up": {"texture": "#rim"}, "down": {"texture": "#rim"}, "north": {"texture": "#rim"}, "south": {"texture": "#rim"}, "west": {"texture": "#rim"}, "east": {"texture": "#rim"}}}
+  ]
+}

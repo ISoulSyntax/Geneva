@@ -1,0 +1,12 @@
+{
+  "type":"cbc_gc:filtering",
+  "processing_time":200,
+  "ingredients":[
+    {"item":"cbc_gc:laboratory_filter"},
+    {"type":"neoforge:single","fluid":"minecraft:water","amount":1000}
+  ],
+  "results":[
+    {"id":"cbc_gc:filtered_water","amount":1000},
+    {"id":"cbc_gc:spent_laboratory_filter","count":1}
+  ]
+}

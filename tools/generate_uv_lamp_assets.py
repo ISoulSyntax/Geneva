@@ -27,35 +27,48 @@ def box(a, b, texture='metal', faces=None, glow=False, rotation=None):
         result['rotation'] = rotation
     return result
 
-def main():
+def main(housing_only=False):
     textures = ASSETS/'textures/block'
     textures.mkdir(parents=True, exist_ok=True)
-    for name, palette in [('uv_lamp_metal', [(47, 55, 61), (63, 72, 79), (80, 91, 97), (102, 115, 121)]),
-                          ('uv_lamp_reflector', [(83, 97, 108), (108, 127, 139), (140, 160, 168), (164, 183, 188)]),
-                          ('uv_lamp_socket', [(28, 34, 39), (42, 50, 56), (64, 75, 83), (85, 98, 106)])]:
-        im = Image.new('RGB', (16, 16), palette[1])
+    for name, palette in [('uv_lamp_metal', ['333846','5d6b77','8b9ba5','c3cfd5','e4ecea']),
+                          ('uv_lamp_reflector', ['495e77','8094ad','afbed1','dbe3ec','f5faf7']),
+                          ('uv_lamp_socket', ['392833','764733','ae743a','e7ac55','fee19b'])]:
+        im = Image.new('RGB', (16, 16))
         for y in range(16):
             for x in range(16):
-                index = 3 if y == 0 else 2 if y in (1, 8) else 0 if y in (6, 15) else 1
-                im.putpixel((x, y), palette[index])
+                index = (3,2,2,1,0)[y%5]
+                if x in (0,15): index=1
+                elif x in (1,14): index=4 if y%5==1 else 2
+                elif x in (3,12): index=0 if y%5 in (1,2) else 1
+                elif (x+y*3)%7==0: index=min(4,index+1)
+                im.putpixel((x, y),tuple(bytes.fromhex(palette[index])))
         im.save(textures/(name+'.png'))
-    for on in (False, True):
+    for on in (() if housing_only else (False, True)):
         # One flat texel avoids repeating stripes on each of the tube's eight faces.
         im = Image.new('RGB', (1, 1), (125, 220, 255) if on else (100, 118, 158))
         # Store at atlas-safe 16px to preserve global mipmap level4.
         im.resize((16, 16), Image.Resampling.NEAREST).save(textures/('uv_lamp_tube_on.png' if on else 'uv_lamp_tube_off.png'))
     # Optional LabPBR emission for supporting shader packs. Vanilla ignores this companion map.
-    Image.new('RGBA', (16, 16), (30, 4, 0, 254)).save(textures/'uv_lamp_tube_on_s.png')
+    if not housing_only:
+        Image.new('RGBA', (16, 16), (30, 4, 0, 254)).save(textures/'uv_lamp_tube_on_s.png')
 
     housing = [box([0, 0, 5.5], [16, .8, 10.5]),
                box([2, .8, 6.2], [14, 1.05, 9.8], 'reflector'),
                box([0, .8, 5.5], [16, 1.35, 6.2]), box([0, .8, 9.8], [16, 1.35, 10.5])]
     for x in (0, 13.6):
-        housing.append(box([x, .8, 6.2], [x+2.4, 4, 9.8]))
-        housing.append(box([x+.4, 1.8, 6.65], [x+2, 3.7, 9.35], 'socket'))
+        shell=box([x, .8, 6.2], [x+2.4, 3.85, 9.8])
+        for side in shell['faces'].values(): side['uv']=[0,0,5,5]
+        housing.append(shell)
+        # Brass lips face the tube. Keep the luminous octagon and its shader untouched.
+        lip=x+1.85 if x==0 else x-.18
+        ring=box([lip,1.55,6.65],[lip+.73,3.98,9.35],'socket')
+        for side in ring['faces'].values(): side['uv']=[4,0,7,5]
+        housing.append(ring)
+        screw=x+.85 if x==0 else x+1.55
+        housing.append(box([screw-.48,3.85,7.52],[screw+.48,4,8.48],'socket'))
+        housing.append(box([screw-.31,4,7.91],[screw+.31,4.01,8.09],'metal',['up']))
         for z in (5.7, 9.85):
-            housing.append(box([x+.85, .8, z], [x+1.55, 1.15, z+.45], 'reflector'))
-            housing.append(box([x+1.15, 1.15, z+.08], [x+1.25, 1.16, z+.37], 'socket', ['up']))
+            housing.append(box([x+.78, 1.35, z], [x+1.62, 1.5, z+.45], 'socket'))
     # True eight-sided prism: four axial faces and four rotated bevel faces, no solid neon cuboid.
     def tube_elements(on):
         result = [box([2, 3.5, 7.7], [14, 3.5, 8.3], 'tube', ['up'], on),
@@ -72,6 +85,8 @@ def main():
     models = ASSETS/'models/block'
     write(models/'uv_lamp_housing.json', {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout',
         'textures': {'metal': 'cbc_gc:block/uv_lamp_metal', 'reflector': 'cbc_gc:block/uv_lamp_reflector', 'socket': 'cbc_gc:block/uv_lamp_socket', 'particle': 'cbc_gc:block/uv_lamp_metal'}, 'elements': housing})
+    if housing_only:
+        return
     for on in (False, True):
         write(models/('uv_lamp_tube_on.json' if on else 'uv_lamp_tube_off.json'), {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout',
             'ambientocclusion': not on, 'textures': {'tube': 'cbc_gc:block/uv_lamp_tube_on' if on else 'cbc_gc:block/uv_lamp_tube_off', 'particle': 'cbc_gc:block/uv_lamp_metal'},

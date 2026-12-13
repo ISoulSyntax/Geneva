@@ -4,6 +4,15 @@ package net.mcreator.cbcgc.diagnostic;
 public final class DiagnosticRules {
     public static final int THERMOMETER=0,STETHOSCOPE=1,HAMMER=2,MEASURE_TICKS=120*20;
     public static boolean validKind(int kind){return kind>=0 && kind<=2;}
+    /** Three observations may coexist; no automatic diagnosis is encoded. */
+    public static int breathingObservation(int cough,int respiratory) {
+        return (cough>0?1:0)|(respiratory>0?2:0)|(respiratory>=4?4:0);
+    }
+    /** Short smooth crossfade, independent of the audio clip's breathing cycle. */
+    public static float listeningGain(int ticks) {
+        float t=Math.max(0,Math.min(8,ticks))/8F;
+        return t*t*(3-2*t);
+    }
     public static boolean dislodgesThermometer(boolean seated,boolean sprinting,boolean jumping,boolean climbing) {
         return !seated && (sprinting || jumping || climbing);
     }

@@ -8,7 +8,8 @@ import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
 
-public final class CbcGcMolecularAnalyzerMenu extends AbstractContainerMenu {
+public final class CbcGcMolecularAnalyzerMenu extends AbstractContainerMenu implements CbcGcLabMenu {
+    @Override public int[] slotPositions(){return new int[]{16,54,92,130,196};}
     private final CbcGcMolecularAnalyzerBlockEntity be;
     private final ContainerData data;
     public CbcGcMolecularAnalyzerMenu(int id,Inventory inventory,FriendlyByteBuf buf) {
@@ -18,16 +19,17 @@ public final class CbcGcMolecularAnalyzerMenu extends AbstractContainerMenu {
         super(CbcGcModMenus.MOLECULAR_ANALYZER.get(),id);this.be=be;
         Container container=be==null || inventory.player.level().isClientSide?new SimpleContainer(5):be;
         data=be==null || inventory.player.level().isClientSide?new SimpleContainerData(4):be.data;
+        int[] xs=slotPositions();
         for(int i=0;i<5;i++) {
             final int index=i;
-            addSlot(new Slot(container,i,17+i*40,50) {
+            addSlot(new Slot(container,i,xs[i],SAMPLE_Y) {
                 @Override public boolean mayPlace(ItemStack stack){return !working() && CbcGcMolecularAnalyzerBlockEntity.accepts(index,stack);}
                 @Override public boolean mayPickup(Player player){return !working();}
                 @Override public int getMaxStackSize(){return index==2 || index==3?64:1;}
             });
         }
-        for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(inventory,9+row*9+col,25+col*18,133+row*18));
-        for(int col=0;col<9;col++)addSlot(new Slot(inventory,col,25+col*18,191));
+        for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(inventory,9+row*9+col,PLAYER_X+col*18,PLAYER_Y+row*18));
+        for(int col=0;col<9;col++)addSlot(new Slot(inventory,col,PLAYER_X+col*18,HOTBAR_Y));
         addDataSlots(data);
     }
     public int data(int index){return data.get(index);}

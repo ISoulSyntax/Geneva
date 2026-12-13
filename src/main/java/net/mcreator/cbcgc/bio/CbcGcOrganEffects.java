@@ -20,6 +20,8 @@ public final class CbcGcOrganEffects {
     public static final String KEY="cbc_gc_organ_effects",FOOD_REMAINDER="cbc_gc_organ_food_remainder";
     public static final ResourceLocation HEALTH_ID=ResourceLocation.fromNamespaceAndPath("cbc_gc","organ_circulatory_health");
     public static final ResourceLocation SLOW_ID=ResourceLocation.fromNamespaceAndPath("cbc_gc","organ_exhaustion_slowdown");
+    private static final ResourceLocation LIVER_ID=ResourceLocation.fromNamespaceAndPath("cbc_gc","organ_liver_mining");
+    private static final ResourceLocation KIDNEY_ID=ResourceLocation.fromNamespaceAndPath("cbc_gc","organ_kidney_mobility");
     public static int tier(LivingEntity host,CbcGcOrganRules.System system) {
         return Math.max(0,Math.min(3,host.getPersistentData().getCompound(KEY).getInt(system.id)));
     }
@@ -51,6 +53,10 @@ public final class CbcGcOrganEffects {
         if(step.locked())host.setSprinting(false);
         applyHealth(host,data.getInt("circulatory"));
         applySlowdown(host,step.locked()?breathing:0);
+        if(host instanceof Player)modifier(host.getAttribute(Attributes.BLOCK_BREAK_SPEED),LIVER_ID,
+                CbcGcOrganEffectRules.miningSpeed(data.getInt("liver"))-1);
+        modifier(host.getAttribute(Attributes.MOVEMENT_SPEED),KIDNEY_ID,
+                CbcGcOrganEffectRules.movementSpeed(data.getInt("kidneys"))-1);
         CbcGcOrganCrises.tick(host,ticks);
         if(host instanceof ServerPlayer player && (sync || changed || player.tickCount%20==0))send(player);
     }
@@ -69,22 +75,20 @@ public final class CbcGcOrganEffects {
         var effect=host.getEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN);
         if(effect!=null)other=Math.min(1,.15*(effect.getAmplifier()+1));
         double amount=slow<=other?0:(1-slow)/Math.max(.01,1-other)-1;
-        var previous=attribute.getModifier(SLOW_ID);
-        if(amount==0){if(previous!=null)attribute.removeModifier(SLOW_ID);}
+        modifier(attribute,SLOW_ID,amount);
+    }
+    private static void modifier(AttributeInstance attribute,ResourceLocation id,double amount) {
+        if(attribute==null)return;
+        var previous=attribute.getModifier(id);
+        if(amount==0){if(previous!=null)attribute.removeModifier(id);}
         else if(previous==null || Math.abs(previous.amount()-amount)>1e-9) {
-            attribute.removeModifier(SLOW_ID);
-            attribute.addTransientModifier(new AttributeModifier(SLOW_ID,amount,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            attribute.removeModifier(id);
+            attribute.addTransientModifier(new AttributeModifier(id,amount,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
     }
     public static void applyHealth(LivingEntity host,int tier) {
         var attribute=host.getAttribute(Attributes.MAX_HEALTH);if(attribute==null)return;
-        double amount=CbcGcOrganEffectRules.healthMultiplier(tier)-1;
-        var previous=attribute.getModifier(HEALTH_ID);
-        if(amount==0){if(previous!=null)attribute.removeModifier(HEALTH_ID);}
-        else if(previous==null || Math.abs(previous.amount()-amount)>1e-9) {
-            attribute.removeModifier(HEALTH_ID);
-            attribute.addTransientModifier(new AttributeModifier(HEALTH_ID,amount,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-        }
+        modifier(attribute,HEALTH_ID,CbcGcOrganEffectRules.healthMultiplier(tier)-1);
         // This is a maximum clamp, not a damage event. Never heal the host when the maximum returns.
         if(host.getHealth()>host.getMaxHealth())host.setHealth(host.getMaxHealth());
     }
@@ -96,7 +100,14 @@ public final class CbcGcOrganEffects {
     }
     /** Redirects only natural food regeneration; potions, healing items and other mods' direct healing are untouched. */
     public static float regeneration(Player player,float amount) {
-        return player.level().isClientSide?amount:(float)(amount*CbcGcOrganEffectRules.regeneration(tier(player,CbcGcOrganRules.System.CIRCULATORY)));
+        if(player.level().isClientSide)return amount;
+        return (float)(amount*regenerationFactor(player));
+    }
+    private static double regenerationFactor(LivingEntity host) {
+        if(CbcGcOrganCrises.active(host,CbcGcOrganRules.System.LIVER)
+                || CbcGcOrganCrises.active(host,CbcGcOrganRules.System.KIDNEYS))return 0;
+        return CbcGcOrganEffectRules.regeneration(tier(host,CbcGcOrganRules.System.CIRCULATORY))
+                *CbcGcOrganEffectRules.kidneyRegeneration(tier(host,CbcGcOrganRules.System.KIDNEYS));
     }
     /** Used by the actual Player.eat path; other food/item effects, statistics and containers remain vanilla. */
     public static void eat(Player player,FoodData food,FoodProperties properties) {
@@ -115,7 +126,11 @@ public final class CbcGcOrganEffects {
         var data=host.getPersistentData().getCompound(KEY).copy();
         data.putDouble("Stamina",stamina(host));data.putBoolean("Locked",sprintBlocked(host));
         data.putDouble("MaxHealthMultiplier",CbcGcOrganEffectRules.healthMultiplier(tier(host,CbcGcOrganRules.System.CIRCULATORY)));
-        data.putDouble("Regeneration",CbcGcOrganEffectRules.regeneration(tier(host,CbcGcOrganRules.System.CIRCULATORY)));
+        data.putDouble("Regeneration",regenerationFactor(host));
+        int liver=tier(host,CbcGcOrganRules.System.LIVER),kidneys=tier(host,CbcGcOrganRules.System.KIDNEYS);
+        data.putDouble("TraumaBleed",CbcGcOrganEffectRules.traumaBleedChance(liver));
+        data.putDouble("MiningSpeed",host instanceof Player?CbcGcOrganEffectRules.miningSpeed(liver):1);
+        data.putDouble("MovementSpeed",CbcGcOrganEffectRules.movementSpeed(kidneys));
         data.putDouble("Nutrition",CbcGcOrganEffectRules.nutrition(tier(host,CbcGcOrganRules.System.DIGESTIVE)));
         data.putDouble("InertiaSeconds",CbcGcOrganEffectRules.inertiaSeconds(tier(host,CbcGcOrganRules.System.NERVOUS)));
         data.putInt("SprintSeconds",CbcGcOrganEffectRules.sprintSeconds(tier(host,CbcGcOrganRules.System.RESPIRATORY)));

@@ -1,0 +1,21 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "cbc_gc:dextromethorphan_substance"
+    },
+    {
+      "item": "cbc_gc:coated_pellets"
+    },
+    {
+      "item": "cbc_gc:glucose"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:dextromethorphan_granules",
+      "count": 4
+    }
+  ],
+  "processing_time": 160
+}

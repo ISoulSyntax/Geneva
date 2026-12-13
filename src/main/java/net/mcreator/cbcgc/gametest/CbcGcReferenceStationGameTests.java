@@ -70,7 +70,33 @@ public final class CbcGcReferenceStationGameTests {
                         "only rear face accepts shaft in every orientation");
         }
         h.assertValueEqual(f.machine.data.get(3),0,"stopped drive visible");
-        f.machine.setSpeed(32);h.assertValueEqual(f.machine.data.get(3),1,"connected drive visible");
+        f.machine.setSpeed(32);h.assertValueEqual(f.machine.data.get(3),3200,"connected drive speed visible");
+        h.succeed();
+    }
+    @GameTest(template="empty",timeoutTicks=40)
+    public static void fractionalShaftWorkSurvivesReloadReversalAndOverload(GameTestHelper h) {
+        var f=fixture(h);var machine=f.machine;
+        machine.setItem(0,blood(h));
+        h.assertTrue(machine.activate(f.player),"one paid batch");
+        machine.setSpeed(32);
+        for(int i=0;i<7;i++)machine.serverTick();
+        h.assertValueEqual(f.menu.data(0),0,"seven eighths must not round up");
+        var lookup=h.getLevel().registryAccess();
+        var saved=machine.saveWithoutMetadata(lookup);
+        machine.setSpeed(256);machine.serverTick();
+        machine.loadWithComponents(saved,lookup);
+        machine.setSpeed(-32);
+        machine.updateFromNetwork(64,128,2);
+        for(int i=0;i<32;i++)machine.serverTick();
+        h.assertTrue(f.menu.data(3)<0 && f.menu.data(0)==0,"overload stops the drive");
+        machine.updateFromNetwork(512,128,2);machine.serverTick();
+        h.assertValueEqual(f.menu.data(0),1,"last eighth completes after reload with opposite rotation");
+        machine.setSpeed(128);
+        for(int i=0;i<2397;i++)machine.serverTick();
+        h.assertTrue(machine.working() && machine.getItem(3).isEmpty(),"half tick left at 128 RPM");
+        machine.serverTick();
+        h.assertTrue(!machine.working() && machine.getItem(3).is(CbcGcModItems.SAFE_REFERENCE),"completion on exact boundary");
+        h.assertValueEqual(machine.getItem(1).getCount(),2,"changes of drive never charge again");
         h.succeed();
     }
     @GameTest(template="empty",timeoutTicks=40)
@@ -84,13 +110,13 @@ public final class CbcGcReferenceStationGameTests {
         h.assertFalse(f.menu.slots.get(0).mayPickup(f.player),"menu cannot extract during work");
         f.machine.setSpeed(0);f.machine.serverTick();
         h.assertValueEqual(f.machine.data.get(0),0,"rotation is required");
-        f.machine.setSpeed(32);f.machine.serverTick();
+        f.machine.setSpeed(256);f.machine.serverTick();
         var saved=f.machine.saveWithoutMetadata(h.getLevel().registryAccess());
-        f.machine.loadWithComponents(saved,h.getLevel().registryAccess());f.machine.setSpeed(32);
+        f.machine.loadWithComponents(saved,h.getLevel().registryAccess());f.machine.setSpeed(256);
         h.assertTrue(f.machine.working(),"pending work persists");
         h.assertValueEqual(f.machine.data.get(0),1,"only online progress persisted");
         for(int i=1;i<CbcGcReferenceStationBlockEntity.WORK_TICKS;i++)f.machine.serverTick();
-        h.assertFalse(f.machine.working(),"work completes after fixed duration");
+        h.assertFalse(f.machine.working(),"work completes in 60 seconds at 256 RPM");
         h.assertTrue(f.machine.getItem(3).is(CbcGcModItems.SAFE_REFERENCE),"inert reference produced");
         h.assertTrue(ItemStack.isSameItemSameComponents(f.machine.getItem(0),tube),"original sample preserved");
         h.assertFalse(f.menu.clickMenuButton(f.player,0),"occupied output prevents payment");
@@ -165,7 +191,7 @@ public final class CbcGcReferenceStationGameTests {
         h.assertValueEqual(f.machine.data.getCount(),4,"only progress, duration, working and drive state");
         h.assertValueEqual(f.machine.data.get(1),1200,"same duration");
         h.assertValueEqual(f.machine.getItem(1).getCount(),2,"same cost");
-        f.machine.setSpeed(32);for(int i=0;i<1200;i++)f.machine.serverTick();
+        f.machine.setSpeed(256);for(int i=0;i<1200;i++)f.machine.serverTick();
         var material=f.machine.getItem(3);
         h.assertTrue(material.is(CbcGcModItems.SAFE_REFERENCE),"same output item");
         var token=CbcGcSafeReferences.token(material).orElseThrow();

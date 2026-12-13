@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "cbc_gc:block/aloe_stage0"
+    },
+    "age=1": {
+      "model": "cbc_gc:block/aloe_stage0"
+    },
+    "age=2": {
+      "model": "cbc_gc:block/aloe_stage1"
+    },
+    "age=3": {
+      "model": "cbc_gc:block/aloe_stage1"
+    },
+    "age=4": {
+      "model": "cbc_gc:block/aloe_stage2"
+    },
+    "age=5": {
+      "model": "cbc_gc:block/aloe_stage2"
+    },
+    "age=6": {
+      "model": "cbc_gc:block/aloe_stage3"
+    },
+    "age=7": {
+      "model": "cbc_gc:block/aloe_stage3"
+    }
+  }
+}

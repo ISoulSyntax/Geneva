@@ -1,0 +1,19 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "cbc_gc:ceramic_paste"
+    },
+    {
+      "item": "cbc_gc:diatomite_powder"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:porous_ceramic_insert",
+      "count": 1
+    }
+  ],
+  "processing_time": 200,
+  "heat_requirement": "heated"
+}

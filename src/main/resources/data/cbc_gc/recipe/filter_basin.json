@@ -1,0 +1,12 @@
+{
+  "type":"create:mechanical_crafting",
+  "accept_mirrored":false,
+  "pattern":[" S ","ACA"," F "],
+  "key":{
+    "S":{"item":"create:shaft"},
+    "A":{"item":"cbc_gc:aluminum_plate"},
+    "C":{"item":"cbc_gc:aluminum_basin"},
+    "F":{"item":"cbc_gc:laboratory_filter"}
+  },
+  "result":{"id":"cbc_gc:filter_basin","count":1}
+}

@@ -69,11 +69,11 @@ public final class CbcGcFlameServerFlow {
         if(!state.limiter.accept(payload.sequence(),now,CbcGcFlamethrowerConfig.rate())) return false;
         state.lastPacket=now;
         Vec3 direction=Vec3.directionFromRotation(payload.pitch(),payload.yaw());
-        Vec3 eye=player.getEyePosition();
-        if(state.history.size()>0 && state.history.sample(now).eye().distanceToSqr(eye)>64) state.history.clear();
         double pressure=Math.min(1,(player.getTicksUsingItem()-CbcGcFlamethrowerItem.WARMUP+1)/12D);
-        state.history.add(new CbcGcFlameFlow.Pose(now-1+state.limiter.acceptedThisTick()/(double)perTick,eye,direction,
-                2+(CbcGcFlamethrower.RANGE-2)*pressure));
+        var pose=CbcGcFlameFlow.worldPose(player.level(),now-1+state.limiter.acceptedThisTick()/(double)perTick,
+                player.getEyePosition(),direction,2+(CbcGcFlamethrower.RANGE-2)*pressure);
+        if(state.history.size()>0 && state.history.sample(now).eye().distanceToSqr(pose.eye())>64) state.history.clear();
+        state.history.add(pose);
         return true;
     }
 

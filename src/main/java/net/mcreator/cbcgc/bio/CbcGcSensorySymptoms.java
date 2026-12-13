@@ -1,6 +1,7 @@
 package net.mcreator.cbcgc.bio;
 
 import net.mcreator.cbcgc.CbcGcMod;
+import net.mcreator.cbcgc.init.CbcGcModSounds;
 import net.mcreator.cbcgc.network.CbcGcSymptomActivePayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -49,7 +50,7 @@ public final class CbcGcSensorySymptoms {
         if(id.equals("cough")) {
             entity.getPersistentData().putInt(COUGH_TICKS,ticks);
             entity.setSprinting(false);
-            coughSound(entity);
+            coughSound(entity,CoughCue.FIRST);
         }
         if(entity instanceof ServerPlayer player)
             PacketDistributor.sendToPlayer(player,new CbcGcSymptomActivePayload(id,level,ticks));
@@ -63,15 +64,38 @@ public final class CbcGcSensorySymptoms {
         if(!entity.isAlive() || remaining==1) entity.getPersistentData().remove(COUGH_TICKS);
         else {
             entity.getPersistentData().putInt(COUGH_TICKS,remaining-1);
-            if((remaining-1)%20==0) coughSound(entity);
+            var cue=coughFollowUp(remaining-1);
+            if(cue!=null)coughSound(entity,cue);
         }
     }
 
-    private static void coughSound(LivingEntity entity) {
+    public enum CoughCue {
+        FIRST(CbcGcModSounds.COUGH_FIRST,1,1),
+        PAIR(CbcGcModSounds.SYMPTOM_COUGH,.94f,1.04f),
+        SINGLE(CbcGcModSounds.COUGH_LAST,.83f,.96f),
+        END(CbcGcModSounds.SYMPTOM_COUGH,.76f,.95f);
+
+        public final java.util.function.Supplier<net.minecraft.sounds.SoundEvent> sound;
+        public final float volume,pitch;
+        CoughCue(java.util.function.Supplier<net.minecraft.sounds.SoundEvent> sound,float volume,float pitch) {
+            this.sound=sound;this.volume=volume;this.pitch=pitch;
+        }
+    }
+
+    // Both listeners use the same remaining-tick clock. Each clip finishes before the next cue.
+    public static CoughCue coughFollowUp(int remaining) {
+        return switch(remaining) {
+            case 105 -> CoughCue.PAIR;
+            case 63 -> CoughCue.SINGLE;
+            case 25 -> CoughCue.END;
+            default -> null;
+        };
+    }
+
+    private static void coughSound(LivingEntity entity,CoughCue cue) {
         entity.level().playSound(entity instanceof ServerPlayer player?player:null,
                 entity.getX(),entity.getY(),entity.getZ(),
-                net.mcreator.cbcgc.init.CbcGcModSounds.SYMPTOM_COUGH.get(),
-                net.minecraft.sounds.SoundSource.PLAYERS,1,1);
+                cue.sound.get(),net.minecraft.sounds.SoundSource.PLAYERS,cue.volume,cue.pitch);
     }
 
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) { clear(event); }

@@ -1,0 +1,6 @@
+{
+  "type":"minecraft:crafting_shapeless",
+  "category":"misc",
+  "ingredients":[{"item":"minecraft:book"},{"item":"minecraft:paper"},{"item":"cbc_gc:linen_fabric"}],
+  "result":{"id":"cbc_gc:lab_journal"}
+}

@@ -1,0 +1,27 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "pattern": [
+    " T ",
+    "ACA",
+    " M "
+  ],
+  "key": {
+    "T": {
+      "item": "create:fluid_tank"
+    },
+    "A": {
+      "item": "cbc_gc:aluminum_plate"
+    },
+    "C": {
+      "item": "cbc_gc:aluminum_casing"
+    },
+    "M": {
+      "item": "create:precision_mechanism"
+    }
+  },
+  "result": {
+    "id": "cbc_gc:pharma_reactor",
+    "count": 1
+  }
+}

@@ -15,7 +15,10 @@ public final class CbcGcSymptomCheckEvent extends Event {
     public LivingEntity entity() { return entity; }
     public CbcGcInfection infection() { return infection; }
     public CbcGcDiseaseCourse.Snapshot snapshot() { return snapshot; }
-    public int effectiveLevel(String id) {return infection.symptomLevel(id,CbcGcImmuneData.protection(entity,infection.strainId()));}
+    public int effectiveLevel(String id) {
+        return CbcGcImmuneData.symptomsSuppressed(entity,infection.strainId())?0:
+                infection.symptomLevel(id,CbcGcImmuneData.protection(entity,infection.strainId()));
+    }
     /** Only installed symptoms are eligible; suppression affects light symptoms, never damage or heavier symptoms. */
     public double probabilityMultiplier(String symptomId) {
         var symptom = CbcGcSymptomModules.find(symptomId);

@@ -1,6 +1,7 @@
 package net.mcreator.cbcgc.bio;
 
 import java.util.*;
+import net.mcreator.cbcgc.block.CbcGcCouchBlock;
 import net.minecraft.nbt.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -58,7 +59,7 @@ public final class CbcGcOrgans {
     public static Map<CbcGcOrganRules.System,CbcGcOrganRules.Pressure> pressure(LivingEntity host,List<CbcGcInfection> infections) {
         var functional=new HashMap<String,Double>();var damaging=new HashMap<String,Double>();
         for(var infection:infections) {
-            if(infection.cleared() || infection.resting()
+            if(infection.cleared() || infection.resting() || CbcGcImmuneData.symptomsSuppressed(host,infection.strainId())
                     || infection.snapshot(0).phase()!=CbcGcDiseaseCourse.Phase.ACTIVE)continue;
             double protection=CbcGcImmuneData.protection(host,infection.strainId());
             for(var symptom:CbcGcSymptomModules.ALL) {
@@ -83,13 +84,29 @@ public final class CbcGcOrgans {
         if(!(host.level() instanceof ServerLevel level) || !level.getServer().isSameThread() || !host.isAlive())return;
         if(onlineTicks<0 || onlineTicks>20)throw new IllegalArgumentException("Bounded organ tick required");
         if(onlineTicks==0)return;
-        if(infections.isEmpty() && !host.getPersistentData().contains(KEY))return;
+        var root=host.getPersistentData();
+        double recovery=1;
+        var stress=CbcGcMedicationLoad.Stress.NONE;
+        var care=CbcGcCouchBlock.Care.NORMAL;
+        if(host instanceof net.minecraft.server.level.ServerPlayer player) {
+            recovery=CbcGcMedicationLoad.recovery(player,onlineTicks);
+            care=CbcGcCouchBlock.care(player,onlineTicks);
+            recovery*=care.multiplier;
+            if(root.contains(CbcGcMedicationLoad.KEY)) {
+                stress=CbcGcMedicationLoad.stress(root.getCompound(CbcGcMedicationLoad.KEY));
+                CbcGcMedicationLoad.advance(player,onlineTicks,stress,care==CbcGcCouchBlock.Care.INFUSION);
+            }
+        }
+        if(infections.isEmpty() && !root.contains(KEY) && stress.excess()==0)return;
         CbcGcOrganCrises.tick(host,0); // Latch exact full injury before passive repair can lower it.
         var states=load(host.getPersistentData().getCompound(KEY));var pressures=pressure(host,infections);
         for(var system:CbcGcOrganRules.System.values()) {
             var state=states.getOrDefault(system,CbcGcOrganRules.State.HEALTHY);
-            var next=CbcGcOrganRules.step(state,pressures.get(system),onlineTicks*50L);
-            if(CbcGcOrganCrises.active(host,system))next=new CbcGcOrganRules.State(next.disruption(),1);
+            var next=CbcGcOrganRules.step(state,pressures.get(system),onlineTicks*50L,recovery,stress.forOrgan(system));
+            if(CbcGcOrganCrises.active(host,system)) {
+                boolean stabilized=CbcGcOrganCrises.support(host,system,onlineTicks,care);
+                next=new CbcGcOrganRules.State(next.disruption(),stabilized?.95:1);
+            }
             states.put(system,next);
         }
         if(states.values().stream().allMatch(CbcGcOrganRules.State::healthy))host.getPersistentData().remove(KEY);
@@ -97,7 +114,8 @@ public final class CbcGcOrgans {
     }
     /** Clone copies current values, including after death; no instant heal and no extra death penalty. */
     public static void transfer(LivingEntity original,LivingEntity replacement) {
-        for(String key:List.of(CbcGcOrganEffects.KEY,CbcGcOrganEffects.FOOD_REMAINDER)) {
+        for(String key:List.of(CbcGcOrganEffects.KEY,CbcGcOrganEffects.FOOD_REMAINDER,
+                CbcGcMedicationLoad.KEY,CbcGcMedicationLoad.STRAIN,CbcGcTreatment.KEY)) {
             if(original.getPersistentData().contains(key))replacement.getPersistentData().put(key,original.getPersistentData().get(key).copy());
             else replacement.getPersistentData().remove(key);
             original.getPersistentData().remove(key);
@@ -111,13 +129,18 @@ public final class CbcGcOrgans {
     public static CompoundTag snapshot(LivingEntity host,List<CbcGcInfection> infections) {
         var states=load(host.getPersistentData().getCompound(KEY));var pressures=pressure(host,infections);
         var root=new CompoundTag();root.putInt("Version",VERSION);root.put("Effects",CbcGcOrganEffects.snapshot(host));var rows=new ListTag();
+        var stress=CbcGcMedicationLoad.stress(host.getPersistentData().getCompound(CbcGcMedicationLoad.KEY));
         for(var system:CbcGcOrganRules.System.values()) {
             var state=states.getOrDefault(system,CbcGcOrganRules.State.HEALTHY);var pressure=pressures.get(system);
+            double overload=stress.forOrgan(system);
+            pressure=new CbcGcOrganRules.Pressure(CbcGcOrganRules.clamp(pressure.functional()+overload),
+                    CbcGcOrganRules.clamp(pressure.damaging()+overload));
             var row=new CompoundTag();row.putString("Id",system.id);row.putDouble("Function",state.function());
             row.putDouble("Disruption",state.disruption());row.putDouble("Damage",state.damage());
             row.putDouble("Pressure",pressure.functional());row.putDouble("DamagePressure",pressure.damaging());
             row.putInt("Tier",CbcGcOrganEffects.tier(host,system));
-            row.putString("Trend",pressure.damaging()>0?"accumulating"
+            row.putBoolean("CanCrisis",CbcGcOrganCrises.supported(system));
+            row.putString("Trend",CbcGcOrganCrises.active(host,system)?"crisis":pressure.damaging()>0?"accumulating"
                     :pressure.functional()>state.disruption()?"strained"
                     :state.disruption()>pressure.functional() || state.damage()>0?"recovering"
                     :state.healthy()?"healthy":"stable");

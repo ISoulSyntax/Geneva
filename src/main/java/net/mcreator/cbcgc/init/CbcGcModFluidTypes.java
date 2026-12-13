@@ -8,6 +8,12 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 public class CbcGcModFluidTypes {
     public static final DeferredRegister<FluidType> REGISTRY = DeferredRegister.create(NeoForgeRegistries.FLUID_TYPES, "cbc_gc");
+    public static final DeferredHolder<FluidType,FluidType> FILTERED_WATER_TYPE=REGISTRY.register("filtered_water",FilteredWaterFluidType::new);
+    public static final DeferredHolder<FluidType,FluidType> STARCH_PASTE_TYPE=REGISTRY.register("starch_paste",()->new PharmaFluidType("starch_paste",3000));
+    public static final DeferredHolder<FluidType,FluidType> COATING_SOLUTION_TYPE=REGISTRY.register("coating_solution",()->new PharmaFluidType("coating_solution",1400));
+    public static final DeferredHolder<FluidType,FluidType> TRANEXAMIC_ACID_SOLUTION_TYPE=REGISTRY.register("tranexamic_acid_solution",()->new PharmaFluidType("tranexamic_acid_solution",1000));
+    public static final DeferredHolder<FluidType,FluidType> ONDANSETRON_SOLUTION_TYPE=REGISTRY.register("ondansetron_solution",()->new PharmaFluidType("ondansetron_solution",1000));
+    public static final DeferredHolder<FluidType,FluidType> PARACETAMOL_SOLUTION_TYPE=REGISTRY.register("paracetamol_solution",()->new PharmaFluidType("paracetamol_solution",1000));
 
     public static final DeferredHolder<FluidType, FluidType> HYDROGEN_TYPE = REGISTRY.register("hydrogen", HydrogenFluidType::new);
     public static final DeferredHolder<FluidType, FluidType> CHLORINE_TYPE = REGISTRY.register("chlorine", ChlorineFluidType::new);

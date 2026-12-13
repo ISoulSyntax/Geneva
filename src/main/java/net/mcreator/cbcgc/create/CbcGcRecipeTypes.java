@@ -35,6 +35,21 @@ public final class CbcGcRecipeTypes {
     public static final DeferredRegister<RecipeType<?>> TYPE_REGISTRY =
             DeferredRegister.create(Registries.RECIPE_TYPE, "cbc_gc");
 
+    public static final ResourceLocation FILTERING_RL=ResourceLocation.fromNamespaceAndPath("cbc_gc","filtering");
+    public static final RecipeType<CbcGcFilteringRecipe> FILTERING=new RecipeType<>() {
+        @Override public String toString() { return FILTERING_RL.toString(); }
+    };
+    public static final DeferredHolder<RecipeSerializer<?>,StandardProcessingRecipe.Serializer<CbcGcFilteringRecipe>>
+            FILTERING_SERIALIZER=SERIALIZER_REGISTRY.register("filtering",
+            ()->new StandardProcessingRecipe.Serializer<>(CbcGcFilteringRecipe::new));
+    public static final IRecipeTypeInfo FILTERING_INFO=new IRecipeTypeInfo() {
+        @Override public ResourceLocation getId() { return FILTERING_RL; }
+        @SuppressWarnings("unchecked")
+        @Override public <T extends RecipeSerializer<?>> T getSerializer() { return (T)FILTERING_SERIALIZER.get(); }
+        @SuppressWarnings("unchecked")
+        @Override public <I extends RecipeInput,R extends Recipe<I>> RecipeType<R> getType() { return (RecipeType<R>)FILTERING; }
+    };
+
     public static final DeferredHolder<RecipeSerializer<?>,net.mcreator.cbcgc.item.CbcGcTestTubeRecipe.Serializer>
             TEST_TUBES_SERIALIZER=SERIALIZER_REGISTRY.register("test_tubes",net.mcreator.cbcgc.item.CbcGcTestTubeRecipe.Serializer::new);
     public static final DeferredHolder<RecipeSerializer<?>,net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<net.mcreator.cbcgc.item.CbcGcAttachMedicalReportRecipe>>

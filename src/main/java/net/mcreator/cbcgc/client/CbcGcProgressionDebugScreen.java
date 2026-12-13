@@ -17,12 +17,14 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** Non-pausing inspector: server snapshots, no client-side simulation or global GUI-scale changes. */
 public final class CbcGcProgressionDebugScreen extends Screen {
     private static final int TEXT=0xE2EAF3,MUTED=0x9EADC0,CYAN=0x53D8EA,GOLD=0xEDBC65,GREEN=0x7FE0AD;
+    private static final String[] TABS={"overview","symptoms","modules","organs","treatment"};
     private static final DateTimeFormatter UTC=DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss 'UTC'").withZone(ZoneOffset.UTC);
     private CompoundTag data;
     private UUID selected;
     private int tab,scroll,contentHeight,refreshTicks;
     private long receivedAt;
-    private int left,panelWidth,bodyTop,bodyBottom;
+    private int left,panelWidth,bodyTop,bodyBottom,columns,tabWidth;
+    private Button previous,nextStrain;
     private record Meter(String name,double value,int color) {}
     private record Card(String title,int accent,List<String> lines,List<Meter> meters,String organ) {
         Card(String title,int accent,List<String> lines,List<Meter> meters){this(title,accent,lines,meters,"");}
@@ -68,20 +70,21 @@ public final class CbcGcProgressionDebugScreen extends Screen {
     @Override protected void init() {
         tests.clear();
         panelWidth=Math.min(750,width-20);left=(width-panelWidth)/2;
-        bodyTop=panelWidth<420?118:94;bodyBottom=height-28;
+        columns=panelWidth<510?3:TABS.length;
+        tabWidth=(panelWidth-(columns-1)*4)/columns;
+        bodyTop=columns<TABS.length?118:94;bodyBottom=height-28;
         int navWidth=25,closeWidth=60;
-        addRenderableWidget(Button.builder(Component.literal("‹"),b->select(-1)).bounds(left,42,navWidth,20).build());
-        addRenderableWidget(Button.builder(Component.literal("›"),b->select(1)).bounds(left+panelWidth-closeWidth-29,42,navWidth,20).build());
+        previous=addRenderableWidget(Button.builder(Component.literal("‹"),b->select(-1)).bounds(left,42,navWidth,20).build());
+        nextStrain=addRenderableWidget(Button.builder(Component.literal("›"),b->select(1)).bounds(left+panelWidth-closeWidth-29,42,navWidth,20).build());
         addRenderableWidget(Button.builder(tr("close"),b->onClose()).bounds(left+panelWidth-closeWidth,42,closeWidth,20).build());
-        String[] tabs={"overview","symptoms","modules","organs"};
-        int columns=panelWidth<420?2:4,w=(panelWidth-(columns-1)*4)/columns;
-        for(int i=0;i<tabs.length;i++) {
+        for(int i=0;i<TABS.length;i++) {
             final int choice=i;
-            addRenderableWidget(Button.builder(tr(tabs[i]),b->{tab=choice;scroll=0;tests.clear();})
-                    .bounds(left+(i%columns)*(w+4),67+(i/columns)*24,w,20).build());
+            addRenderableWidget(Button.builder(tr(TABS[i]),b->{tab=choice;scroll=0;tests.clear();})
+                    .bounds(left+(i%columns)*(tabWidth+4),67+(i/columns)*24,tabWidth,20).build());
         }
     }
     private void select(int direction) {
+        if(tab>=3)return;
         var rows=data.getList("Infections",Tag.TAG_COMPOUND);if(rows.isEmpty())return;
         int current=0;for(int i=0;i<rows.size();i++)if(rows.getCompound(i).getUUID("Strain").equals(selected))current=i;
         selected=rows.getCompound(Math.floorMod(current+direction,rows.size())).getUUID("Strain");scroll=0;tests.clear();
@@ -89,15 +92,65 @@ public final class CbcGcProgressionDebugScreen extends Screen {
     @Override public void tick() {
         if(++refreshTicks>=20){refreshTicks=0;PacketDistributor.sendToServer(new CbcGcProgressionDebugRequest(data.getInt("TargetId")));}
     }
+    private static String factor(CompoundTag row,String key) { return "×"+number(row.getDouble(key)); }
+    private List<Card> treatmentCards() {
+        var t=data.getCompound("Treatment");
+        if(t.isEmpty())return List.of(new Card(text("treatment"),MUTED,List.of(text("player_only")),List.of()));
+        var cards=new ArrayList<Card>();
+        int severity=t.getInt("Severity");
+        var lines=new ArrayList<String>();
+        lines.add(field("total_load",number(t.getDouble("Total"))));
+        lines.add(field("overload",number(t.getDouble("Excess"))+" · "+text("severity."+severity)));
+        if(t.getDouble("Overlap")>0)lines.add(field("overlap","+"+number(t.getDouble("Overlap"))));
+        if(severity>0)lines.add(field("next_pulse",duration(t.getInt("Pulse")*50L)));
+        lines.add(field("temperature",String.format(Locale.ROOT,"%.1f °C",t.getInt("Temperature")/10.0)));
+        lines.add(field("bleed",duration(t.getLong("BleedTicks")*50)));
+        cards.add(new Card(text("drug_load"),severity>0?GOLD:GREEN,lines,List.of(
+                new Meter(text("liver_load"),t.getDouble("LiverStress"),GOLD),
+                new Meter(text("kidney_load"),t.getDouble("KidneyStress"),GOLD))));
+        var care=new ArrayList<String>();
+        care.add(field("care",text("care."+t.getString("Care"))+" · "+factor(t,"CareRate")));
+        if(t.getInt("BagTicks")>=0)care.add(field("bag_time",duration(t.getInt("BagTicks")*50L)));
+        care.add(field("food_rate",t.getInt("Food")+"/20 · "+factor(t,"FoodRate")));
+        care.add(field("strain",duration(t.getInt("StrainTicks")*50L)+" · "+factor(t,"StrainRate")));
+        care.add(field("repair_rate",factor(t,"Recovery")));
+        care.add(text("repair_hint"));
+        var crises=data.getCompound("Organs").getCompound("Effects").getCompound("Crises");
+        for(var id:List.of("liver","kidneys")) {
+            var crisis=crises.getCompound(id);
+            if(crisis.contains("Progress"))care.add(text("organ."+id)+" · "+support(crisis));
+        }
+        cards.add(new Card(text("rehab"),CYAN,care,List.of()));
+        cards.add(new Card(text("metabolism"),GREEN,List.of(
+                field("liver_rate",factor(t,"LiverRate")),field("kidney_rate",factor(t,"KidneyRate")),
+                field("bleed_extra","+"+duration(t.getInt("BleedExtra")*1000L)),text("drug_hint")),List.of()));
+        var drugs=t.getList("Drugs",Tag.TAG_COMPOUND);
+        if(drugs.isEmpty())cards.add(new Card(text("no_drugs"),MUTED,List.of(),List.of()));
+        for(int i=0;i<drugs.size();i++) {
+            var drug=drugs.getCompound(i);
+            cards.add(new Card(Component.translatable("item.cbc_gc."+drug.getString("Id")).getString(),
+                    drug.getDouble("Load")>2?GOLD:CYAN,List.of(
+                    field("therapy_timer",duration(drug.getInt("Seconds")*1000L)),
+                    field("remaining_load",number(drug.getDouble("Load"))),
+                    field("elimination",number(drug.getDouble("PerMinute")))),List.of()));
+        }
+        return cards;
+    }
+    private static String support(CompoundTag crisis) {
+        return field("support",pct(crisis.getDouble("Progress")))+" · "+(crisis.getBoolean("Resting")
+                ?text("pulse_paused"):field("next_damage",duration(crisis.getInt("PulseTicks")*50L)));
+    }
     private List<Card> cards() {
+        if(tab==4)return treatmentCards();
         var cards=new ArrayList<Card>();var state=infection();
         if(tab==3) {
-            cards.add(new Card(text("organs"),CYAN,List.of(data.getString("Name"),text("organ_hint"),text("organ_balance"),text("organ_test_warning")),List.of()));
+            cards.add(new Card(text("organs"),CYAN,List.of(data.getString("Name"),text("organ_hint"),text("organ_balance"),
+                    text("organ_test_warning"),text("organ_test_hint")),List.of()));
             var effects=data.getCompound("Organs").getCompound("Effects");
             cards.add(new Card(text("organ_effects"),CYAN,List.of(
                     field("sprint_limit",effects.getInt("SprintSeconds")==0?text("no_limit"):effects.getInt("SprintSeconds")+" s"),
-                    field("rest_limit",effects.getInt("RestSeconds")+" s / "+effects.getInt("RestSeconds")*2+" s"),
-                    field("recovery_delay",duration(effects.getInt("RecoveryDelay")*50L))),
+                    field("rest_limit",effects.getInt("RestSeconds")==0?text("no_limit"):effects.getInt("RestSeconds")+" s / "+effects.getInt("RestSeconds")*2+" s"),
+                    field("recovery_delay",number(effects.getInt("RecoveryDelay")*.05)+" s")),
                     List.of()));
             cards.add(new Card(text("organ_effects"),CYAN,List.of(
                     field("jump_cost",pct(effects.getDouble("JumpCost"))),
@@ -111,13 +164,25 @@ public final class CbcGcProgressionDebugScreen extends Screen {
                     List.of(new Meter(text("stamina"),effects.getDouble("Stamina"),CYAN))));
             var systems=data.getCompound("Organs").getList("Systems",Tag.TAG_COMPOUND);
             for(int i=0;i<systems.size();i++) {
-                var row=systems.getCompound(i);int accent=row.getDouble("DamagePressure")>0?GOLD:GREEN;
+                var row=systems.getCompound(i);
                 var crisis=effects.getCompound("Crises").getCompound(row.getString("Id"));
-                cards.add(new Card(text("organ."+row.getString("Id")),accent,
-                        List.of(text("organ_trend."+row.getString("Trend")),field("effect_tier",row.getInt("Tier")),
-                                row.getString("Id").equals("liver") || row.getString("Id").equals("kidneys")?text("organ_reserved"):text("organ_test_hint"),
-                                field("crisis",text(crisis.getBoolean("Active")?"crisis_active":"crisis_inactive")),
-                                field("crisis_cooldown",duration(crisis.getInt("Cooldown")*50L))),
+                int accent=crisis.getBoolean("Active")?0xFF786D:row.getDouble("DamagePressure")>0?GOLD:GREEN;
+                var lines=new ArrayList<>(List.of(text("organ_trend."+row.getString("Trend")),field("effect_tier",row.getInt("Tier"))));
+                if(row.getString("Id").equals("liver")) {
+                    lines.add(text("liver_effect"));
+                    lines.add(field("trauma_bleed",pct(effects.getDouble("TraumaBleed"))));
+                    if(data.getBoolean("PlayerImmunity"))lines.add(field("mining_speed",pct(effects.getDouble("MiningSpeed"))));
+                }
+                if(row.getString("Id").equals("kidneys")) {
+                    lines.add(text("kidneys_effect"));
+                    lines.add(field("movement_speed",pct(effects.getDouble("MovementSpeed"))));
+                }
+                if(row.getBoolean("CanCrisis")) {
+                    lines.add(field("crisis",text(crisis.getBoolean("Active")?"crisis_active":"crisis_inactive")));
+                    if(crisis.contains("Progress"))lines.add(support(crisis));
+                    lines.add(field("crisis_cooldown",duration(crisis.getInt("Cooldown")*50L)));
+                }
+                cards.add(new Card(text("organ."+row.getString("Id")),accent,lines,
                         List.of(new Meter(text("organ_function"),row.getDouble("Function"),GREEN),
                                 new Meter(text("organ_disruption"),row.getDouble("Disruption"),GOLD),
                                 new Meter(text("organ_damage"),row.getDouble("Damage"),GOLD),
@@ -166,7 +231,8 @@ public final class CbcGcProgressionDebugScreen extends Screen {
                     field("load_units",state.getInt("MolecularUnits")),
                     field("innate_protection",state.getInt("InnatePercent")+"%"),
                     field("response_value",number(state.getDouble("Response"))),
-                    field("resistance",number(state.getDouble("Resistance"))),
+                    field("resistance",number(state.getDouble("Resistance"))+" → "+number(state.getDouble("EffectiveResistance"))),
+                    text("clearance_trend."+state.getString("ClearanceTrend")),
                     field("learning_rate","×"+number(state.getDouble("LearningRate"))),
                     text("response_hint")),List.of(new Meter(text("burden"),state.getDouble("Burden"),GOLD),
                     new Meter(text("clearance"),state.getDouble("Clearance"),GREEN),
@@ -178,6 +244,7 @@ public final class CbcGcProgressionDebugScreen extends Screen {
                 var row=symptoms.getCompound(i);String id=row.getString("Id");
                 cards.add(new Card(Component.translatable("module.cbc_gc."+id).getString(),accent,List.of(
                         id,field("levels",row.getInt("Level")+" / "+row.getInt("StoredLevel")+" / "+row.getInt("Maximum")),
+                        field("treated_level",row.getInt("TreatedLevel")),
                         field("delay",duration(row.getLong("Delay"))),
                         field("delay_remaining",duration(row.getLong("DelayRemaining"))),
                         field("rise",duration(row.getLong("Rise")))),
@@ -187,7 +254,9 @@ public final class CbcGcProgressionDebugScreen extends Screen {
         }else {
             cards.add(new Card(text("identity"),CYAN,List.of(
                     field("code",state.getIntArray("Code").length==0?text("unknown"):code(state.getIntArray("Code"))),
-                    field("seed",state.getLong("SymptomSeed")),field("version",state.getInt("Version")),
+                    field("seed",state.getLong("SymptomSeed")),
+                    field("world_seed",data.contains("WorldSeed",Tag.TAG_LONG)?Long.toString(data.getLong("WorldSeed")):"—"),
+                    field("version",state.getInt("Version")),
                     field("deaths",state.getInt("DeathsWhileInfected")),
                     field("schedule_origin",duration(state.getLong("ScheduleStartedAtAge"))),
                     field("infected_at",UTC.format(Instant.ofEpochMilli(state.getLong("FirstInfectedAt")))),
@@ -206,16 +275,16 @@ public final class CbcGcProgressionDebugScreen extends Screen {
     @Override public boolean isPauseScreen(){return false;}
     @Override public void renderBackground(GuiGraphics g,int x,int y,float partial){g.fill(0,0,width,height,0xF0101722);}
     @Override public void render(GuiGraphics g,int mouseX,int mouseY,float partial) {
+        previous.active=nextStrain.active=tab<3 && data.getList("Infections",Tag.TAG_COMPOUND).size()>1;
         // Screen.render invokes renderBackground: call it once, BEFORE custom cards/text.
         // Calling it at the end paints the almost-opaque background over the inspector.
         super.render(g,mouseX,mouseY,partial);
         g.drawCenteredString(font,title,width/2,9,TEXT);
         g.drawCenteredString(font,font.plainSubstrByWidth(text(System.currentTimeMillis()-receivedAt>3500?"stale":"live"),panelWidth),width/2,25,
                 System.currentTimeMillis()-receivedAt>3500?GOLD:GREEN);
-        String selector=tab==3?data.getString("Name"):selected==null?text("empty"):selected.toString();
+        String selector=tab>=3?data.getString("Name"):selected==null?text("empty"):selected.toString();
         g.drawString(font,font.plainSubstrByWidth(selector,panelWidth-130),left+32,48,TEXT,false);
         g.fill(left,bodyTop-3,left+panelWidth,bodyTop-2,0xFF34445B);
-        int columns=panelWidth<420?2:4,tabWidth=(panelWidth-(columns-1)*4)/columns;
         int tabLeft=left+(tab%columns)*(tabWidth+4),tabY=88+(tab/columns)*24;
         g.fill(tabLeft,tabY,tabLeft+tabWidth,tabY+2,0xFF53D8EA);
         g.enableScissor(left,bodyTop,left+panelWidth,bodyBottom);
@@ -233,7 +302,9 @@ public final class CbcGcProgressionDebugScreen extends Screen {
             int lineY=y+14+headingHeight;
             for(var line:wrapped){g.drawString(font,line,left+12,lineY,TEXT,false);lineY+=12;}
             for(var meter:card.meters()) {
-                g.drawString(font,meter.name()+"  "+pct(meter.value()),left+12,lineY,MUTED,false);
+                var value=pct(meter.value());
+                g.drawString(font,font.plainSubstrByWidth(meter.name(),panelWidth-32-font.width(value)),left+12,lineY,MUTED,false);
+                g.drawString(font,value,left+panelWidth-12-font.width(value),lineY,MUTED,false);
                 g.fill(left+12,lineY+12,left+panelWidth-12,lineY+17,0xFF0D1520);
                 g.fill(left+12,lineY+12,left+12+(int)((panelWidth-24)*Math.max(0,Math.min(1,meter.value()))),lineY+17,0xFF000000|meter.color());
                 lineY+=26;

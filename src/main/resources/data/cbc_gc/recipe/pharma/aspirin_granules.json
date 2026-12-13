@@ -1,0 +1,18 @@
+{
+  "type": "cbc_gc:aluminum_mixing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:aspirin_substance"
+    },
+    {
+      "item": "cbc_gc:tablet_blend"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:aspirin_granules",
+      "count": 4
+    }
+  ],
+  "processing_time": 160
+}

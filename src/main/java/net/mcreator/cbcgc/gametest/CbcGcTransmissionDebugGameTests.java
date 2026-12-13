@@ -58,7 +58,7 @@ public final class CbcGcTransmissionDebugGameTests {
         h.assertValueEqual(CbcGcInfections.debugFinishIncubation(source,now),2,"finish both remaining incubations");
         for(var infection:CbcGcInfections.list(source,now)) {
             h.assertTrue(infection.snapshot(now).phase()==(infection.strainId().equals(active.strain())?CbcGcDiseaseCourse.Phase.ACTIVE:CbcGcDiseaseCourse.Phase.LATENT),"latency is preserved rather than skipped");
-            h.assertValueEqual(infection.onlineTicksUntilCheck(),6000,"does not force a symptom check or reset its interval");
+            h.assertValueEqual(infection.onlineTicksUntilCheck(),3600,"does not force a symptom check or reset its interval");
         }
         h.assertValueEqual(CbcGcInfections.debugFinishIncubation(source,now),0,"repeat click does not advance active disease");
         h.assertValueEqual(CbcGcInfections.debugFinishIncubation(h.spawn(EntityType.COW,4,2,2),now),0,"does not create infection on clean target");h.succeed();

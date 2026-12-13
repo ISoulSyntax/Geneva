@@ -1,0 +1,23 @@
+{
+  "type": "cbc_gc:aluminum_mixing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:purified_nucleotide_kit"
+    },
+    {
+      "item": "cbc_gc:laboratory_filter"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "cbc_gc:filtered_water",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:nucleoside_fraction",
+      "count": 3
+    }
+  ],
+  "processing_time": 320
+}

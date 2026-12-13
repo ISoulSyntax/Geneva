@@ -1,7 +1,8 @@
 {
-  "type":"minecraft:crafting_shaped",
-  "category":"equipment",
-  "pattern":["  G"," G ","R  "],
-  "key":{"G":{"item":"minecraft:glass"},"R":{"item":"minecraft:redstone"}},
-  "result":{"id":"cbc_gc:thermometer","count":1}
+  "type": "create:filling",
+  "ingredients": [
+    {"item": "cbc_gc:empty_thermometer"},
+    {"type": "neoforge:single", "fluid": "cbc_gc:wood_alcohol", "amount": 50}
+  ],
+  "results": [{"id": "cbc_gc:thermometer", "count": 1}]
 }

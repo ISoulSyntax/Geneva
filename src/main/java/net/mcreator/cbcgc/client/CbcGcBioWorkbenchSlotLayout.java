@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.mcreator.cbcgc.block.entity.CbcGcBioWorkbenchBlockEntity;
 import net.mcreator.cbcgc.menu.CbcGcBioWorkbenchMenu;
+import net.mcreator.cbcgc.menu.WorkbenchSupply;
 import net.minecraft.world.inventory.Slot;
 
 /**
@@ -20,23 +21,16 @@ public final class CbcGcBioWorkbenchSlotLayout {
     }
 
     public void apply(CbcGcBioWorkbenchLayout.Layout layout) {
-        restore();
-        for (int i=0;i<4;i++) move(i,CbcGcBioWorkbenchLayout.chassisSlot(layout,i));
-        for (int i=0;i<4;i++)
-            move(CbcGcBioWorkbenchBlockEntity.REAGENT_FIRST+i,CbcGcBioWorkbenchLayout.operationSlot(layout,i));
-        for (int i=0;i<2;i++)
-            move(CbcGcBioWorkbenchBlockEntity.AMINO_SLOT+i,CbcGcBioWorkbenchLayout.operationSlot(layout,4+i));
-        move(CbcGcBioWorkbenchBlockEntity.OUTPUT_SLOT,CbcGcBioWorkbenchLayout.operationSlot(layout,6));
-        for (int i=0;i<36;i++)
-            move(CbcGcBioWorkbenchBlockEntity.CONTAINER_SIZE+i,CbcGcBioWorkbenchLayout.playerSlot(layout,i));
+        apply(CbcGcBioWorkbenchLayout.bounds(layout),true);
     }
 
     public void apply(ResponsiveLayoutEngine.LayoutBounds bounds,boolean structureVisible) {
         restore();
         for(int i=0;i<4;i++)move(i,structureVisible?bounds.chassisSlots().get(i):new CbcGcBioWorkbenchLayout.Point(-10000,-10000));
-        for(int i=0;i<4;i++)move(CbcGcBioWorkbenchBlockEntity.REAGENT_FIRST+i,bounds.operationSlots().get(i));
-        for(int i=0;i<2;i++)move(CbcGcBioWorkbenchBlockEntity.AMINO_SLOT+i,bounds.operationSlots().get(4+i));
-        move(CbcGcBioWorkbenchBlockEntity.OUTPUT_SLOT,bounds.operationSlots().get(6));
+        for(int i=0;i<CbcGcBioWorkbenchBlockEntity.REAGENT_COUNT;i++)
+            move(CbcGcBioWorkbenchBlockEntity.REAGENT_FIRST+i,bounds.armSlot(i));
+        for(var supply:WorkbenchSupply.values())move(supply.slot,bounds.operationSlots().get(supply.ordinal()));
+        move(CbcGcBioWorkbenchBlockEntity.OUTPUT_SLOT,bounds.operationSlots().get(3));
         for(int i=0;i<36;i++)move(CbcGcBioWorkbenchBlockEntity.CONTAINER_SIZE+i,bounds.playerSlots().get(i));
     }
 

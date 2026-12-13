@@ -1,0 +1,21 @@
+{
+  "type": "cbc_gc:pharma_processing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:biosynthesis_cassette"
+    },
+    {
+      "item": "cbc_gc:organic_concentrate"
+    },
+    {
+      "item": "cbc_gc:sterile_vessel"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:penicillin_v_substance",
+      "count": 2
+    }
+  ],
+  "processing_time": 400
+}

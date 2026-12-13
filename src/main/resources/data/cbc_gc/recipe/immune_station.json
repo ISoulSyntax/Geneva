@@ -1,0 +1,14 @@
+{
+  "type":"minecraft:crafting_shaped",
+  "pattern":["GPG","ACN","BSB"],
+  "key":{
+    "G":{"item":"minecraft:glass"},
+    "P":{"item":"create:precision_mechanism"},
+    "A":{"item":"cbc_gc:purified_amino_acid_kit"},
+    "N":{"item":"cbc_gc:purified_nucleotide_kit"},
+    "C":{"item":"cbc_gc:aluminum_casing"},
+    "B":{"item":"create:brass_sheet"},
+    "S":{"item":"create:shaft"}
+  },
+  "result":{"id":"cbc_gc:immune_station","count":1}
+}

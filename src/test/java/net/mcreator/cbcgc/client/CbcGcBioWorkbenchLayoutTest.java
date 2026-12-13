@@ -28,7 +28,7 @@ class CbcGcBioWorkbenchLayoutTest {
             var layout=CbcGcBioWorkbenchLayout.calculate(viewport[0],viewport[1]);
             var positions=new java.util.ArrayList<CbcGcBioWorkbenchLayout.Point>();
             for(int i=0;i<36;i++)positions.add(CbcGcBioWorkbenchLayout.playerSlot(layout,i));
-            for(int i=0;i<7;i++)positions.add(CbcGcBioWorkbenchLayout.operationSlot(layout,i));
+            for(int i=0;i<4;i++)positions.add(CbcGcBioWorkbenchLayout.operationSlot(layout,i));
             var bounds=layout.inventory();
             for(int i=0;i<positions.size();i++) {
                 var p=positions.get(i);

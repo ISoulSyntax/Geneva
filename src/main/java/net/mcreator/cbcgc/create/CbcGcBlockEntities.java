@@ -2,6 +2,7 @@ package net.mcreator.cbcgc.create;
 
 import net.mcreator.cbcgc.init.CbcGcModBlocks;
 import net.mcreator.cbcgc.block.entity.CbcGcBioWorkbenchBlockEntity;
+import net.mcreator.cbcgc.block.entity.CbcGcDripBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -16,9 +17,21 @@ public final class CbcGcBlockEntities {
 
     public static final DeferredRegister<BlockEntityType<?>> REGISTRY =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, "cbc_gc");
+    public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<CbcGcDripBlockEntity>> IV_DRIP=
+            REGISTRY.register("iv_drip",()->BlockEntityType.Builder.of(CbcGcDripBlockEntity::new,CbcGcModBlocks.IV_DRIP.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<CbcGcPharmaBlockEntity>> PHARMA=
+            REGISTRY.register("pharma_station",()->BlockEntityType.Builder.of(CbcGcPharmaBlockEntity::new,
+                    CbcGcModBlocks.PHARMA_REACTOR.get(),
+                    CbcGcModBlocks.AUTOCLAVE.get(),CbcGcModBlocks.TABLET_PRESS.get(),CbcGcModBlocks.PHARMA_PACKER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<CbcGcFilterBasinBlockEntity>> FILTER_BASIN=
+            REGISTRY.register("filter_basin",()->BlockEntityType.Builder.of(CbcGcFilterBasinBlockEntity::new,
+                    CbcGcModBlocks.FILTER_BASIN.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<net.mcreator.cbcgc.block.entity.CbcGcMolecularAnalyzerBlockEntity>> MOLECULAR_ANALYZER=
             REGISTRY.register("molecular_analyzer",()->BlockEntityType.Builder.of(net.mcreator.cbcgc.block.entity.CbcGcMolecularAnalyzerBlockEntity::new,
                     CbcGcModBlocks.MOLECULAR_ANALYZER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<net.mcreator.cbcgc.block.entity.CbcGcImmuneStationBlockEntity>> IMMUNE_STATION=
+            REGISTRY.register("immune_station",()->BlockEntityType.Builder.of(net.mcreator.cbcgc.block.entity.CbcGcImmuneStationBlockEntity::new,
+                    CbcGcModBlocks.IMMUNE_STATION.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<net.mcreator.cbcgc.block.entity.CbcGcReferenceStationBlockEntity>> REFERENCE_STATION=
             REGISTRY.register("reference_station",()->BlockEntityType.Builder.of(net.mcreator.cbcgc.block.entity.CbcGcReferenceStationBlockEntity::new,
                     CbcGcModBlocks.REFERENCE_STATION.get()).build(null));
@@ -63,7 +76,7 @@ public final class CbcGcBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CbcGcBioWorkbenchBlockEntity>> BIO_WORKBENCH =
             REGISTRY.register("bio_workbench", () -> BlockEntityType.Builder
-                    .of(CbcGcBioWorkbenchBlockEntity::new, CbcGcModBlocks.BIO_WORKBENCH.get(), CbcGcModBlocks.BIO_WORKBENCH_WIDE.get())
+                    .of(CbcGcBioWorkbenchBlockEntity::new, CbcGcModBlocks.BIO_WORKBENCH.get())
                     .build(null));
 
     /**
@@ -74,6 +87,10 @@ public final class CbcGcBlockEntities {
      * <p>Событие приходит по шине мода, подписка ставится в конструкторе {@code CbcGcMod}.
      */
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK,FILTER_BASIN.get(),(be,side)->be.itemHandler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK,PHARMA.get(),(be,side)->be.items());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,PHARMA.get(),(be,side)->be.water());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,FILTER_BASIN.get(),(be,side)->be.fluidHandler());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ALUMINUM_BASIN.get(),
                 (be, side) -> be.getBasinItemCapability());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ALUMINUM_BASIN.get(),

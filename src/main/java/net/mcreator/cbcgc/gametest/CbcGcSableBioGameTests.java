@@ -22,6 +22,34 @@ import org.joml.Vector3d;
 @PrefixGameTestTemplate(false)
 public final class CbcGcSableBioGameTests {
     @GameTest(templateNamespace="cbc_gc",template="empty",timeoutTicks=80)
+    public static void mountedEmitterFollowsSablePositionAndRotation(GameTestHelper h) {
+        try(var ship=new Ship(h,origin(h))) {
+            var pos=ship.base.above();
+            var state=CbcGcModBlocks.FLAME_STAND.get().defaultBlockState()
+                    .setValue(net.mcreator.cbcgc.block.CbcGcFlameStandBlock.FACING,Direction.SOUTH);
+            ship.level.setBlock(pos,state,3);
+            var stand=(net.mcreator.cbcgc.block.entity.CbcGcFlameStandBlockEntity)ship.level.getBlockEntity(pos);
+            var owner=h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+            var item=new ItemStack(CbcGcModItems.FLAMETHROWER.get());
+            net.mcreator.cbcgc.item.CbcGcFlamethrowerItem.handler(item).fill(
+                    new net.neoforged.neoforge.fluids.FluidStack(CbcGcModFluids.NAPALM.get(),1000),
+                    net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+            h.assertTrue(stand.install(owner,item),"mounted on physical block");
+            ship.level.setBlock(pos.west(),Blocks.REDSTONE_BLOCK.defaultBlockState(),3);
+            for(double angle:new double[]{0,Math.PI/2}) {
+                ship.move(1,0,0,angle);
+                var origin=ship.global(.5,2.15,1.45);
+                h.assertTrue(stand.muzzle().distanceToSqr(origin)<1e-8,"packet origin follows moving block");
+                h.assertTrue(stand.direction().distanceToSqr(ship.global(.5,2.15,2.45).subtract(origin))<1e-8,
+                        "orientation comes from the current pose");
+                for(int n=0;n<net.mcreator.cbcgc.item.CbcGcFlamethrowerItem.WARMUP;n++)stand.tick();
+                h.assertTrue(stand.firing(),"mounted emitter remains active across rotation");
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(templateNamespace="cbc_gc",template="empty",timeoutTicks=80)
     public static void flameImpactPlotCoordinatesAreProjectedToWorldAfterShipMovement(GameTestHelper h) {
         try(var ship=new Ship(h,origin(h).add(0,1,0))) {
             var player=net.neoforged.neoforge.common.util.FakePlayerFactory.get(h.getLevel(),
@@ -37,12 +65,16 @@ public final class CbcGcSableBioGameTests {
     }
     @GameTest(templateNamespace="cbc_gc",template="empty",timeoutTicks=80)
     public static void flameRealSableRayProducesBoundedPathAtRotatedPhysicalBlock(GameTestHelper h) {
-        try(var ship=new Ship(h,origin(h).add(0,1,0))) {
+        // Keep both ends inside the fixture after the second translation and 90° turn.
+        try(var ship=new Ship(h,origin(h).add(-1.5,1,0))) {
             var player=net.neoforged.neoforge.common.util.FakePlayerFactory.get(h.getLevel(),
                     new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"flame_ray_frame"));
             for(double angle:new double[]{0,Math.PI/2}) {
                 ship.move(1,0,0,angle);
                 Vec3 start=ship.global(.5,.5,-2),end=ship.global(.5,.5,2);
+                var pose=net.mcreator.cbcgc.weapon.CbcGcFlameFlow.worldPose(ship.level,0,ship.local(.5,.5,-2),new Vec3(0,0,1),4);
+                h.assertTrue(pose.eye().distanceToSqr(start)<1e-8 && pose.eye().add(pose.direction().scale(4)).distanceToSqr(end)<1e-8,
+                        "plot-local camera and its direction share the same world frame");
                 var hit=h.getLevel().clip(new net.minecraft.world.level.ClipContext(start,end,
                         net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.ANY,player));
                 h.assertTrue(hit.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK && hit.getBlockPos().equals(ship.base),

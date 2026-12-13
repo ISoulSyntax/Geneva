@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "station": "cbc_gc:block/molecular_analyzer",
+    "particle": "create:block/copper_casing"
+  },
+  "elements":[
+    {"from": [3.0, 10.5, 5.0], "to": [6.5, 14.0, 9.0], "faces": {"up": {"texture": "#station", "uv": [5.125, 6.625, 6.0, 7.625]}, "down": {"texture": "#station", "uv": [5.125, 6.625, 6.0, 7.625]}, "north": {"texture": "#station", "uv": [7.5, 6.625, 8.375, 7.5]}, "south": {"texture": "#station", "uv": [8.625, 6.625, 9.5, 7.5]}, "west": {"texture": "#station", "uv": [9.75, 6.625, 10.75, 7.5]}, "east": {"texture": "#station", "uv": [9.75, 6.625, 10.75, 7.5]}}},
+    {"from": [3.5, 10.0, 6.0], "to": [6.0, 10.5, 8.5], "faces": {"up": {"texture": "#station", "uv": [5.375, 7.875, 6.0, 8.5]}, "down": {"texture": "#station", "uv": [5.375, 7.875, 6.0, 8.5]}, "north": {"texture": "#station", "uv": [14.875, 9.5, 15.5, 9.625]}, "south": {"texture": "#station", "uv": [14.875, 9.5, 15.5, 9.625]}, "west": {"texture": "#station", "uv": [14.875, 9.5, 15.5, 9.625]}, "east": {"texture": "#station", "uv": [14.875, 9.5, 15.5, 9.625]}}},
+    {"from": [4.0, 9.5, 6.5], "to": [5.5, 10.0, 8.0], "faces": {"up": {"texture": "#station", "uv": [10.625, 8.875, 11.0, 9.25]}, "down": {"texture": "#station", "uv": [10.625, 8.875, 11.0, 9.25]}, "north": {"texture": "#station", "uv": [0.125, 10.0, 0.5, 10.125]}, "south": {"texture": "#station", "uv": [0.125, 10.0, 0.5, 10.125]}, "west": {"texture": "#station", "uv": [0.125, 10.0, 0.5, 10.125]}, "east": {"texture": "#station", "uv": [0.125, 10.0, 0.5, 10.125]}}}
+  ]
+}

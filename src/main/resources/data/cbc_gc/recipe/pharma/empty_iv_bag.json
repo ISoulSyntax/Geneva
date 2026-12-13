@@ -1,0 +1,20 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "cbc_gc:gel_base"
+    },
+    {
+      "item": "cbc_gc:cellulose"
+    },
+    {
+      "item": "cbc_gc:aluminum_hose"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:empty_iv_bag",
+      "count": 2
+    }
+  ]
+}

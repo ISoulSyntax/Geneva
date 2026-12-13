@@ -1,0 +1,18 @@
+{
+  "type": "cbc_gc:pharma_packing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:capsule_shell"
+    },
+    {
+      "item": "cbc_gc:dextromethorphan_granules"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:dextromethorphan_capsule",
+      "count": 1
+    }
+  ],
+  "processing_time": 80
+}

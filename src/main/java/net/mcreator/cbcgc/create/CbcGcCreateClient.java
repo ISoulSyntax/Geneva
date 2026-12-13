@@ -32,6 +32,13 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 public final class CbcGcCreateClient {
 
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(CbcGcBlockEntities.FILTER_BASIN.get(),CbcGcFilterBasinRenderer::new);
+        event.registerBlockEntityRenderer(CbcGcBlockEntities.PHARMA.get(),CbcGcPharmaRenderer::new);
+        event.registerBlockEntityRenderer(CbcGcBlockEntities.BLOOD_ANALYZER.get(),CbcGcLabRenderer::new);
+        event.registerBlockEntityRenderer(CbcGcBlockEntities.MEDICAL_ANALYZER.get(),CbcGcLabRenderer::new);
+        event.registerBlockEntityRenderer(CbcGcBlockEntities.MOLECULAR_ANALYZER.get(),CbcGcLabRenderer::new);
+        event.registerBlockEntityRenderer(CbcGcBlockEntities.REFERENCE_STATION.get(),CbcGcLabRenderer::new);
+        event.registerBlockEntityRenderer(CbcGcBlockEntities.IMMUNE_STATION.get(),CbcGcLabRenderer::new);
         event.registerBlockEntityRenderer(CbcGcBlockEntities.FLAME_STAND.get(),net.mcreator.cbcgc.client.CbcGcFlameStandRenderer::new);
         event.registerBlockEntityRenderer(CbcGcBlockEntities.ALUMINUM_BASIN.get(), AluminumBasinRenderer::new);
         event.registerBlockEntityRenderer(CbcGcBlockEntities.ALUMINUM_MIXER.get(), AluminumMixerRenderer::new);

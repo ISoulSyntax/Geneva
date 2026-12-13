@@ -60,6 +60,7 @@ public final class CbcGcModuleItem extends Item {
         lines.add(data.sourceMob().equals(CbcGcModuleData.CRAFTED_SOURCE)
                 ? Component.translatable("tooltip.cbc_gc.module.crafted").withStyle(ChatFormatting.DARK_GRAY)
                 : Component.literal(data.sourceMob().toString()).withStyle(ChatFormatting.DARK_GRAY));
+        lines.add(Component.translatable(data.level()<5?"lab.cbc_gc.upgrade_hint":"lab.cbc_gc.max").withStyle(ChatFormatting.AQUA));
         lines.add(Component.translatable("tooltip.cbc_gc.module.consumed").withStyle(ChatFormatting.RED));
     }
 }

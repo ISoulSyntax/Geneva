@@ -1,0 +1,18 @@
+{
+  "type": "cbc_gc:pharma_processing",
+  "ingredients": [
+    {
+      "item": "cbc_gc:aromatic_fraction"
+    },
+    {
+      "item": "cbc_gc:amino_fraction"
+    }
+  ],
+  "results": [
+    {
+      "id": "cbc_gc:aminophenol_fraction",
+      "count": 2
+    }
+  ],
+  "processing_time": 200
+}

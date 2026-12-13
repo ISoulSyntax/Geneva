@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "cbc_gc:rock_salt_ore",
+    "cbc_gc:deepslate_rock_salt_ore",
+    "cbc_gc:kaolin_ore",
+    "cbc_gc:deepslate_kaolin_ore",
+    "cbc_gc:gypsum_ore",
+    "cbc_gc:deepslate_gypsum_ore",
+    "cbc_gc:diatomite_ore",
+    "cbc_gc:deepslate_diatomite_ore"
+  ]
+}

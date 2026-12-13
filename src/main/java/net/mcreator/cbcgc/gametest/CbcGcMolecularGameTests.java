@@ -60,9 +60,9 @@ public final class CbcGcMolecularGameTests {
         h.assertTrue(f.machine.removeItem(0,1).isEmpty() && f.machine.removeItem(1,1).isEmpty(),"sample and target locked");
         h.assertTrue(f.machine.getItem(4).isEmpty(),"no early result");
         f.machine.setSpeed(0);f.machine.serverTick();h.assertValueEqual(f.machine.data.get(0),0,"pause without drive");
-        f.machine.setSpeed(32);f.machine.serverTick();
+        f.machine.setSpeed(128);f.machine.serverTick();f.machine.serverTick();
         var saved=f.machine.saveWithoutMetadata(h.getLevel().registryAccess());
-        f.machine.loadWithComponents(saved,h.getLevel().registryAccess());f.machine.setSpeed(32);
+        f.machine.loadWithComponents(saved,h.getLevel().registryAccess());f.machine.setSpeed(256);
         h.assertValueEqual(f.machine.data.get(0),1,"progress persisted");
         for(int i=1;i<CbcGcMolecularAnalyzerBlockEntity.WORK_TICKS;i++)f.machine.serverTick();
         h.assertFalse(f.machine.working(),"analysis finishes");
@@ -141,7 +141,7 @@ public final class CbcGcMolecularGameTests {
     }
     @GameTest(template="empty",timeoutTicks=40)
     public static void molecularSignatureCoversValueTargetTimesAndRejectsExtraFields(GameTestHelper h) {
-        var f=fixture(h);f.machine.activate(f.player);f.machine.setSpeed(32);
+        var f=fixture(h);f.machine.activate(f.player);f.machine.setSpeed(256);
         for(int i=0;i<CbcGcMolecularAnalyzerBlockEntity.WORK_TICKS;i++)f.machine.serverTick();
         var paper=f.machine.getItem(4);var report=CbcGcMedicalReport.get(paper);
         var store=CbcGcDiagnosticReports.get(h.getLevel());

@@ -24,6 +24,8 @@ public final class CbcGcLabJournalMenu extends AbstractContainerMenu {
     private final UUID journalId;
     private CompoundTag data;
     private final int lockedIndex;
+    private int bookmark=-1;
+    private net.minecraft.world.item.component.CustomData validated;
     private int lastMoveSequence;
     private int lastDrawSequence,drawCost;
     private long drawTick=-1;
@@ -58,7 +60,16 @@ public final class CbcGcLabJournalMenu extends AbstractContainerMenu {
             });
         }
     }
-    public CompoundTag journalData(){return data.copy();}
+    public CompoundTag journalData(){
+        var result=data.copy();
+        if(bookmark>=0)result.putInt("CurrentPage",bookmark);
+        return result;
+    }
+    public boolean bookmark(int page) {
+        if(page<0 || page>=net.mcreator.cbcgc.bio.CbcGcJournalSheets.MAX_PAGES)return false;
+        bookmark=page;
+        return true;
+    }
     public InteractionHand hand(){return hand;}
     public UUID journalId(){return journalId;}
     public boolean draw(Player player,net.mcreator.cbcgc.network.CbcGcJournalDrawPayload payload) {
@@ -125,10 +136,8 @@ public final class CbcGcLabJournalMenu extends AbstractContainerMenu {
                 if(!sheet.isEmpty()){setCarried(sheet);changed=true;}
             }
             case 4 -> {
-                if(payload.page()<0 || payload.page()>=net.mcreator.cbcgc.bio.CbcGcJournalSheets.MAX_PAGES)return false;
-                var tag=CbcGcLabJournalItem.data(book);tag.putInt("CurrentPage",payload.page());
-                net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA,book,
-                        root->root.put("cbc_gc_journal",tag));changed=true;
+                // Avoid both a full journal reply and a vanilla slot update on every page turn.
+                return bookmark(payload.page());
             }
             default -> {return false;}
         }
@@ -153,8 +162,14 @@ public final class CbcGcLabJournalMenu extends AbstractContainerMenu {
     }
     @Override public boolean stillValid(Player player) {
         var stack=player.getItemInHand(hand);
+        if(!stack.is(net.mcreator.cbcgc.init.CbcGcModItems.LAB_JOURNAL))return false;
+        var component=stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        if(component==null)return false;
+        if(component==validated)return true;
         var tag=CbcGcLabJournalItem.data(stack);
-        return stack.is(net.mcreator.cbcgc.init.CbcGcModItems.LAB_JOURNAL) && tag.hasUUID("Id") && tag.getUUID("Id").equals(journalId);
+        if(!tag.hasUUID("Id") || !tag.getUUID("Id").equals(journalId))return false;
+        validated=component;
+        return true;
     }
     @Override public ItemStack quickMoveStack(Player player,int index) {
         if(index<0 || index>=slots.size())return ItemStack.EMPTY;
@@ -166,6 +181,12 @@ public final class CbcGcLabJournalMenu extends AbstractContainerMenu {
         return original;
     }
     @Override public void removed(Player player) {
+        if(!player.level().isClientSide && bookmark>=0 && stillValid(player)) {
+            var book=player.getItemInHand(hand);
+            net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                    book,root->root.getCompound("cbc_gc_journal").putInt("CurrentPage",bookmark));
+            player.getInventory().setChanged();
+        }
         super.removed(player);
         if(!player.level().isClientSide)clearContainer(player,paper);
     }
