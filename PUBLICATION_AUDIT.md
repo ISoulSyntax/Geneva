@@ -140,3 +140,23 @@ Resolve alpha version/channel, the missing Modrinth source link, publishing
 environment protection, CurseForge project/slug/ownership/license checks,
 and which committed gameplay snapshot is to be released. Then repeat preview
 for that exact version/content and obtain the owner's release authorization.
+
+## First publication (13.12.2026)
+
+Owner authorized the first release. `RELEASES_ENABLED=true`; environment
+`publishing` exists without required reviewers because the owner is the only
+maintainer and approved publishing in the same session.
+
+- `v1.0.0-alpha.1` (run `49115705000`): gate reserved the version, Modrinth
+  accepted the file, CurseForge rejected dependency slug `create-tfmg`.
+  GitHub Release was never created. The reservation stays permanent.
+- `v1.0.0-alpha.2` (run `49116245414`, commit `0054fb8`): all three uploads
+  accepted and `tools/release.py verify` passed in CI.
+  - GitHub Release `v1.0.0-alpha.2` (prerelease) with the tested JAR,
+    SHA-256 `141c1efadf96573b70729df0fe0137e0bb5deff4abf6784103af5cd09abb5761`.
+  - Modrinth version `1.0.0-alpha.2`, project submitted for review.
+  - CurseForge accepted `fileId 10276583`; project and file await moderation.
+- The extra Modrinth version `1.0.0-alpha.1` from the failed run was deleted;
+  the project lists one version only.
+- TFMG CurseForge slug corrected to `create-industry` in
+  `gradle/release-dependencies.json`; the other slugs were accepted unchanged.
